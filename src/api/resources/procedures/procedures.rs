@@ -449,6 +449,95 @@ impl ProceduresClient {
         Ok(result)
     }
 
+    /// Update Procedure Visibility
+    ///
+    /// Update or clear the visibility of a procedure draft. This is the condition that controls if a procedure is visible to the agent in its procedure menu.
+    ///
+    /// # Arguments
+    ///
+    /// * `agent_id` - Agent ID to get the procedure draft from
+    /// * `branch_id` - Branch ID to get the procedure draft from
+    /// * `procedure_id` - The procedure ID
+    /// * `body`
+    /// * `options` - Per-call overrides
+    ///
+    /// # Returns
+    ///
+    /// Successful Response
+    pub async fn update_visibility(
+        &self,
+        agent_id: &str,
+        branch_id: &str,
+        procedure_id: &str,
+        body: &UpdateProcedureVisibilityRequestModel,
+        options: Option<RequestOptions>,
+    ) -> Result<ProcedureDraftResponseModel, crate::error::ApiError> {
+        let url = format!(
+            "/v1/convai/agents/{}/branches/{}/procedures/{}/visibility",
+            agent_id, branch_id, procedure_id
+        );
+
+        let mut request = self.http_client.patch(url);
+        if let Some(opts) = &options {
+            for (key, value) in &opts.additional_headers {
+                request = request.header(key.as_str(), value.as_str());
+            }
+            for (key, value) in &opts.additional_query_params {
+                request = request.query(&[(key.as_str(), value.as_str())]);
+            }
+            if let Some(timeout_seconds) = opts.timeout_seconds {
+                request = request.timeout(std::time::Duration::from_secs(timeout_seconds));
+            }
+        }
+        request = match options
+            .as_ref()
+            .and_then(|opts| opts.merge_into_body(&body))
+        {
+            Some(merged) => request.json(&merged),
+            None => request.json(&body),
+        };
+        let config = self.config.get_procedures_config();
+        let config = match &options {
+            Some(opts) if opts.token.is_some() || opts.api_key.is_some() => {
+                let mut overridden = config.clone();
+                if let Some(api_key) = &opts.api_key {
+                    overridden.api_key = Some(api_key.clone());
+                }
+                overridden
+            }
+            _ => config,
+        };
+        for (key, value) in &config.custom_headers {
+            request = request.header(key.as_str(), value.as_str());
+        }
+        request = crate::core::auth::apply_auth(&config, request, true);
+
+        let response = self
+            .http_client
+            .send_with_retry(request, options.as_ref())
+            .await?;
+
+        if !response.status().is_success() {
+            let status = response.status().as_u16();
+            let body = response.text().await.unwrap_or_default();
+            return Err(crate::error::ApiError::from_response(
+                status,
+                Some(body.as_str()),
+            ));
+        }
+
+        let status = response.status().as_u16();
+        let result: ProcedureDraftResponseModel =
+            response
+                .json()
+                .await
+                .map_err(|err| crate::error::ApiError::DecodeError {
+                    status,
+                    message: format!("{err}"),
+                })?;
+        Ok(result)
+    }
+
     /// List Procedures
     ///
     /// List the procedures (SOPs) on the named receptionist, with the tools each one is missing.

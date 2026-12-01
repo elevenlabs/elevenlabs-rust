@@ -95,6 +95,7 @@ async fn create_sends_the_real_wire_request() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -135,6 +136,17 @@ async fn create_sends_the_real_wire_request() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {
@@ -256,6 +268,7 @@ async fn create_sends_the_real_wire_request() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -296,6 +309,17 @@ async fn create_sends_the_real_wire_request() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {
@@ -469,6 +493,7 @@ async fn create_surfaces_the_declared_422() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -509,6 +534,17 @@ async fn create_surfaces_the_declared_422() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {
@@ -653,6 +689,7 @@ async fn get_sends_the_real_wire_request() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -693,6 +730,17 @@ async fn get_sends_the_real_wire_request() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {
@@ -914,6 +962,7 @@ async fn update_sends_the_real_wire_request() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -954,6 +1003,17 @@ async fn update_sends_the_real_wire_request() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {
@@ -1075,6 +1135,7 @@ async fn update_sends_the_real_wire_request() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -1115,6 +1176,17 @@ async fn update_sends_the_real_wire_request() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {
@@ -1290,6 +1362,7 @@ async fn update_surfaces_the_declared_422() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -1330,6 +1403,17 @@ async fn update_surfaces_the_declared_422() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {
@@ -1568,6 +1652,7 @@ async fn duplicate_sends_the_real_wire_request() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -1608,6 +1693,17 @@ async fn duplicate_sends_the_real_wire_request() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {

@@ -122,6 +122,21 @@ async fn create_sends_the_real_wire_request() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_body_schema": {
@@ -165,6 +180,21 @@ async fn create_sends_the_real_wire_request() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_filter": {
@@ -331,6 +361,21 @@ async fn create_sends_the_real_wire_request() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_body_schema": {
@@ -375,6 +420,21 @@ async fn create_sends_the_real_wire_request() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_filter": {
@@ -595,6 +655,21 @@ async fn create_surfaces_the_declared_422() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_body_schema": {
@@ -639,6 +714,21 @@ async fn create_surfaces_the_declared_422() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_filter": {
@@ -829,6 +919,21 @@ async fn update_sends_the_real_wire_request() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_body_schema": {
@@ -872,6 +977,21 @@ async fn update_sends_the_real_wire_request() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_filter": {
@@ -1038,6 +1158,21 @@ async fn update_sends_the_real_wire_request() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_body_schema": {
@@ -1082,6 +1217,21 @@ async fn update_sends_the_real_wire_request() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_filter": {
@@ -1304,6 +1454,21 @@ async fn update_surfaces_the_declared_422() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_body_schema": {
@@ -1348,6 +1513,21 @@ async fn update_surfaces_the_declared_422() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_filter": {

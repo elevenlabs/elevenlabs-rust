@@ -50,6 +50,7 @@ impl SecretsClient {
         let page_size = request.page_size.clone();
         let dependency_limit = request.dependency_limit.clone();
         let search = request.search.clone();
+        let include_dependencies = request.include_dependencies.clone();
         let cursor = request.cursor.clone();
         let url = "/v1/convai/secrets";
 
@@ -62,6 +63,9 @@ impl SecretsClient {
         }
         if let Some(val) = &search {
             request = request.query(&[("search", &val.to_string())]);
+        }
+        if let Some(val) = &include_dependencies {
+            request = request.query(&[("include_dependencies", &val.to_string())]);
         }
         if let Some(val) = &cursor {
             request = request.query(&[("cursor", &val.to_string())]);

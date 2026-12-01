@@ -24,6 +24,9 @@ pub struct GptImage25FlareRequest {
     /// The resolution of the output image.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resolution: Option<Gemini3ProImageRequestResolution>,
+    /// The background of the output image. With `auto`, the model picks the background that suits the image.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub background: Option<GptImage1RequestBackground>,
 }
 
 impl GptImage25FlareRequest {
@@ -42,6 +45,7 @@ pub struct GptImage25FlareRequestBuilder {
     quality: Option<GptImage25FlareRequestQuality>,
     aspect_ratio: Option<GptImage25FlareRequestAspectRatio>,
     resolution: Option<Gemini3ProImageRequestResolution>,
+    background: Option<GptImage1RequestBackground>,
 }
 
 impl GptImage25FlareRequestBuilder {
@@ -80,6 +84,11 @@ impl GptImage25FlareRequestBuilder {
         self
     }
 
+    pub fn background(mut self, value: GptImage1RequestBackground) -> Self {
+        self.background = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`GptImage25FlareRequest`].
     /// This method will fail if any of the following fields are not set:
     /// - [`prompt`](GptImage25FlareRequestBuilder::prompt)
@@ -94,6 +103,7 @@ impl GptImage25FlareRequestBuilder {
             quality: self.quality,
             aspect_ratio: self.aspect_ratio,
             resolution: self.resolution,
+            background: self.background,
         })
     }
 }

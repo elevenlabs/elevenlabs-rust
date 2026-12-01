@@ -331,7 +331,10 @@ async fn get_2_sends_the_real_wire_request() {
         "can_use_mcp_servers": true,
         "rag_retention_period_days": 30,
         "conversation_embedding_retention_days": 123,
-        "default_livekit_stack": "standard"
+        "default_livekit_stack": "standard",
+        "user_memory": {
+            "retention_days": 123
+        }
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -452,7 +455,10 @@ async fn update_2_sends_the_real_wire_request() {
         "can_use_mcp_servers": true,
         "rag_retention_period_days": 30,
         "conversation_embedding_retention_days": 123,
-        "default_livekit_stack": "standard"
+        "default_livekit_stack": "standard",
+        "user_memory": {
+            "retention_days": 123
+        }
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -476,7 +482,10 @@ async fn update_2_sends_the_real_wire_request() {
         "can_use_mcp_servers": true,
         "rag_retention_period_days": 30,
         "conversation_embedding_retention_days": 123,
-        "default_livekit_stack": "standard"
+        "default_livekit_stack": "standard",
+        "user_memory": {
+            "retention_days": 123
+        }
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -568,7 +577,10 @@ async fn update_2_surfaces_the_declared_422() {
         "can_use_mcp_servers": true,
         "rag_retention_period_days": 30,
         "conversation_embedding_retention_days": 123,
-        "default_livekit_stack": "standard"
+        "default_livekit_stack": "standard",
+        "user_memory": {
+            "retention_days": 123
+        }
     }"#,
     )
     .expect("fixture is valid JSON");

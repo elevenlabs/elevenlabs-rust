@@ -1810,6 +1810,7 @@ async fn resubmit_sends_the_real_wire_request() {
                 "conversation": {
                     "text_only": true,
                     "max_duration_seconds": 123,
+                    "max_duration_warning_seconds": 123,
                     "client_events": [
                         "conversation_initiation_metadata"
                     ],
@@ -1989,6 +1990,21 @@ async fn resubmit_sends_the_real_wire_request() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 }
                             }
@@ -2355,6 +2371,21 @@ async fn resubmit_sends_the_real_wire_request() {
                                                     ]
                                                 }
                                             ]
+                                        },
+                                        "additional_properties": {
+                                            "type": "boolean",
+                                            "description": "value",
+                                            "enum": [
+                                                "value"
+                                            ],
+                                            "is_system_provided": true,
+                                            "dynamic_variable": "value",
+                                            "allowed_values": {
+                                                "dynamic_variable": "value"
+                                            },
+                                            "allowed_values_dynamic_variable": "value",
+                                            "constant_value": "value",
+                                            "is_omitted": true
                                         }
                                     },
                                     "response_body_schema": {
@@ -2399,6 +2430,21 @@ async fn resubmit_sends_the_real_wire_request() {
                                                     ]
                                                 }
                                             ]
+                                        },
+                                        "additional_properties": {
+                                            "type": "boolean",
+                                            "description": "value",
+                                            "enum": [
+                                                "value"
+                                            ],
+                                            "is_system_provided": true,
+                                            "dynamic_variable": "value",
+                                            "allowed_values": {
+                                                "dynamic_variable": "value"
+                                            },
+                                            "allowed_values_dynamic_variable": "value",
+                                            "constant_value": "value",
+                                            "is_omitted": true
                                         }
                                     },
                                     "response_filter": {
@@ -2920,6 +2966,17 @@ async fn resubmit_sends_the_real_wire_request() {
                         "excluded_data_collection_ids": [
                             "value"
                         ]
+                    },
+                    "user_memory": {
+                        "enabled": true,
+                        "scale": "minimal",
+                        "identity_policy": {
+                            "rules": [
+                                {
+                                    "verification_method": "unverified"
+                                }
+                            ]
+                        }
                     }
                 },
                 "trust_context": "unknown",
@@ -3159,6 +3216,7 @@ async fn resubmit_surfaces_the_declared_422() {
                 "conversation": {
                     "text_only": true,
                     "max_duration_seconds": 123,
+                    "max_duration_warning_seconds": 123,
                     "client_events": [
                         "conversation_initiation_metadata"
                     ],
@@ -3338,6 +3396,21 @@ async fn resubmit_surfaces_the_declared_422() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 }
                             }
@@ -3704,6 +3777,21 @@ async fn resubmit_surfaces_the_declared_422() {
                                                     ]
                                                 }
                                             ]
+                                        },
+                                        "additional_properties": {
+                                            "type": "boolean",
+                                            "description": "value",
+                                            "enum": [
+                                                "value"
+                                            ],
+                                            "is_system_provided": true,
+                                            "dynamic_variable": "value",
+                                            "allowed_values": {
+                                                "dynamic_variable": "value"
+                                            },
+                                            "allowed_values_dynamic_variable": "value",
+                                            "constant_value": "value",
+                                            "is_omitted": true
                                         }
                                     },
                                     "response_body_schema": {
@@ -3748,6 +3836,21 @@ async fn resubmit_surfaces_the_declared_422() {
                                                     ]
                                                 }
                                             ]
+                                        },
+                                        "additional_properties": {
+                                            "type": "boolean",
+                                            "description": "value",
+                                            "enum": [
+                                                "value"
+                                            ],
+                                            "is_system_provided": true,
+                                            "dynamic_variable": "value",
+                                            "allowed_values": {
+                                                "dynamic_variable": "value"
+                                            },
+                                            "allowed_values_dynamic_variable": "value",
+                                            "constant_value": "value",
+                                            "is_omitted": true
                                         }
                                     },
                                     "response_filter": {
@@ -4269,6 +4372,17 @@ async fn resubmit_surfaces_the_declared_422() {
                         "excluded_data_collection_ids": [
                             "value"
                         ]
+                    },
+                    "user_memory": {
+                        "enabled": true,
+                        "scale": "minimal",
+                        "identity_policy": {
+                            "rules": [
+                                {
+                                    "verification_method": "unverified"
+                                }
+                            ]
+                        }
                     }
                 },
                 "trust_context": "unknown",

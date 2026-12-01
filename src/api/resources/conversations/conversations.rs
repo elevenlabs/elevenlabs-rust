@@ -1241,6 +1241,87 @@ impl ConversationsClient {
         Ok(result)
     }
 
+    /// Stop Conversation Turn
+    ///
+    /// Stop the latest turn of a conversation, and wait until it ends. The turn then has the `interrupted` status, or its own status if it ended before the stop. If the turn does not end in time, the endpoint returns 202 and `in_progress`. This endpoint is in alpha and may change.
+    ///
+    /// # Arguments
+    ///
+    /// * `conversation_id` - The Conversation ID
+    /// * `body`
+    /// * `options` - Per-call overrides
+    ///
+    /// # Returns
+    ///
+    /// Successful Response
+    pub async fn stop_turn(
+        &self,
+        conversation_id: &str,
+        body: Option<&Option<StopConversationTurnRequest>>,
+        options: Option<RequestOptions>,
+    ) -> Result<ConversationTurn, crate::error::ApiError> {
+        let url = format!("/v1/convai/conversations/{}/stop", conversation_id);
+
+        let mut request = self.http_client.post(url);
+        if let Some(opts) = &options {
+            for (key, value) in &opts.additional_headers {
+                request = request.header(key.as_str(), value.as_str());
+            }
+            for (key, value) in &opts.additional_query_params {
+                request = request.query(&[(key.as_str(), value.as_str())]);
+            }
+            if let Some(timeout_seconds) = opts.timeout_seconds {
+                request = request.timeout(std::time::Duration::from_secs(timeout_seconds));
+            }
+        }
+        if let Some(b) = body {
+            request = match options.as_ref().and_then(|opts| opts.merge_into_body(&b)) {
+                Some(merged) => request.json(&merged),
+                None => request.json(&b),
+            };
+        }
+        let config = self.config.get_conversations_config();
+        let config = match &options {
+            Some(opts) if opts.token.is_some() || opts.api_key.is_some() => {
+                let mut overridden = config.clone();
+                if let Some(api_key) = &opts.api_key {
+                    overridden.api_key = Some(api_key.clone());
+                }
+                overridden
+            }
+            _ => config,
+        };
+        for (key, value) in &config.custom_headers {
+            request = request.header(key.as_str(), value.as_str());
+        }
+        request = crate::core::auth::apply_auth(&config, request, true);
+
+        let response = self
+            .http_client
+            .send_with_retry(request, options.as_ref())
+            .await?;
+
+        if !response.status().is_success() {
+            let status = response.status().as_u16();
+            let body = response.text().await.unwrap_or_default();
+            return Err(crate::error::ApiError::from_response(
+                status,
+                Some(body.as_str()),
+            ));
+        }
+
+        let status = response.status().as_u16();
+        let result: ConversationTurn =
+            response
+                .json()
+                .await
+                .map_err(|err| crate::error::ApiError::DecodeError {
+                    status,
+                    message: format!("{err}"),
+                })?;
+        Ok(result)
+    }
+
     /// Stream Conversation Turn Events
     ///
     /// Stream the events of a turn as server-sent events. Send `Last-Event-ID` to resume after an event. The server keeps events for about an hour. This endpoint is in alpha and may change.

@@ -253,7 +253,7 @@ async fn create_sends_the_real_wire_request() {
                     "mode": "voice"
                 }
             },
-            "status": "active",
+            "status": "draft",
             "policy": {
                 "timezone": "value",
                 "retry": {
@@ -814,7 +814,7 @@ async fn get_sends_the_real_wire_request() {
                 "mode": "voice"
             }
         },
-        "status": "active",
+        "status": "draft",
         "policy": {
             "timezone": "value",
             "retry": {
@@ -1264,7 +1264,7 @@ async fn pause_sends_the_real_wire_request() {
                 "mode": "voice"
             }
         },
-        "status": "active",
+        "status": "draft",
         "policy": {
             "timezone": "value",
             "retry": {
@@ -1459,7 +1459,7 @@ async fn resume_sends_the_real_wire_request() {
                 "mode": "voice"
             }
         },
-        "status": "active",
+        "status": "draft",
         "policy": {
             "timezone": "value",
             "retry": {
@@ -1654,7 +1654,7 @@ async fn stop_sends_the_real_wire_request() {
                 "mode": "voice"
             }
         },
-        "status": "active",
+        "status": "draft",
         "policy": {
             "timezone": "value",
             "retry": {

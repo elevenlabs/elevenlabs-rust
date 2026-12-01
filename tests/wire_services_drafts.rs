@@ -15,7 +15,13 @@ async fn get_sends_the_real_wire_request() {
         "content": "value",
         "type": "free_form",
         "trigger": "value",
-        "folder_parent_id": "value"
+        "folder_parent_id": "value",
+        "visibility": {
+            "expression": {
+                "type": "string_literal",
+                "value": "value"
+            }
+        }
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -127,7 +133,13 @@ async fn update_sends_the_real_wire_request() {
         "content": "value",
         "type": "free_form",
         "trigger": "value",
-        "folder_parent_id": "value"
+        "folder_parent_id": "value",
+        "visibility": {
+            "expression": {
+                "type": "string_literal",
+                "value": "value"
+            }
+        }
     }"#,
     )
     .expect("fixture is valid JSON");

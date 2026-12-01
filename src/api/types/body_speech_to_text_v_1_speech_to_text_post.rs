@@ -84,6 +84,9 @@ pub struct BodySpeechToTextV1SpeechToTextPost {
     /// Whether to detect speaker roles (agent vs customer). Requires diarize=true. Cannot be used with use_multi_channel=true. When enabled, speaker_id values will be 'agent' and 'customer' instead of 'speaker_0', 'speaker_1', etc. Usage incurs an additional 10% surcharge on base transcription cost.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detect_speaker_roles: Option<bool>,
+    /// Whether to infer the names of diarized speakers from the conversation (introductions, greetings, people addressed by name). Requires diarize=true. Cannot be used with detect_speaker_roles, use_speaker_library or entity_redaction. Not available in data residency environments. When enabled, speaker_names maps each named speaker_id to the inferred name, and additional_formats exports label named speakers by name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub infer_speaker_names: Option<bool>,
     /// Redact entities from the transcript text. Accepts the same format as entity_detection: 'all', a category ('pii', 'phi'), or specific entity types. Must be a subset of entity_detection. When redaction is enabled, the entities field will not be returned.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entity_redaction: Option<EntityRedaction>,
@@ -132,6 +135,7 @@ pub struct BodySpeechToTextV1SpeechToTextPostBuilder {
     no_verbatim: Option<bool>,
     use_speaker_library: Option<bool>,
     detect_speaker_roles: Option<bool>,
+    infer_speaker_names: Option<bool>,
     entity_redaction: Option<EntityRedaction>,
     entity_redaction_mode: Option<String>,
     keyterms: Option<Vec<String>>,
@@ -267,6 +271,11 @@ impl BodySpeechToTextV1SpeechToTextPostBuilder {
         self
     }
 
+    pub fn infer_speaker_names(mut self, value: bool) -> Self {
+        self.infer_speaker_names = Some(value);
+        self
+    }
+
     pub fn entity_redaction(mut self, value: EntityRedaction) -> Self {
         self.entity_redaction = Some(value);
         self
@@ -319,6 +328,7 @@ impl BodySpeechToTextV1SpeechToTextPostBuilder {
             no_verbatim: self.no_verbatim,
             use_speaker_library: self.use_speaker_library,
             detect_speaker_roles: self.detect_speaker_roles,
+            infer_speaker_names: self.infer_speaker_names,
             entity_redaction: self.entity_redaction,
             entity_redaction_mode: self.entity_redaction_mode,
             keyterms: self.keyterms,
@@ -420,6 +430,9 @@ impl BodySpeechToTextV1SpeechToTextPost {
         }
         if let Some(value) = self.detect_speaker_roles {
             form = form.text("detect_speaker_roles", value.to_string());
+        }
+        if let Some(value) = self.infer_speaker_names {
+            form = form.text("infer_speaker_names", value.to_string());
         }
         if let Some(value) = self.entity_redaction {
             form = form.text(

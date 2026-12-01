@@ -113,6 +113,10 @@ pub struct ConfigManager {
     speech_engine: RwLock<ClientConfig>,
     procedures: RwLock<ClientConfig>,
     analysis: RwLock<ClientConfig>,
+    user_memory: RwLock<ClientConfig>,
+    facts: RwLock<ClientConfig>,
+    entities: RwLock<ClientConfig>,
+    agents_users: RwLock<ClientConfig>,
     environment_variables: RwLock<ClientConfig>,
     environments: RwLock<ClientConfig>,
     requesters: RwLock<ClientConfig>,
@@ -144,6 +148,7 @@ pub struct ConfigManager {
     staff: RwLock<ClientConfig>,
     receptionists: RwLock<ClientConfig>,
     transfer_rules: RwLock<ClientConfig>,
+    pronunciation_rules: RwLock<ClientConfig>,
     holidays: RwLock<ClientConfig>,
     locations: RwLock<ClientConfig>,
     business_profile: RwLock<ClientConfig>,
@@ -270,6 +275,10 @@ impl ConfigManager {
             speech_engine: RwLock::new(config.clone()),
             procedures: RwLock::new(config.clone()),
             analysis: RwLock::new(config.clone()),
+            user_memory: RwLock::new(config.clone()),
+            facts: RwLock::new(config.clone()),
+            entities: RwLock::new(config.clone()),
+            agents_users: RwLock::new(config.clone()),
             environment_variables: RwLock::new(config.clone()),
             environments: RwLock::new(config.clone()),
             requesters: RwLock::new(config.clone()),
@@ -301,6 +310,7 @@ impl ConfigManager {
             staff: RwLock::new(config.clone()),
             receptionists: RwLock::new(config.clone()),
             transfer_rules: RwLock::new(config.clone()),
+            pronunciation_rules: RwLock::new(config.clone()),
             holidays: RwLock::new(config.clone()),
             locations: RwLock::new(config.clone()),
             business_profile: RwLock::new(config.clone()),
@@ -730,6 +740,22 @@ impl ConfigManager {
         read_or_recover(&self.analysis).clone()
     }
 
+    pub fn get_user_memory_config(&self) -> ClientConfig {
+        read_or_recover(&self.user_memory).clone()
+    }
+
+    pub fn get_facts_config(&self) -> ClientConfig {
+        read_or_recover(&self.facts).clone()
+    }
+
+    pub fn get_entities_config(&self) -> ClientConfig {
+        read_or_recover(&self.entities).clone()
+    }
+
+    pub fn get_agents_users_config(&self) -> ClientConfig {
+        read_or_recover(&self.agents_users).clone()
+    }
+
     pub fn get_environment_variables_config(&self) -> ClientConfig {
         read_or_recover(&self.environment_variables).clone()
     }
@@ -852,6 +878,10 @@ impl ConfigManager {
 
     pub fn get_transfer_rules_config(&self) -> ClientConfig {
         read_or_recover(&self.transfer_rules).clone()
+    }
+
+    pub fn get_pronunciation_rules_config(&self) -> ClientConfig {
+        read_or_recover(&self.pronunciation_rules).clone()
     }
 
     pub fn get_holidays_config(&self) -> ClientConfig {
@@ -1030,6 +1060,10 @@ impl ConfigManager {
         write_or_recover(&self.speech_engine).base_url = val.clone();
         write_or_recover(&self.procedures).base_url = val.clone();
         write_or_recover(&self.analysis).base_url = val.clone();
+        write_or_recover(&self.user_memory).base_url = val.clone();
+        write_or_recover(&self.facts).base_url = val.clone();
+        write_or_recover(&self.entities).base_url = val.clone();
+        write_or_recover(&self.agents_users).base_url = val.clone();
         write_or_recover(&self.environment_variables).base_url = val.clone();
         write_or_recover(&self.environments).base_url = val.clone();
         write_or_recover(&self.requesters).base_url = val.clone();
@@ -1061,6 +1095,7 @@ impl ConfigManager {
         write_or_recover(&self.staff).base_url = val.clone();
         write_or_recover(&self.receptionists).base_url = val.clone();
         write_or_recover(&self.transfer_rules).base_url = val.clone();
+        write_or_recover(&self.pronunciation_rules).base_url = val.clone();
         write_or_recover(&self.holidays).base_url = val.clone();
         write_or_recover(&self.locations).base_url = val.clone();
         write_or_recover(&self.business_profile).base_url = val.clone();
@@ -1186,6 +1221,10 @@ impl ConfigManager {
         write_or_recover(&self.speech_engine).timeout = val.clone();
         write_or_recover(&self.procedures).timeout = val.clone();
         write_or_recover(&self.analysis).timeout = val.clone();
+        write_or_recover(&self.user_memory).timeout = val.clone();
+        write_or_recover(&self.facts).timeout = val.clone();
+        write_or_recover(&self.entities).timeout = val.clone();
+        write_or_recover(&self.agents_users).timeout = val.clone();
         write_or_recover(&self.environment_variables).timeout = val.clone();
         write_or_recover(&self.environments).timeout = val.clone();
         write_or_recover(&self.requesters).timeout = val.clone();
@@ -1217,6 +1256,7 @@ impl ConfigManager {
         write_or_recover(&self.staff).timeout = val.clone();
         write_or_recover(&self.receptionists).timeout = val.clone();
         write_or_recover(&self.transfer_rules).timeout = val.clone();
+        write_or_recover(&self.pronunciation_rules).timeout = val.clone();
         write_or_recover(&self.holidays).timeout = val.clone();
         write_or_recover(&self.locations).timeout = val.clone();
         write_or_recover(&self.business_profile).timeout = val.clone();
@@ -1342,6 +1382,10 @@ impl ConfigManager {
         write_or_recover(&self.speech_engine).api_key = val.clone();
         write_or_recover(&self.procedures).api_key = val.clone();
         write_or_recover(&self.analysis).api_key = val.clone();
+        write_or_recover(&self.user_memory).api_key = val.clone();
+        write_or_recover(&self.facts).api_key = val.clone();
+        write_or_recover(&self.entities).api_key = val.clone();
+        write_or_recover(&self.agents_users).api_key = val.clone();
         write_or_recover(&self.environment_variables).api_key = val.clone();
         write_or_recover(&self.environments).api_key = val.clone();
         write_or_recover(&self.requesters).api_key = val.clone();
@@ -1373,6 +1417,7 @@ impl ConfigManager {
         write_or_recover(&self.staff).api_key = val.clone();
         write_or_recover(&self.receptionists).api_key = val.clone();
         write_or_recover(&self.transfer_rules).api_key = val.clone();
+        write_or_recover(&self.pronunciation_rules).api_key = val.clone();
         write_or_recover(&self.holidays).api_key = val.clone();
         write_or_recover(&self.locations).api_key = val.clone();
         write_or_recover(&self.business_profile).api_key = val.clone();
@@ -2618,6 +2663,54 @@ impl ConfigManager {
         write_or_recover(&self.analysis).api_key = Some(api_key.into());
     }
 
+    pub(crate) fn set_user_memory_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.user_memory).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_user_memory_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.user_memory).timeout = timeout;
+    }
+
+    pub(crate) fn set_user_memory_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.user_memory).api_key = Some(api_key.into());
+    }
+
+    pub(crate) fn set_facts_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.facts).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_facts_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.facts).timeout = timeout;
+    }
+
+    pub(crate) fn set_facts_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.facts).api_key = Some(api_key.into());
+    }
+
+    pub(crate) fn set_entities_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.entities).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_entities_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.entities).timeout = timeout;
+    }
+
+    pub(crate) fn set_entities_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.entities).api_key = Some(api_key.into());
+    }
+
+    pub(crate) fn set_agents_users_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.agents_users).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_agents_users_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.agents_users).timeout = timeout;
+    }
+
+    pub(crate) fn set_agents_users_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.agents_users).api_key = Some(api_key.into());
+    }
+
     pub(crate) fn set_environment_variables_base_url(&self, base_url: impl Into<String>) {
         write_or_recover(&self.environment_variables).base_url = base_url.into();
     }
@@ -2988,6 +3081,18 @@ impl ConfigManager {
 
     pub(crate) fn set_transfer_rules_api_key(&self, api_key: impl Into<String>) {
         write_or_recover(&self.transfer_rules).api_key = Some(api_key.into());
+    }
+
+    pub(crate) fn set_pronunciation_rules_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.pronunciation_rules).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_pronunciation_rules_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.pronunciation_rules).timeout = timeout;
+    }
+
+    pub(crate) fn set_pronunciation_rules_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.pronunciation_rules).api_key = Some(api_key.into());
     }
 
     pub(crate) fn set_holidays_base_url(&self, base_url: impl Into<String>) {

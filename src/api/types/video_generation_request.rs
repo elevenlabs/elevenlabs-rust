@@ -34,6 +34,12 @@ pub enum VideoGenerationRequest {
         data: CreatifyAuroraRequest,
     },
 
+    #[serde(rename = "creatify-aurora-2")]
+    CreatifyAurora2 {
+        #[serde(flatten)]
+        data: CreatifyAurora2Request,
+    },
+
     #[serde(rename = "veo-3.1-fast-generate-001")]
     Veo3_1FastGenerate001 {
         #[serde(flatten)]
@@ -140,6 +146,24 @@ impl VideoGenerationRequest {
     pub fn into_creatify_aurora(self) -> Option<CreatifyAuroraRequest> {
         match self {
             Self::CreatifyAurora { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_creatify_aurora2(&self) -> bool {
+        matches!(self, Self::CreatifyAurora2 { .. })
+    }
+
+    pub fn as_creatify_aurora2(&self) -> Option<&CreatifyAurora2Request> {
+        match self {
+            Self::CreatifyAurora2 { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_creatify_aurora2(self) -> Option<CreatifyAurora2Request> {
+        match self {
+            Self::CreatifyAurora2 { data } => Some(data),
             _ => None,
         }
     }

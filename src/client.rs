@@ -7,6 +7,7 @@ use crate::api::websocket::{
 };
 use crate::api::AccentsClient;
 use crate::api::AgentsClient;
+use crate::api::AgentsUsersClient;
 use crate::api::AnalysisClient;
 use crate::api::AnalysisItemsClient;
 use crate::api::ApiKeysClient;
@@ -42,10 +43,12 @@ use crate::api::DocumentClient;
 use crate::api::DocumentsClient;
 use crate::api::DraftsClient;
 use crate::api::DubbingClient;
+use crate::api::EntitiesClient;
 use crate::api::EnvironmentVariablesClient;
 use crate::api::EnvironmentsClient;
 use crate::api::ExecutionsClient;
 use crate::api::ExotelClient;
+use crate::api::FactsClient;
 use crate::api::FeedbackClient;
 use crate::api::FilesClient;
 use crate::api::FinetunesClient;
@@ -86,6 +89,7 @@ use crate::api::ProductsClient;
 use crate::api::ProjectClient;
 use crate::api::ProjectsClient;
 use crate::api::PronunciationDictionariesClient;
+use crate::api::PronunciationRulesClient;
 use crate::api::PvcClient;
 use crate::api::RealtimeClient;
 use crate::api::ReceptionistsClient;
@@ -134,6 +138,7 @@ use crate::api::TriageTicketsClient;
 use crate::api::TwilioClient;
 use crate::api::UsageClient;
 use crate::api::UserClient;
+use crate::api::UserMemoryClient;
 use crate::api::UsersClient;
 use crate::api::VerificationClient;
 use crate::api::VersionsClient;
@@ -258,6 +263,10 @@ pub struct ApiClient {
     pub speech_engine: SpeechEngineClient,
     pub procedures: ProceduresClient,
     pub analysis: AnalysisClient,
+    pub user_memory: UserMemoryClient,
+    pub facts: FactsClient,
+    pub entities: EntitiesClient,
+    pub agents_users: AgentsUsersClient,
     pub environment_variables: EnvironmentVariablesClient,
     pub environments: EnvironmentsClient,
     pub requesters: RequestersClient,
@@ -289,6 +298,7 @@ pub struct ApiClient {
     pub staff: StaffClient,
     pub receptionists: ReceptionistsClient,
     pub transfer_rules: TransferRulesClient,
+    pub pronunciation_rules: PronunciationRulesClient,
     pub holidays: HolidaysClient,
     pub locations: LocationsClient,
     pub business_profile: BusinessProfileClient,
@@ -448,6 +458,12 @@ impl ApiClient {
             SpeechEngineClient::with_shared(http_client.clone(), config_manager.clone());
         let procedures = ProceduresClient::with_shared(http_client.clone(), config_manager.clone());
         let analysis = AnalysisClient::with_shared(http_client.clone(), config_manager.clone());
+        let user_memory =
+            UserMemoryClient::with_shared(http_client.clone(), config_manager.clone());
+        let facts = FactsClient::with_shared(http_client.clone(), config_manager.clone());
+        let entities = EntitiesClient::with_shared(http_client.clone(), config_manager.clone());
+        let agents_users =
+            AgentsUsersClient::with_shared(http_client.clone(), config_manager.clone());
         let environment_variables =
             EnvironmentVariablesClient::with_shared(http_client.clone(), config_manager.clone());
         let environments =
@@ -487,6 +503,8 @@ impl ApiClient {
             ReceptionistsClient::with_shared(http_client.clone(), config_manager.clone());
         let transfer_rules =
             TransferRulesClient::with_shared(http_client.clone(), config_manager.clone());
+        let pronunciation_rules =
+            PronunciationRulesClient::with_shared(http_client.clone(), config_manager.clone());
         let holidays = HolidaysClient::with_shared(http_client.clone(), config_manager.clone());
         let locations = LocationsClient::with_shared(http_client.clone(), config_manager.clone());
         let business_profile =
@@ -613,6 +631,10 @@ impl ApiClient {
             speech_engine,
             procedures,
             analysis,
+            user_memory,
+            facts,
+            entities,
+            agents_users,
             environment_variables,
             environments,
             requesters,
@@ -644,6 +666,7 @@ impl ApiClient {
             staff,
             receptionists,
             transfer_rules,
+            pronunciation_rules,
             holidays,
             locations,
             business_profile,

@@ -21,6 +21,9 @@ pub struct GetConvAiSettingsResponseModel {
     pub conversation_embedding_retention_days: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub default_livekit_stack: Option<LivekitStackType>,
+    /// Workspace-wide user memory policy, applied to the memory of every agent in it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_memory: Option<WorkspaceUserMemorySettings>,
 }
 
 impl GetConvAiSettingsResponseModel {
@@ -38,6 +41,7 @@ pub struct GetConvAiSettingsResponseModelBuilder {
     rag_retention_period_days: Option<i64>,
     conversation_embedding_retention_days: Option<i64>,
     default_livekit_stack: Option<LivekitStackType>,
+    user_memory: Option<WorkspaceUserMemorySettings>,
 }
 
 impl GetConvAiSettingsResponseModelBuilder {
@@ -74,6 +78,11 @@ impl GetConvAiSettingsResponseModelBuilder {
         self
     }
 
+    pub fn user_memory(mut self, value: WorkspaceUserMemorySettings) -> Self {
+        self.user_memory = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`GetConvAiSettingsResponseModel`].
     pub fn build(self) -> Result<GetConvAiSettingsResponseModel, BuildError> {
         Ok(GetConvAiSettingsResponseModel {
@@ -84,6 +93,7 @@ impl GetConvAiSettingsResponseModelBuilder {
             rag_retention_period_days: self.rag_retention_period_days,
             conversation_embedding_retention_days: self.conversation_embedding_retention_days,
             default_livekit_stack: self.default_livekit_stack,
+            user_memory: self.user_memory,
         })
     }
 }

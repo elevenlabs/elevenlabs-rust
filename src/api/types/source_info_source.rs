@@ -33,6 +33,7 @@ pub enum SourceInfoSource {
     GenesysBotConnector,
     SubagentTool,
     AgentMessagesApi,
+    WebsocketApi,
     /// This variant is used for forward compatibility.
     /// If the server sends a value not recognized by the current SDK version,
     /// it will be captured here with the raw string value.
@@ -71,6 +72,7 @@ impl Serialize for SourceInfoSource {
             Self::GenesysBotConnector => serializer.serialize_str("genesys_bot_connector"),
             Self::SubagentTool => serializer.serialize_str("subagent_tool"),
             Self::AgentMessagesApi => serializer.serialize_str("agent_messages_api"),
+            Self::WebsocketApi => serializer.serialize_str("websocket_api"),
             Self::__Unknown(val) => serializer.serialize_str(val),
         }
     }
@@ -110,6 +112,7 @@ impl<'de> Deserialize<'de> for SourceInfoSource {
             "genesys_bot_connector" => Ok(Self::GenesysBotConnector),
             "subagent_tool" => Ok(Self::SubagentTool),
             "agent_messages_api" => Ok(Self::AgentMessagesApi),
+            "websocket_api" => Ok(Self::WebsocketApi),
             _ => Ok(Self::__Unknown(value)),
         }
     }
@@ -148,6 +151,7 @@ impl fmt::Display for SourceInfoSource {
             Self::GenesysBotConnector => write!(f, "genesys_bot_connector"),
             Self::SubagentTool => write!(f, "subagent_tool"),
             Self::AgentMessagesApi => write!(f, "agent_messages_api"),
+            Self::WebsocketApi => write!(f, "websocket_api"),
             Self::__Unknown(val) => write!(f, "{}", val),
         }
     }

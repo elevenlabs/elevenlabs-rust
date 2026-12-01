@@ -26,6 +26,9 @@ pub struct ProvisionResellerWorkspaceResponse {
     /// A charge for this workspace is unpaid. Assigning or changing a tier is refused until it clears, so surface it rather than letting it fail.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub has_payment_issue: Option<bool>,
+    /// The customer's main contact: the email of the workspace's earliest admin that is a person. None until someone invited as admin joins.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub owner_email: Option<String>,
     /// When onboarding finished. Until then the onboarding wizard may replace or remove the workspace's business data.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
@@ -56,6 +59,7 @@ pub struct ProvisionResellerWorkspaceResponseBuilder {
     subscription: Option<ResellerWorkspaceSubscription>,
     charge_customer: Option<bool>,
     has_payment_issue: Option<bool>,
+    owner_email: Option<String>,
     onboarding_completed_at_unix: Option<i64>,
     metadata: Option<std::collections::HashMap<String, String>>,
     member_results: Option<Vec<TeamInviteResult>>,
@@ -107,6 +111,11 @@ impl ProvisionResellerWorkspaceResponseBuilder {
         self
     }
 
+    pub fn owner_email(mut self, value: impl Into<String>) -> Self {
+        self.owner_email = Some(value.into());
+        self
+    }
+
     pub fn onboarding_completed_at_unix(mut self, value: i64) -> Self {
         self.onboarding_completed_at_unix = Some(value);
         self
@@ -150,6 +159,7 @@ impl ProvisionResellerWorkspaceResponseBuilder {
             subscription: self.subscription,
             charge_customer: self.charge_customer,
             has_payment_issue: self.has_payment_issue,
+            owner_email: self.owner_email,
             onboarding_completed_at_unix: self.onboarding_completed_at_unix,
             metadata: self.metadata,
             member_results: self.member_results,
