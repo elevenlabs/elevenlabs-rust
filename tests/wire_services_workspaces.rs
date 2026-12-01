@@ -18,6 +18,7 @@ async fn create_sends_the_real_wire_request() {
         "created_at_unix": 123,
         "subscription": {
             "tier_id": "value",
+            "subscription_price_usd": 9.99,
             "billing_period": "monthly_period",
             "billing_period_end_unix": 123,
             "cancel_at_unix": 123,
@@ -26,6 +27,7 @@ async fn create_sends_the_real_wire_request() {
         },
         "charge_customer": true,
         "has_payment_issue": true,
+        "owner_email": "value",
         "onboarding_completed_at_unix": 123,
         "metadata": {
             "key": "value"
@@ -203,6 +205,7 @@ async fn update_sends_the_real_wire_request() {
         "created_at_unix": 123,
         "subscription": {
             "tier_id": "value",
+            "subscription_price_usd": 9.99,
             "billing_period": "monthly_period",
             "billing_period_end_unix": 123,
             "cancel_at_unix": 123,
@@ -211,6 +214,7 @@ async fn update_sends_the_real_wire_request() {
         },
         "charge_customer": true,
         "has_payment_issue": true,
+        "owner_email": "value",
         "onboarding_completed_at_unix": 123,
         "metadata": {
             "key": "value"

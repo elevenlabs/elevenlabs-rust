@@ -49,6 +49,8 @@ impl WorkspacesClient {
     ) -> Result<ResellerWorkspacesResponse, crate::error::ApiError> {
         let cursor = request.cursor.clone();
         let page_size = request.page_size.clone();
+        let search = request.search.clone();
+        let sort = request.sort.clone();
         let url = "/v1/reception/reseller/workspaces";
 
         let mut request = self.http_client.get(url);
@@ -57,6 +59,12 @@ impl WorkspacesClient {
         }
         if let Some(val) = &page_size {
             request = request.query(&[("page_size", &val.to_string())]);
+        }
+        if let Some(val) = &search {
+            request = request.query(&[("search", &val.to_string())]);
+        }
+        if let Some(val) = &sort {
+            request = request.query(&[("sort", &val.to_string())]);
         }
         if let Some(opts) = &options {
             for (key, value) in &opts.additional_headers {

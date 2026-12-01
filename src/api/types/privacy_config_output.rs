@@ -24,6 +24,9 @@ pub struct PrivacyConfigOutput {
     pub zero_retention_mode: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub conversation_history_redaction: Option<ConversationHistoryRedactionConfig>,
+    /// Whether an agent remembers its end users, and how much of it it carries.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub user_memory: Option<UserMemorySettingsOutput>,
 }
 
 impl PrivacyConfigOutput {
@@ -42,6 +45,7 @@ pub struct PrivacyConfigOutputBuilder {
     apply_to_existing_conversations: Option<bool>,
     zero_retention_mode: Option<bool>,
     conversation_history_redaction: Option<ConversationHistoryRedactionConfig>,
+    user_memory: Option<UserMemorySettingsOutput>,
 }
 
 impl PrivacyConfigOutputBuilder {
@@ -83,6 +87,11 @@ impl PrivacyConfigOutputBuilder {
         self
     }
 
+    pub fn user_memory(mut self, value: UserMemorySettingsOutput) -> Self {
+        self.user_memory = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`PrivacyConfigOutput`].
     pub fn build(self) -> Result<PrivacyConfigOutput, BuildError> {
         Ok(PrivacyConfigOutput {
@@ -93,6 +102,7 @@ impl PrivacyConfigOutputBuilder {
             apply_to_existing_conversations: self.apply_to_existing_conversations,
             zero_retention_mode: self.zero_retention_mode,
             conversation_history_redaction: self.conversation_history_redaction,
+            user_memory: self.user_memory,
         })
     }
 }

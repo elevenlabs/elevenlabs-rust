@@ -51,6 +51,7 @@ impl BranchesClient {
     ) -> Result<ListResponseAgentBranchSummary_, crate::error::ApiError> {
         let include_archived = request.include_archived.clone();
         let limit = request.limit.clone();
+        let page = request.page.clone();
         let include_commit_status = request.include_commit_status.clone();
         let url = format!("/v1/convai/agents/{}/branches", agent_id);
 
@@ -60,6 +61,9 @@ impl BranchesClient {
         }
         if let Some(val) = &limit {
             request = request.query(&[("limit", &val.to_string())]);
+        }
+        if let Some(val) = &page {
+            request = request.query(&[("page", &val.to_string())]);
         }
         if let Some(val) = &include_commit_status {
             request = request.query(&[("include_commit_status", &val.to_string())]);

@@ -8,6 +8,16 @@ pub struct TextToDialogueMultiClientMessageVoiceSettings {
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::float::option")]
     pub stability: Option<f64>,
+    /// Determines how strongly the model is guided while generating. Higher values make the model adhere more closely to the voice, at the cost of variation. Not supported by every model.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::float::option")]
+    pub similarity: Option<f64>,
+    /// Controls how closely the output matches your professional voice clone samples (0-1). Lower values sound more versatile, while higher values preserve more of the original voice characteristics. We recommend 0 for most use cases, but if you do run into issues 0.5 could be a good fallback. Applies only to professional voice clones fine-tuned for the selected v4 model.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::float::option")]
+    pub clone_strength: Option<f64>,
 }
 
 impl TextToDialogueMultiClientMessageVoiceSettings {
@@ -20,6 +30,8 @@ impl TextToDialogueMultiClientMessageVoiceSettings {
 #[non_exhaustive]
 pub struct TextToDialogueMultiClientMessageVoiceSettingsBuilder {
     stability: Option<f64>,
+    similarity: Option<f64>,
+    clone_strength: Option<f64>,
 }
 
 impl TextToDialogueMultiClientMessageVoiceSettingsBuilder {
@@ -28,10 +40,22 @@ impl TextToDialogueMultiClientMessageVoiceSettingsBuilder {
         self
     }
 
+    pub fn similarity(mut self, value: f64) -> Self {
+        self.similarity = Some(value);
+        self
+    }
+
+    pub fn clone_strength(mut self, value: f64) -> Self {
+        self.clone_strength = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`TextToDialogueMultiClientMessageVoiceSettings`].
     pub fn build(self) -> Result<TextToDialogueMultiClientMessageVoiceSettings, BuildError> {
         Ok(TextToDialogueMultiClientMessageVoiceSettings {
             stability: self.stability,
+            similarity: self.similarity,
+            clone_strength: self.clone_strength,
         })
     }
 }

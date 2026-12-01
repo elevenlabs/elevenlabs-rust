@@ -36,6 +36,9 @@ pub struct AgentBranchSummary {
     /// ID of the parent branch
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent_branch_id: Option<String>,
+    /// ID of the branch `commits_ahead` and `commits_behind` compare against: the branch it was created from, or the branch it is kept in sync with while `auto_rebase` is on (main when that branch is archived). Null for main itself.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub base_branch_id: Option<String>,
     /// Whether a draft exists for the branch
     #[serde(skip_serializing_if = "Option::is_none")]
     pub draft_exists: Option<bool>,
@@ -53,12 +56,12 @@ pub struct AgentBranchSummary {
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::int::option")]
     pub calls_7_d: Option<i64>,
-    /// Number of commits on this branch not yet on main, relative to their common ancestor. Null if it could not be computed (e.g. no common ancestor, or the branch history exceeds the comparison budget).
+    /// Number of commits on this branch not yet on its base branch: the branch it was created from, or the branch it is kept in sync with while `auto_rebase` is on (main when that branch is archived). Relative to their common ancestor. Null if it could not be computed (e.g. no common ancestor, or the branch history exceeds the comparison budget).
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::int::option")]
     pub commits_ahead: Option<i64>,
-    /// Number of commits on main not yet incorporated into this branch, relative to their common ancestor. Null if it could not be computed (e.g. no common ancestor, or the branch history exceeds the comparison budget).
+    /// Number of commits on its base branch not yet incorporated into this branch. The base branch is the branch it was created from, or the branch it is kept in sync with while `auto_rebase` is on (main when that branch is archived). Relative to their common ancestor. Null if it could not be computed (e.g. no common ancestor, or the branch history exceeds the comparison budget).
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::int::option")]
@@ -90,6 +93,7 @@ pub struct AgentBranchSummaryBuilder {
     access_info: Option<ResourceAccessInfo>,
     current_live_percentage: Option<f64>,
     parent_branch_id: Option<String>,
+    base_branch_id: Option<String>,
     draft_exists: Option<bool>,
     draft_created_at: Option<i64>,
     draft_is_behind_tip: Option<bool>,
@@ -165,6 +169,11 @@ impl AgentBranchSummaryBuilder {
         self
     }
 
+    pub fn base_branch_id(mut self, value: impl Into<String>) -> Self {
+        self.base_branch_id = Some(value.into());
+        self
+    }
+
     pub fn draft_exists(mut self, value: bool) -> Self {
         self.draft_exists = Some(value);
         self
@@ -234,6 +243,7 @@ impl AgentBranchSummaryBuilder {
             access_info: self.access_info,
             current_live_percentage: self.current_live_percentage,
             parent_branch_id: self.parent_branch_id,
+            base_branch_id: self.base_branch_id,
             draft_exists: self.draft_exists,
             draft_created_at: self.draft_created_at,
             draft_is_behind_tip: self.draft_is_behind_tip,

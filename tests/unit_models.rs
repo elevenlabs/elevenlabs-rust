@@ -2794,7 +2794,10 @@ fn get_conv_ai_settings_response_model_round_trips_through_serde() {
         "can_use_mcp_servers": true,
         "rag_retention_period_days": 30,
         "conversation_embedding_retention_days": 123,
-        "default_livekit_stack": "standard"
+        "default_livekit_stack": "standard",
+        "user_memory": {
+            "retention_days": 123
+        }
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -2892,6 +2895,22 @@ fn conv_ai_webhooks_round_trips_through_serde() {
 }
 
 #[test]
+fn workspace_user_memory_settings_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "retention_days": 123
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: WorkspaceUserMemorySettings =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn patch_conv_ai_settings_request_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -2913,7 +2932,10 @@ fn patch_conv_ai_settings_request_round_trips_through_serde() {
         "can_use_mcp_servers": true,
         "rag_retention_period_days": 30,
         "conversation_embedding_retention_days": 123,
-        "default_livekit_stack": "standard"
+        "default_livekit_stack": "standard",
+        "user_memory": {
+            "retention_days": 123
+        }
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -9940,6 +9962,9 @@ fn response_get_transcript_by_id_v1_speech_to_text_transcripts_transcription_id_
             "kind": "transcript",
             "text": "value",
             "edited_text": "value"
+        },
+        "speaker_names": {
+            "key": "value"
         }
     }"#,
     )
@@ -10001,6 +10026,9 @@ fn speech_to_text_chunk_response_model_round_trips_through_serde() {
             "kind": "transcript",
             "text": "value",
             "edited_text": "value"
+        },
+        "speaker_names": {
+            "key": "value"
         }
     }"#,
     )
@@ -10202,6 +10230,9 @@ fn multichannel_speech_to_text_response_model_round_trips_through_serde() {
                     "kind": "transcript",
                     "text": "value",
                     "edited_text": "value"
+                },
+                "speaker_names": {
+                    "key": "value"
                 }
             }
         ],
@@ -14599,6 +14630,9 @@ fn response_speech_to_text_v1_speech_to_text_post_round_trips_through_serde() {
             "kind": "transcript",
             "text": "value",
             "edited_text": "value"
+        },
+        "speaker_names": {
+            "key": "value"
         }
     }"#,
     )
@@ -14668,6 +14702,7 @@ fn body_speech_to_text_v1_speech_to_text_post_round_trips_through_serde() {
         "no_verbatim": true,
         "use_speaker_library": true,
         "detect_speaker_roles": true,
+        "infer_speaker_names": true,
         "entity_redaction": "value",
         "entity_redaction_mode": "value",
         "keyterms": [
@@ -16945,6 +16980,7 @@ fn conversation_history_sip_trunking_phone_call_model_round_trips_through_serde(
         "call_result": "answered",
         "call_id": "value",
         "call_sid": "value",
+        "conference_transfer_sip_call_id": "value",
         "sip_header_dynamic_variables": {
             "key": "value"
         }
@@ -17294,6 +17330,27 @@ fn zendesk_platform_metadata_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: ZendeskPlatformMetadata =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn slack_platform_metadata_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "channel_id": "value",
+        "thread_ts": "value",
+        "slack_user_id": "value",
+        "team_id": "value",
+        "trigger_message_ts": "value",
+        "channel_type": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: SlackPlatformMetadata =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -18996,7 +19053,8 @@ fn transfer_to_number_result_sip_success_model_round_trips_through_serde() {
         "status": "success",
         "transfer_number": "value",
         "reason": "value",
-        "note": "value"
+        "note": "value",
+        "conference_transfer_sip_call_id": "value"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -19053,7 +19111,8 @@ fn transfer_to_number_result_error_model_round_trips_through_serde() {
         r#"{
         "status": "error",
         "error": "value",
-        "details": "value"
+        "details": "value",
+        "conference_transfer_sip_call_id": "value"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -20676,6 +20735,22 @@ fn send_conversation_message_stream_request_input_item_round_trips_through_serde
 }
 
 #[test]
+fn stop_conversation_turn_request_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "turn_id": "10"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: StopConversationTurnRequest =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn twilio_outbound_call_response_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -22029,6 +22104,7 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
             "conversation": {
                 "text_only": true,
                 "max_duration_seconds": 123,
+                "max_duration_warning_seconds": 123,
                 "client_events": [
                     "conversation_initiation_metadata"
                 ],
@@ -22208,6 +22284,21 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             }
                         }
@@ -22574,6 +22665,21 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_body_schema": {
@@ -22618,6 +22724,21 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_filter": {
@@ -23139,6 +23260,17 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                     "excluded_data_collection_ids": [
                         "value"
                     ]
+                },
+                "user_memory": {
+                    "enabled": true,
+                    "scale": "minimal",
+                    "identity_policy": {
+                        "rules": [
+                            {
+                                "verification_method": "unverified"
+                            }
+                        ]
+                    }
                 }
             },
             "trust_context": "unknown",
@@ -23315,6 +23447,7 @@ fn conversational_config_round_trips_through_serde() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -23494,6 +23627,21 @@ fn conversational_config_round_trips_through_serde() {
                                         ]
                                     }
                                 ]
+                            },
+                            "additional_properties": {
+                                "type": "boolean",
+                                "description": "value",
+                                "enum": [
+                                    "value"
+                                ],
+                                "is_system_provided": true,
+                                "dynamic_variable": "value",
+                                "allowed_values": {
+                                    "dynamic_variable": "value"
+                                },
+                                "allowed_values_dynamic_variable": "value",
+                                "constant_value": "value",
+                                "is_omitted": true
                             }
                         }
                     }
@@ -23860,6 +24008,21 @@ fn conversational_config_round_trips_through_serde() {
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             },
                             "response_body_schema": {
@@ -23904,6 +24067,21 @@ fn conversational_config_round_trips_through_serde() {
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             },
                             "response_filter": {
@@ -24116,6 +24294,7 @@ fn conversation_config_input_round_trips_through_serde() {
         r#"{
         "text_only": true,
         "max_duration_seconds": 123,
+        "max_duration_warning_seconds": 123,
         "client_events": [
             "conversation_initiation_metadata"
         ],
@@ -24390,6 +24569,21 @@ fn agent_config_round_trips_through_serde() {
                                     ]
                                 }
                             ]
+                        },
+                        "additional_properties": {
+                            "type": "boolean",
+                            "description": "value",
+                            "enum": [
+                                "value"
+                            ],
+                            "is_system_provided": true,
+                            "dynamic_variable": "value",
+                            "allowed_values": {
+                                "dynamic_variable": "value"
+                            },
+                            "allowed_values_dynamic_variable": "value",
+                            "constant_value": "value",
+                            "is_omitted": true
                         }
                     }
                 }
@@ -24756,6 +24950,21 @@ fn agent_config_round_trips_through_serde() {
                                         ]
                                     }
                                 ]
+                            },
+                            "additional_properties": {
+                                "type": "boolean",
+                                "description": "value",
+                                "enum": [
+                                    "value"
+                                ],
+                                "is_system_provided": true,
+                                "dynamic_variable": "value",
+                                "allowed_values": {
+                                    "dynamic_variable": "value"
+                                },
+                                "allowed_values_dynamic_variable": "value",
+                                "constant_value": "value",
+                                "is_omitted": true
                             }
                         },
                         "response_body_schema": {
@@ -24800,6 +25009,21 @@ fn agent_config_round_trips_through_serde() {
                                         ]
                                     }
                                 ]
+                            },
+                            "additional_properties": {
+                                "type": "boolean",
+                                "description": "value",
+                                "enum": [
+                                    "value"
+                                ],
+                                "is_system_provided": true,
+                                "dynamic_variable": "value",
+                                "allowed_values": {
+                                    "dynamic_variable": "value"
+                                },
+                                "allowed_values_dynamic_variable": "value",
+                                "constant_value": "value",
+                                "is_omitted": true
                             }
                         },
                         "response_filter": {
@@ -24906,6 +25130,21 @@ fn subagent_config_input_round_trips_through_serde() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 }
             }
@@ -24977,6 +25216,21 @@ fn sub_agent_input_round_trips_through_serde() {
                         ]
                     }
                 ]
+            },
+            "additional_properties": {
+                "type": "boolean",
+                "description": "value",
+                "enum": [
+                    "value"
+                ],
+                "is_system_provided": true,
+                "dynamic_variable": "value",
+                "allowed_values": {
+                    "dynamic_variable": "value"
+                },
+                "allowed_values_dynamic_variable": "value",
+                "constant_value": "value",
+                "is_omitted": true
             }
         }
     }"#,
@@ -25035,6 +25289,21 @@ fn object_json_schema_property_input_round_trips_through_serde() {
                     ]
                 }
             ]
+        },
+        "additional_properties": {
+            "type": "boolean",
+            "description": "value",
+            "enum": [
+                "value"
+            ],
+            "is_system_provided": true,
+            "dynamic_variable": "value",
+            "allowed_values": {
+                "dynamic_variable": "value"
+            },
+            "allowed_values_dynamic_variable": "value",
+            "constant_value": "value",
+            "is_omitted": true
         }
     }"#,
     )
@@ -25188,6 +25457,21 @@ fn any_of_json_schema_property_input_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             }
         ],
@@ -25244,6 +25528,34 @@ fn required_constraint_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: RequiredConstraint =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn object_json_schema_property_input_additional_properties_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "type": "boolean",
+        "description": "value",
+        "enum": [
+            "value"
+        ],
+        "is_system_provided": true,
+        "dynamic_variable": "value",
+        "allowed_values": {
+            "dynamic_variable": "value"
+        },
+        "allowed_values_dynamic_variable": "value",
+        "constant_value": "value",
+        "is_omitted": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ObjectJsonSchemaPropertyInputAdditionalProperties =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -25628,6 +25940,21 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                                     ]
                                 }
                             ]
+                        },
+                        "additional_properties": {
+                            "type": "boolean",
+                            "description": "value",
+                            "enum": [
+                                "value"
+                            ],
+                            "is_system_provided": true,
+                            "dynamic_variable": "value",
+                            "allowed_values": {
+                                "dynamic_variable": "value"
+                            },
+                            "allowed_values_dynamic_variable": "value",
+                            "constant_value": "value",
+                            "is_omitted": true
                         }
                     },
                     "response_body_schema": {
@@ -25672,6 +25999,21 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                                     ]
                                 }
                             ]
+                        },
+                        "additional_properties": {
+                            "type": "boolean",
+                            "description": "value",
+                            "enum": [
+                                "value"
+                            ],
+                            "is_system_provided": true,
+                            "dynamic_variable": "value",
+                            "allowed_values": {
+                                "dynamic_variable": "value"
+                            },
+                            "allowed_values_dynamic_variable": "value",
+                            "constant_value": "value",
+                            "is_omitted": true
                         }
                     },
                     "response_filter": {
@@ -26604,6 +26946,13 @@ fn sip_transfer_input_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
         "config": {
+            "custom_sip_headers": [
+                {
+                    "type": "static",
+                    "key": "value",
+                    "value": "value"
+                }
+            ],
             "transfer_destination": {
                 "destination": "value",
                 "type": "phone"
@@ -26625,6 +26974,13 @@ fn sip_transfer_input_round_trips_through_serde() {
 fn sip_transfer_input_config_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "custom_sip_headers": [
+            {
+                "type": "static",
+                "key": "value",
+                "value": "value"
+            }
+        ],
         "transfer_destination": {
             "destination": "value",
             "type": "phone"
@@ -26645,6 +27001,13 @@ fn sip_transfer_input_config_round_trips_through_serde() {
 fn sip_cold_conference_transfer_config_input_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "custom_sip_headers": [
+            {
+                "type": "static",
+                "key": "value",
+                "value": "value"
+            }
+        ],
         "transfer_destination": {
             "destination": "value",
             "type": "phone"
@@ -26653,6 +27016,24 @@ fn sip_cold_conference_transfer_config_input_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: SipColdConferenceTransferConfigInput =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn sip_cold_conference_transfer_config_input_custom_sip_headers_item_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "type": "static",
+        "key": "value",
+        "value": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: SipColdConferenceTransferConfigInputCustomSipHeadersItem =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -27400,6 +27781,21 @@ fn prompt_agent_api_model_input_tools_item_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_body_schema": {
@@ -27444,6 +27840,21 @@ fn prompt_agent_api_model_input_tools_item_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_filter": {
@@ -27591,6 +28002,21 @@ fn webhook_tool_config_input_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_body_schema": {
@@ -27635,6 +28061,21 @@ fn webhook_tool_config_input_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_filter": {
@@ -27773,6 +28214,21 @@ fn webhook_tool_api_schema_config_input_round_trips_through_serde() {
                         ]
                     }
                 ]
+            },
+            "additional_properties": {
+                "type": "boolean",
+                "description": "value",
+                "enum": [
+                    "value"
+                ],
+                "is_system_provided": true,
+                "dynamic_variable": "value",
+                "allowed_values": {
+                    "dynamic_variable": "value"
+                },
+                "allowed_values_dynamic_variable": "value",
+                "constant_value": "value",
+                "is_omitted": true
             }
         },
         "response_body_schema": {
@@ -27817,6 +28273,21 @@ fn webhook_tool_api_schema_config_input_round_trips_through_serde() {
                         ]
                     }
                 ]
+            },
+            "additional_properties": {
+                "type": "boolean",
+                "description": "value",
+                "enum": [
+                    "value"
+                ],
+                "is_system_provided": true,
+                "dynamic_variable": "value",
+                "allowed_values": {
+                    "dynamic_variable": "value"
+                },
+                "allowed_values_dynamic_variable": "value",
+                "constant_value": "value",
+                "is_omitted": true
             }
         },
         "response_filter": {
@@ -28087,6 +28558,21 @@ fn client_tool_config_input_round_trips_through_serde() {
                         ]
                     }
                 ]
+            },
+            "additional_properties": {
+                "type": "boolean",
+                "description": "value",
+                "enum": [
+                    "value"
+                ],
+                "is_system_provided": true,
+                "dynamic_variable": "value",
+                "allowed_values": {
+                    "dynamic_variable": "value"
+                },
+                "allowed_values_dynamic_variable": "value",
+                "constant_value": "value",
+                "is_omitted": true
             }
         },
         "expects_response": true,
@@ -29137,6 +29623,17 @@ fn agent_platform_settings_request_model_round_trips_through_serde() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "trust_context": "unknown",
@@ -30851,6 +31348,17 @@ fn privacy_config_input_round_trips_through_serde() {
             "excluded_data_collection_ids": [
                 "value"
             ]
+        },
+        "user_memory": {
+            "enabled": true,
+            "scale": "minimal",
+            "identity_policy": {
+                "rules": [
+                    {
+                        "verification_method": "unverified"
+                    }
+                ]
+            }
         }
     }"#,
     )
@@ -30878,6 +31386,66 @@ fn conversation_history_redaction_config_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: ConversationHistoryRedactionConfig =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn user_memory_settings_input_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "enabled": true,
+        "scale": "minimal",
+        "identity_policy": {
+            "rules": [
+                {
+                    "verification_method": "unverified"
+                }
+            ]
+        }
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: UserMemorySettingsInput =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn identity_policy_input_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "rules": [
+            {
+                "verification_method": "unverified"
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: IdentityPolicyInput =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn identity_policy_rule_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "verification_method": "unverified"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: IdentityPolicyRule =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -32478,6 +33046,21 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_body_schema": {
@@ -32522,6 +33105,21 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_filter": {
@@ -33155,6 +33753,21 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             },
                             "response_body_schema": {
@@ -33199,6 +33812,21 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             },
                             "response_filter": {
@@ -33840,6 +34468,21 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                                         ]
                                     }
                                 ]
+                            },
+                            "additional_properties": {
+                                "type": "boolean",
+                                "description": "value",
+                                "enum": [
+                                    "value"
+                                ],
+                                "is_system_provided": true,
+                                "dynamic_variable": "value",
+                                "allowed_values": {
+                                    "dynamic_variable": "value"
+                                },
+                                "allowed_values_dynamic_variable": "value",
+                                "constant_value": "value",
+                                "is_omitted": true
                             }
                         },
                         "response_body_schema": {
@@ -33884,6 +34527,21 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                                         ]
                                     }
                                 ]
+                            },
+                            "additional_properties": {
+                                "type": "boolean",
+                                "description": "value",
+                                "enum": [
+                                    "value"
+                                ],
+                                "is_system_provided": true,
+                                "dynamic_variable": "value",
+                                "allowed_values": {
+                                    "dynamic_variable": "value"
+                                },
+                                "allowed_values_dynamic_variable": "value",
+                                "constant_value": "value",
+                                "is_omitted": true
                             }
                         },
                         "response_filter": {
@@ -34294,6 +34952,21 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                                     ]
                                 }
                             ]
+                        },
+                        "additional_properties": {
+                            "type": "boolean",
+                            "description": "value",
+                            "enum": [
+                                "value"
+                            ],
+                            "is_system_provided": true,
+                            "dynamic_variable": "value",
+                            "allowed_values": {
+                                "dynamic_variable": "value"
+                            },
+                            "allowed_values_dynamic_variable": "value",
+                            "constant_value": "value",
+                            "is_omitted": true
                         }
                     },
                     "response_body_schema": {
@@ -34338,6 +35011,21 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                                     ]
                                 }
                             ]
+                        },
+                        "additional_properties": {
+                            "type": "boolean",
+                            "description": "value",
+                            "enum": [
+                                "value"
+                            ],
+                            "is_system_provided": true,
+                            "dynamic_variable": "value",
+                            "allowed_values": {
+                                "dynamic_variable": "value"
+                            },
+                            "allowed_values_dynamic_variable": "value",
+                            "constant_value": "value",
+                            "is_omitted": true
                         }
                     },
                     "response_filter": {
@@ -34720,6 +35408,21 @@ fn prompt_agent_api_model_workflow_override_input_tools_item_round_trips_through
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_body_schema": {
@@ -34764,6 +35467,21 @@ fn prompt_agent_api_model_workflow_override_input_tools_item_round_trips_through
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_filter": {
@@ -35510,6 +36228,21 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_body_schema": {
@@ -35554,6 +36287,21 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_filter": {
@@ -35844,6 +36592,7 @@ fn get_agent_response_model_round_trips_through_serde() {
             "conversation": {
                 "text_only": true,
                 "max_duration_seconds": 123,
+                "max_duration_warning_seconds": 123,
                 "client_events": [
                     "conversation_initiation_metadata"
                 ],
@@ -36023,6 +36772,21 @@ fn get_agent_response_model_round_trips_through_serde() {
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             }
                         }
@@ -36389,6 +37153,21 @@ fn get_agent_response_model_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_body_schema": {
@@ -36433,6 +37212,21 @@ fn get_agent_response_model_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_filter": {
@@ -36958,6 +37752,17 @@ fn get_agent_response_model_round_trips_through_serde() {
                     "excluded_data_collection_ids": [
                         "value"
                     ]
+                },
+                "user_memory": {
+                    "enabled": true,
+                    "scale": "minimal",
+                    "identity_policy": {
+                        "rules": [
+                            {
+                                "verification_method": "unverified"
+                            }
+                        ]
+                    }
                 }
             },
             "trust_context": "unknown",
@@ -37097,7 +37902,13 @@ fn get_agent_response_model_round_trips_through_serde() {
                 "written_dynamic_variables": [
                     "value"
                 ],
-                "folder_parent_id": "value"
+                "folder_parent_id": "value",
+                "visibility": {
+                    "expression": {
+                        "type": "string_literal",
+                        "value": "value"
+                    }
+                }
             }
         },
         "default_hold_audio_url": "value"
@@ -37627,6 +38438,17 @@ fn agent_platform_settings_response_model_round_trips_through_serde() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "trust_context": "unknown",
@@ -38143,11 +38965,66 @@ fn privacy_config_output_round_trips_through_serde() {
             "excluded_data_collection_ids": [
                 "value"
             ]
+        },
+        "user_memory": {
+            "enabled": true,
+            "scale": "minimal",
+            "identity_policy": {
+                "rules": [
+                    {
+                        "verification_method": "unverified"
+                    }
+                ]
+            }
         }
     }"#,
     )
     .expect("fixture is valid JSON");
     let decoded: PrivacyConfigOutput =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn user_memory_settings_output_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "enabled": true,
+        "scale": "minimal",
+        "identity_policy": {
+            "rules": [
+                {
+                    "verification_method": "unverified"
+                }
+            ]
+        }
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: UserMemorySettingsOutput =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn identity_policy_output_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "rules": [
+            {
+                "verification_method": "unverified"
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: IdentityPolicyOutput =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -39547,6 +40424,13 @@ fn sip_transfer_output_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
         "config": {
+            "custom_sip_headers": [
+                {
+                    "type": "static",
+                    "key": "value",
+                    "value": "value"
+                }
+            ],
             "transfer_destination": {
                 "destination": "value",
                 "type": "phone"
@@ -39568,6 +40452,13 @@ fn sip_transfer_output_round_trips_through_serde() {
 fn sip_transfer_output_config_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "custom_sip_headers": [
+            {
+                "type": "static",
+                "key": "value",
+                "value": "value"
+            }
+        ],
         "transfer_destination": {
             "destination": "value",
             "type": "phone"
@@ -39588,6 +40479,13 @@ fn sip_transfer_output_config_round_trips_through_serde() {
 fn sip_cold_conference_transfer_config_output_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "custom_sip_headers": [
+            {
+                "type": "static",
+                "key": "value",
+                "value": "value"
+            }
+        ],
         "transfer_destination": {
             "destination": "value",
             "type": "phone"
@@ -39596,6 +40494,24 @@ fn sip_cold_conference_transfer_config_output_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: SipColdConferenceTransferConfigOutput =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn sip_cold_conference_transfer_config_output_custom_sip_headers_item_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "type": "static",
+        "key": "value",
+        "value": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: SipColdConferenceTransferConfigOutputCustomSipHeadersItem =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -40421,6 +41337,21 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_body_schema": {
@@ -40464,6 +41395,21 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_filter": {
@@ -41096,6 +42042,21 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             },
                             "response_body_schema": {
@@ -41139,6 +42100,21 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             },
                             "response_filter": {
@@ -41771,6 +42747,21 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                                         ]
                                     }
                                 ]
+                            },
+                            "additional_properties": {
+                                "type": "boolean",
+                                "description": "value",
+                                "enum": [
+                                    "value"
+                                ],
+                                "is_system_provided": true,
+                                "dynamic_variable": "value",
+                                "allowed_values": {
+                                    "dynamic_variable": "value"
+                                },
+                                "allowed_values_dynamic_variable": "value",
+                                "constant_value": "value",
+                                "is_omitted": true
                             }
                         },
                         "response_body_schema": {
@@ -41814,6 +42805,21 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                                         ]
                                     }
                                 ]
+                            },
+                            "additional_properties": {
+                                "type": "boolean",
+                                "description": "value",
+                                "enum": [
+                                    "value"
+                                ],
+                                "is_system_provided": true,
+                                "dynamic_variable": "value",
+                                "allowed_values": {
+                                    "dynamic_variable": "value"
+                                },
+                                "allowed_values_dynamic_variable": "value",
+                                "constant_value": "value",
+                                "is_omitted": true
                             }
                         },
                         "response_filter": {
@@ -42207,6 +43213,21 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                                     ]
                                 }
                             ]
+                        },
+                        "additional_properties": {
+                            "type": "boolean",
+                            "description": "value",
+                            "enum": [
+                                "value"
+                            ],
+                            "is_system_provided": true,
+                            "dynamic_variable": "value",
+                            "allowed_values": {
+                                "dynamic_variable": "value"
+                            },
+                            "allowed_values_dynamic_variable": "value",
+                            "constant_value": "value",
+                            "is_omitted": true
                         }
                     },
                     "response_body_schema": {
@@ -42250,6 +43271,21 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                                     ]
                                 }
                             ]
+                        },
+                        "additional_properties": {
+                            "type": "boolean",
+                            "description": "value",
+                            "enum": [
+                                "value"
+                            ],
+                            "is_system_provided": true,
+                            "dynamic_variable": "value",
+                            "allowed_values": {
+                                "dynamic_variable": "value"
+                            },
+                            "allowed_values_dynamic_variable": "value",
+                            "constant_value": "value",
+                            "is_omitted": true
                         }
                     },
                     "response_filter": {
@@ -42863,6 +43899,21 @@ fn prompt_agent_api_model_workflow_override_output_tools_item_round_trips_throug
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_body_schema": {
@@ -42906,6 +43957,21 @@ fn prompt_agent_api_model_workflow_override_output_tools_item_round_trips_throug
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_filter": {
@@ -43052,6 +44118,21 @@ fn webhook_tool_config_output_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_body_schema": {
@@ -43095,6 +44176,21 @@ fn webhook_tool_config_output_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_filter": {
@@ -43216,6 +44312,21 @@ fn webhook_tool_api_schema_config_output_round_trips_through_serde() {
                         ]
                     }
                 ]
+            },
+            "additional_properties": {
+                "type": "boolean",
+                "description": "value",
+                "enum": [
+                    "value"
+                ],
+                "is_system_provided": true,
+                "dynamic_variable": "value",
+                "allowed_values": {
+                    "dynamic_variable": "value"
+                },
+                "allowed_values_dynamic_variable": "value",
+                "constant_value": "value",
+                "is_omitted": true
             }
         },
         "response_body_schema": {
@@ -43259,6 +44370,21 @@ fn webhook_tool_api_schema_config_output_round_trips_through_serde() {
                         ]
                     }
                 ]
+            },
+            "additional_properties": {
+                "type": "boolean",
+                "description": "value",
+                "enum": [
+                    "value"
+                ],
+                "is_system_provided": true,
+                "dynamic_variable": "value",
+                "allowed_values": {
+                    "dynamic_variable": "value"
+                },
+                "allowed_values_dynamic_variable": "value",
+                "constant_value": "value",
+                "is_omitted": true
             }
         },
         "response_filter": {
@@ -43470,6 +44596,21 @@ fn object_json_schema_property_output_round_trips_through_serde() {
                     ]
                 }
             ]
+        },
+        "additional_properties": {
+            "type": "boolean",
+            "description": "value",
+            "enum": [
+                "value"
+            ],
+            "is_system_provided": true,
+            "dynamic_variable": "value",
+            "allowed_values": {
+                "dynamic_variable": "value"
+            },
+            "allowed_values_dynamic_variable": "value",
+            "constant_value": "value",
+            "is_omitted": true
         }
     }"#,
     )
@@ -43621,6 +44762,21 @@ fn any_of_json_schema_property_output_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             }
         ],
@@ -43630,6 +44786,34 @@ fn any_of_json_schema_property_output_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: AnyOfJsonSchemaPropertyOutput =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn object_json_schema_property_output_additional_properties_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "type": "boolean",
+        "description": "value",
+        "enum": [
+            "value"
+        ],
+        "is_system_provided": true,
+        "dynamic_variable": "value",
+        "allowed_values": {
+            "dynamic_variable": "value"
+        },
+        "allowed_values_dynamic_variable": "value",
+        "constant_value": "value",
+        "is_omitted": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ObjectJsonSchemaPropertyOutputAdditionalProperties =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -43718,6 +44902,21 @@ fn client_tool_config_output_round_trips_through_serde() {
                         ]
                     }
                 ]
+            },
+            "additional_properties": {
+                "type": "boolean",
+                "description": "value",
+                "enum": [
+                    "value"
+                ],
+                "is_system_provided": true,
+                "dynamic_variable": "value",
+                "allowed_values": {
+                    "dynamic_variable": "value"
+                },
+                "allowed_values_dynamic_variable": "value",
+                "constant_value": "value",
+                "is_omitted": true
             }
         },
         "expects_response": true,
@@ -43802,6 +45001,21 @@ fn mcp_tool_config_output_round_trips_through_serde() {
                         ]
                     }
                 ]
+            },
+            "additional_properties": {
+                "type": "boolean",
+                "description": "value",
+                "enum": [
+                    "value"
+                ],
+                "is_system_provided": true,
+                "dynamic_variable": "value",
+                "allowed_values": {
+                    "dynamic_variable": "value"
+                },
+                "allowed_values_dynamic_variable": "value",
+                "constant_value": "value",
+                "is_omitted": true
             }
         },
         "approval_policy": "auto_approve_all",
@@ -44576,6 +45790,21 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_body_schema": {
@@ -44619,6 +45848,21 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_filter": {
@@ -44840,11 +46084,36 @@ fn procedure_ref_response_model_round_trips_through_serde() {
         "written_dynamic_variables": [
             "value"
         ],
-        "folder_parent_id": "value"
+        "folder_parent_id": "value",
+        "visibility": {
+            "expression": {
+                "type": "string_literal",
+                "value": "value"
+            }
+        }
     }"#,
     )
     .expect("fixture is valid JSON");
     let decoded: ProcedureRefResponseModel =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn procedure_visibility_output_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "expression": {
+            "type": "string_literal",
+            "value": "value"
+        }
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ProcedureVisibilityOutput =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -44948,6 +46217,7 @@ fn update_agent_request_round_trips_through_serde() {
             "conversation": {
                 "text_only": true,
                 "max_duration_seconds": 123,
+                "max_duration_warning_seconds": 123,
                 "client_events": [
                     "conversation_initiation_metadata"
                 ],
@@ -45127,6 +46397,21 @@ fn update_agent_request_round_trips_through_serde() {
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             }
                         }
@@ -45493,6 +46778,21 @@ fn update_agent_request_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_body_schema": {
@@ -45537,6 +46837,21 @@ fn update_agent_request_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_filter": {
@@ -46058,6 +47373,17 @@ fn update_agent_request_round_trips_through_serde() {
                     "excluded_data_collection_ids": [
                         "value"
                     ]
+                },
+                "user_memory": {
+                    "enabled": true,
+                    "scale": "minimal",
+                    "identity_policy": {
+                        "rules": [
+                            {
+                                "verification_method": "unverified"
+                            }
+                        ]
+                    }
                 }
             },
             "trust_context": "unknown",
@@ -49918,6 +51244,7 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                 "conversation": {
                     "text_only": true,
                     "max_duration_seconds": 123,
+                    "max_duration_warning_seconds": 123,
                     "client_events": [
                         "conversation_initiation_metadata"
                     ],
@@ -50097,6 +51424,21 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 }
                             }
@@ -50463,6 +51805,21 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                                     ]
                                                 }
                                             ]
+                                        },
+                                        "additional_properties": {
+                                            "type": "boolean",
+                                            "description": "value",
+                                            "enum": [
+                                                "value"
+                                            ],
+                                            "is_system_provided": true,
+                                            "dynamic_variable": "value",
+                                            "allowed_values": {
+                                                "dynamic_variable": "value"
+                                            },
+                                            "allowed_values_dynamic_variable": "value",
+                                            "constant_value": "value",
+                                            "is_omitted": true
                                         }
                                     },
                                     "response_body_schema": {
@@ -50507,6 +51864,21 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                                     ]
                                                 }
                                             ]
+                                        },
+                                        "additional_properties": {
+                                            "type": "boolean",
+                                            "description": "value",
+                                            "enum": [
+                                                "value"
+                                            ],
+                                            "is_system_provided": true,
+                                            "dynamic_variable": "value",
+                                            "allowed_values": {
+                                                "dynamic_variable": "value"
+                                            },
+                                            "allowed_values_dynamic_variable": "value",
+                                            "constant_value": "value",
+                                            "is_omitted": true
                                         }
                                     },
                                     "response_filter": {
@@ -51028,6 +52400,17 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                         "excluded_data_collection_ids": [
                             "value"
                         ]
+                    },
+                    "user_memory": {
+                        "enabled": true,
+                        "scale": "minimal",
+                        "identity_policy": {
+                            "rules": [
+                                {
+                                    "verification_method": "unverified"
+                                }
+                            ]
+                        }
                     }
                 },
                 "trust_context": "unknown",
@@ -51223,6 +52606,7 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
             "conversation": {
                 "text_only": true,
                 "max_duration_seconds": 123,
+                "max_duration_warning_seconds": 123,
                 "client_events": [
                     "conversation_initiation_metadata"
                 ],
@@ -51402,6 +52786,21 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             }
                         }
@@ -51768,6 +53167,21 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_body_schema": {
@@ -51812,6 +53226,21 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_filter": {
@@ -52333,6 +53762,17 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                     "excluded_data_collection_ids": [
                         "value"
                     ]
+                },
+                "user_memory": {
+                    "enabled": true,
+                    "scale": "minimal",
+                    "identity_policy": {
+                        "rules": [
+                            {
+                                "verification_method": "unverified"
+                            }
+                        ]
+                    }
                 }
             },
             "trust_context": "unknown",
@@ -60965,6 +62405,7 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                 "conversation": {
                     "text_only": true,
                     "max_duration_seconds": 123,
+                    "max_duration_warning_seconds": 123,
                     "client_events": [
                         "conversation_initiation_metadata"
                     ],
@@ -61144,6 +62585,21 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 }
                             }
@@ -61510,6 +62966,21 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                                     ]
                                                 }
                                             ]
+                                        },
+                                        "additional_properties": {
+                                            "type": "boolean",
+                                            "description": "value",
+                                            "enum": [
+                                                "value"
+                                            ],
+                                            "is_system_provided": true,
+                                            "dynamic_variable": "value",
+                                            "allowed_values": {
+                                                "dynamic_variable": "value"
+                                            },
+                                            "allowed_values_dynamic_variable": "value",
+                                            "constant_value": "value",
+                                            "is_omitted": true
                                         }
                                     },
                                     "response_body_schema": {
@@ -61554,6 +63025,21 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                                     ]
                                                 }
                                             ]
+                                        },
+                                        "additional_properties": {
+                                            "type": "boolean",
+                                            "description": "value",
+                                            "enum": [
+                                                "value"
+                                            ],
+                                            "is_system_provided": true,
+                                            "dynamic_variable": "value",
+                                            "allowed_values": {
+                                                "dynamic_variable": "value"
+                                            },
+                                            "allowed_values_dynamic_variable": "value",
+                                            "constant_value": "value",
+                                            "is_omitted": true
                                         }
                                     },
                                     "response_filter": {
@@ -62075,6 +63561,17 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                         "excluded_data_collection_ids": [
                             "value"
                         ]
+                    },
+                    "user_memory": {
+                        "enabled": true,
+                        "scale": "minimal",
+                        "identity_policy": {
+                            "rules": [
+                                {
+                                    "verification_method": "unverified"
+                                }
+                            ]
+                        }
                     }
                 },
                 "trust_context": "unknown",
@@ -65151,6 +66648,21 @@ fn tools_response_model_round_trips_through_serde() {
                                         ]
                                     }
                                 ]
+                            },
+                            "additional_properties": {
+                                "type": "boolean",
+                                "description": "value",
+                                "enum": [
+                                    "value"
+                                ],
+                                "is_system_provided": true,
+                                "dynamic_variable": "value",
+                                "allowed_values": {
+                                    "dynamic_variable": "value"
+                                },
+                                "allowed_values_dynamic_variable": "value",
+                                "constant_value": "value",
+                                "is_omitted": true
                             }
                         },
                         "response_body_schema": {
@@ -65194,6 +66706,21 @@ fn tools_response_model_round_trips_through_serde() {
                                         ]
                                     }
                                 ]
+                            },
+                            "additional_properties": {
+                                "type": "boolean",
+                                "description": "value",
+                                "enum": [
+                                    "value"
+                                ],
+                                "is_system_provided": true,
+                                "dynamic_variable": "value",
+                                "allowed_values": {
+                                    "dynamic_variable": "value"
+                                },
+                                "allowed_values_dynamic_variable": "value",
+                                "constant_value": "value",
+                                "is_omitted": true
                             }
                         },
                         "response_filter": {
@@ -65374,6 +66901,21 @@ fn tool_response_model_round_trips_through_serde() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_body_schema": {
@@ -65417,6 +66959,21 @@ fn tool_response_model_round_trips_through_serde() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_filter": {
@@ -65591,6 +67148,21 @@ fn tool_response_model_tool_config_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_body_schema": {
@@ -65634,6 +67206,21 @@ fn tool_response_model_tool_config_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_filter": {
@@ -65799,6 +67386,21 @@ fn tool_request_model_round_trips_through_serde() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_body_schema": {
@@ -65843,6 +67445,21 @@ fn tool_request_model_round_trips_through_serde() {
                                 ]
                             }
                         ]
+                    },
+                    "additional_properties": {
+                        "type": "boolean",
+                        "description": "value",
+                        "enum": [
+                            "value"
+                        ],
+                        "is_system_provided": true,
+                        "dynamic_variable": "value",
+                        "allowed_values": {
+                            "dynamic_variable": "value"
+                        },
+                        "allowed_values_dynamic_variable": "value",
+                        "constant_value": "value",
+                        "is_omitted": true
                     }
                 },
                 "response_filter": {
@@ -66006,6 +67623,21 @@ fn tool_request_model_tool_config_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_body_schema": {
@@ -66050,6 +67682,21 @@ fn tool_request_model_tool_config_round_trips_through_serde() {
                             ]
                         }
                     ]
+                },
+                "additional_properties": {
+                    "type": "boolean",
+                    "description": "value",
+                    "enum": [
+                        "value"
+                    ],
+                    "is_system_provided": true,
+                    "dynamic_variable": "value",
+                    "allowed_values": {
+                        "dynamic_variable": "value"
+                    },
+                    "allowed_values_dynamic_variable": "value",
+                    "constant_value": "value",
+                    "is_omitted": true
                 }
             },
             "response_filter": {
@@ -69754,6 +71401,7 @@ fn list_response_agent_branch_summary__round_trips_through_serde() {
                 },
                 "current_live_percentage": 9.99,
                 "parent_branch_id": "value",
+                "base_branch_id": "value",
                 "draft_exists": true,
                 "draft_created_at": 123,
                 "draft_is_behind_tip": true,
@@ -69804,6 +71452,7 @@ fn agent_branch_summary_round_trips_through_serde() {
         },
         "current_live_percentage": 9.99,
         "parent_branch_id": "value",
+        "base_branch_id": "value",
         "draft_exists": true,
         "draft_created_at": 123,
         "draft_is_behind_tip": true,
@@ -70217,6 +71866,7 @@ fn merge_preview_response_model_round_trips_through_serde() {
             "conversation": {
                 "text_only": true,
                 "max_duration_seconds": 123,
+                "max_duration_warning_seconds": 123,
                 "client_events": [
                     "conversation_initiation_metadata"
                 ],
@@ -70396,6 +72046,21 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                             ]
                                         }
                                     ]
+                                },
+                                "additional_properties": {
+                                    "type": "boolean",
+                                    "description": "value",
+                                    "enum": [
+                                        "value"
+                                    ],
+                                    "is_system_provided": true,
+                                    "dynamic_variable": "value",
+                                    "allowed_values": {
+                                        "dynamic_variable": "value"
+                                    },
+                                    "allowed_values_dynamic_variable": "value",
+                                    "constant_value": "value",
+                                    "is_omitted": true
                                 }
                             }
                         }
@@ -70762,6 +72427,21 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_body_schema": {
@@ -70806,6 +72486,21 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                                 ]
                                             }
                                         ]
+                                    },
+                                    "additional_properties": {
+                                        "type": "boolean",
+                                        "description": "value",
+                                        "enum": [
+                                            "value"
+                                        ],
+                                        "is_system_provided": true,
+                                        "dynamic_variable": "value",
+                                        "allowed_values": {
+                                            "dynamic_variable": "value"
+                                        },
+                                        "allowed_values_dynamic_variable": "value",
+                                        "constant_value": "value",
+                                        "is_omitted": true
                                     }
                                 },
                                 "response_filter": {
@@ -71331,6 +73026,17 @@ fn merge_preview_response_model_round_trips_through_serde() {
                     "excluded_data_collection_ids": [
                         "value"
                     ]
+                },
+                "user_memory": {
+                    "enabled": true,
+                    "scale": "minimal",
+                    "identity_policy": {
+                        "rules": [
+                            {
+                                "verification_method": "unverified"
+                            }
+                        ]
+                    }
                 }
             },
             "trust_context": "unknown",
@@ -71470,7 +73176,13 @@ fn merge_preview_response_model_round_trips_through_serde() {
                 "written_dynamic_variables": [
                     "value"
                 ],
-                "folder_parent_id": "value"
+                "folder_parent_id": "value",
+                "visibility": {
+                    "expression": {
+                        "type": "string_literal",
+                        "value": "value"
+                    }
+                }
             }
         },
         "default_hold_audio_url": "value",
@@ -71862,7 +73574,13 @@ fn procedure_draft_response_model_round_trips_through_serde() {
         "content": "value",
         "type": "free_form",
         "trigger": "value",
-        "folder_parent_id": "value"
+        "folder_parent_id": "value",
+        "visibility": {
+            "expression": {
+                "type": "string_literal",
+                "value": "value"
+            }
+        }
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -73161,7 +74879,7 @@ fn campaign_page_response_round_trips_through_serde() {
                         "mode": "voice"
                     }
                 },
-                "status": "active",
+                "status": "draft",
                 "policy": {
                     "timezone": "value",
                     "retry": {
@@ -73270,7 +74988,7 @@ fn campaign_response_round_trips_through_serde() {
                 "mode": "voice"
             }
         },
-        "status": "active",
+        "status": "draft",
         "policy": {
             "timezone": "value",
             "retry": {
@@ -73836,7 +75554,7 @@ fn submit_campaign_response_round_trips_through_serde() {
                     "mode": "voice"
                 }
             },
-            "status": "active",
+            "status": "draft",
             "policy": {
                 "timezone": "value",
                 "retry": {
@@ -74664,6 +76382,231 @@ fn lead_delivery_view_round_trips_through_serde() {
 }
 
 #[test]
+fn add_leads_response_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "campaign": {
+            "campaign_id": "value",
+            "call_name": "value",
+            "agent_id": "value",
+            "channel_config": {
+                "channel": "phone",
+                "agent_phone_number_id": "value",
+                "mode_config": {
+                    "ringing_timeout_secs": 123,
+                    "twilio_call_recording_enabled": true,
+                    "twilio_machine_detection": {
+                        "mode": "enable",
+                        "actions": [
+                            {
+                                "action": "hang_up",
+                                "answered_by": [
+                                    "human"
+                                ]
+                            }
+                        ]
+                    },
+                    "mode": "voice"
+                }
+            },
+            "status": "draft",
+            "policy": {
+                "timezone": "value",
+                "retry": {
+                    "retry_delay_seconds": 123,
+                    "max_short_retries": 30,
+                    "max_total_calls": 30,
+                    "max_callbacks": 30,
+                    "max_redirects": 30,
+                    "interval_placement": "start",
+                    "rotate_step_seconds": 123,
+                    "max_consecutive_failures_per_number": 30
+                },
+                "calling_periods": [
+                    {
+                        "weekdays": [
+                            123
+                        ],
+                        "intervals": []
+                    }
+                ],
+                "date_overrides": [
+                    {
+                        "start_date": "2024-01-01",
+                        "end_date": "2024-01-01",
+                        "intervals": [],
+                        "name": "value"
+                    }
+                ],
+                "data_collection": {
+                    "callback_time": "value",
+                    "redirect_phone_number": "value",
+                    "stop": "value",
+                    "mappings": {
+                        "key": "value"
+                    }
+                },
+                "followup_context": {
+                    "call_type": true,
+                    "previous_conversation_id": true,
+                    "previous_summary": true,
+                    "previous_transcript": true
+                }
+            },
+            "variant": "simple",
+            "source": "ui",
+            "created_at_unix": 123,
+            "scheduled_time_unix": 123,
+            "updated_at_unix": 123,
+            "branch_id": "value",
+            "environment": "value",
+            "target_concurrency_limit": 123,
+            "channel": "phone",
+            "mode": "voice",
+            "counts": {
+                "leads": 123,
+                "terminal_leads": 123,
+                "open_attention": 123,
+                "delivery": {
+                    "sent": 123,
+                    "delivered": 123,
+                    "read": 123,
+                    "replied": 123,
+                    "failed": 123
+                }
+            },
+            "agent_name": "value"
+        },
+        "added": 123
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: AddLeadsResponse =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn add_leads_request_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "recipients": [
+            {
+                "phone_number": "value",
+                "phone_numbers": [
+                    "value"
+                ],
+                "whatsapp_user_id": "value",
+                "id": "value",
+                "timezone_override": "value",
+                "conversation_initiation_client_data": {
+                    "conversation_config_override": {
+                        "asr": {
+                            "keywords": [
+                                "value"
+                            ]
+                        },
+                        "turn": {
+                            "soft_timeout_config": {
+                                "message": "value",
+                                "additional_soft_timeout_messages": [
+                                    "value"
+                                ]
+                            },
+                            "noisy_environment_message": "value"
+                        },
+                        "tts": {
+                            "model_id": "eleven_turbo_v2",
+                            "voice_id": "value",
+                            "supported_voices": [
+                                {
+                                    "label": "value",
+                                    "voice_id": "value",
+                                    "description": "value",
+                                    "language": "value",
+                                    "model_family": "turbo",
+                                    "optimize_streaming_latency": 0,
+                                    "stability": 0.5,
+                                    "speed": 1.2,
+                                    "similarity_boost": 0.5,
+                                    "clone_strength": 0.5
+                                }
+                            ],
+                            "stability": 9.99,
+                            "speed": 9.99,
+                            "similarity_boost": 9.99,
+                            "clone_strength": 9.99,
+                            "pronunciation_dictionary_locators": [
+                                {
+                                    "pronunciation_dictionary_id": "value",
+                                    "version_id": "value"
+                                }
+                            ]
+                        },
+                        "conversation": {
+                            "text_only": true,
+                            "max_duration_seconds": 123
+                        },
+                        "agent": {
+                            "first_message": "value",
+                            "language": "value",
+                            "max_conversation_duration_message": "value",
+                            "prompt": {
+                                "prompt": "value",
+                                "llm": "gpt-4o-mini",
+                                "reasoning_effort": "none",
+                                "tool_ids": [
+                                    "value"
+                                ],
+                                "tool_ids_strict": true,
+                                "native_mcp_server_ids": [
+                                    "value"
+                                ],
+                                "knowledge_base": [
+                                    {
+                                        "type": "file",
+                                        "name": "value",
+                                        "id": "value",
+                                        "usage_mode": "prompt"
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "custom_llm_extra_body": {},
+                    "user_id": "value",
+                    "source_info": {
+                        "source": "unknown",
+                        "version": "value"
+                    },
+                    "branch_id": "value",
+                    "environment": "value",
+                    "starting_workflow_node_id": "value",
+                    "procedure_ids": [
+                        "value"
+                    ],
+                    "start_procedure_ids": [
+                        "value"
+                    ],
+                    "dynamic_variables": {}
+                }
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: AddLeadsRequest =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn lead_detail_response_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -75039,6 +76982,7 @@ fn speech_engine_response_round_trips_through_serde() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -75079,6 +77023,17 @@ fn speech_engine_response_round_trips_through_serde() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {
@@ -75250,6 +77205,7 @@ fn conversation_config_output_round_trips_through_serde() {
         r#"{
         "text_only": true,
         "max_duration_seconds": 123,
+        "max_duration_warning_seconds": 123,
         "client_events": [
             "conversation_initiation_metadata"
         ],
@@ -75424,6 +77380,7 @@ fn create_speech_engine_request_round_trips_through_serde() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -75464,6 +77421,17 @@ fn create_speech_engine_request_round_trips_through_serde() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {
@@ -75581,6 +77549,7 @@ fn update_speech_engine_request_round_trips_through_serde() {
         "conversation": {
             "text_only": true,
             "max_duration_seconds": 123,
+            "max_duration_warning_seconds": 123,
             "client_events": [
                 "conversation_initiation_metadata"
             ],
@@ -75621,6 +77590,17 @@ fn update_speech_engine_request_round_trips_through_serde() {
                 "excluded_data_collection_ids": [
                     "value"
                 ]
+            },
+            "user_memory": {
+                "enabled": true,
+                "scale": "minimal",
+                "identity_policy": {
+                    "rules": [
+                        {
+                            "verification_method": "unverified"
+                        }
+                    ]
+                }
             }
         },
         "call_limits": {
@@ -75677,7 +77657,6 @@ fn list_procedures_response_model_round_trips_through_serde() {
                 "name": "value",
                 "type": "free_form",
                 "trigger": "value",
-                "has_draft": true,
                 "referenced_tool_ids": [
                     "value"
                 ],
@@ -75693,7 +77672,14 @@ fn list_procedures_response_model_round_trips_through_serde() {
                 "written_dynamic_variables": [
                     "value"
                 ],
-                "folder_parent_id": "value"
+                "folder_parent_id": "value",
+                "visibility": {
+                    "expression": {
+                        "type": "string_literal",
+                        "value": "value"
+                    }
+                },
+                "has_draft": true
             }
         ]
     }"#,
@@ -75716,7 +77702,6 @@ fn procedure_list_item_response_model_round_trips_through_serde() {
         "name": "value",
         "type": "free_form",
         "trigger": "value",
-        "has_draft": true,
         "referenced_tool_ids": [
             "value"
         ],
@@ -75732,7 +77717,14 @@ fn procedure_list_item_response_model_round_trips_through_serde() {
         "written_dynamic_variables": [
             "value"
         ],
-        "folder_parent_id": "value"
+        "folder_parent_id": "value",
+        "visibility": {
+            "expression": {
+                "type": "string_literal",
+                "value": "value"
+            }
+        },
+        "has_draft": true
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -75768,11 +77760,36 @@ fn create_procedure_request_model_round_trips_through_serde() {
         "content": "value",
         "type": "free_form",
         "trigger": "value",
-        "folder_parent_id": "value"
+        "folder_parent_id": "value",
+        "visibility": {
+            "expression": {
+                "type": "string_literal",
+                "value": "value"
+            }
+        }
     }"#,
     )
     .expect("fixture is valid JSON");
     let decoded: CreateProcedureRequestModel =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn procedure_visibility_input_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "expression": {
+            "type": "string_literal",
+            "value": "value"
+        }
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ProcedureVisibilityInput =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -75880,11 +77897,38 @@ fn procedure_at_version_response_model_round_trips_through_serde() {
         "content": "value",
         "type": "free_form",
         "trigger": "value",
-        "folder_parent_id": "value"
+        "folder_parent_id": "value",
+        "visibility": {
+            "expression": {
+                "type": "string_literal",
+                "value": "value"
+            }
+        }
     }"#,
     )
     .expect("fixture is valid JSON");
     let decoded: ProcedureAtVersionResponseModel =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn update_procedure_visibility_request_model_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "visibility": {
+            "expression": {
+                "type": "string_literal",
+                "value": "value"
+            }
+        }
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: UpdateProcedureVisibilityRequestModel =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -75985,6 +78029,237 @@ fn run_conversation_evaluations_request_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: RunConversationEvaluationsRequest =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn erase_user_memory_response_model_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "erased_at_unix_secs": 123,
+        "opted_out": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: EraseUserMemoryResponseModel =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn erase_user_memory_request_model_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "user_id": "value",
+        "opt_out": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: EraseUserMemoryRequestModel =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn export_user_memory_response_model_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "agent_id": "value",
+        "user_id": "value",
+        "exported_at_unix_secs": 123,
+        "entities": [
+            {
+                "id": "value",
+                "name": "value",
+                "type": "value",
+                "is_user": true,
+                "relations": [
+                    {
+                        "id": "value",
+                        "attribute": "value",
+                        "text": "value",
+                        "valid_from": "2024-01-01",
+                        "valid_to": "2024-01-01",
+                        "learned_at_unix_secs": 123,
+                        "invalidated_at_unix_secs": 123,
+                        "reference_count": 123,
+                        "last_seen_conversation_id": "value"
+                    }
+                ],
+                "facts": [
+                    {
+                        "id": "value",
+                        "attribute": "value",
+                        "text": "value",
+                        "valid_from": "2024-01-01",
+                        "valid_to": "2024-01-01",
+                        "learned_at_unix_secs": 123,
+                        "invalidated_at_unix_secs": 123,
+                        "reference_count": 123,
+                        "last_seen_conversation_id": "value"
+                    }
+                ],
+                "events": [
+                    {
+                        "id": "value",
+                        "attribute": "value",
+                        "text": "value",
+                        "valid_from": "2024-01-01",
+                        "valid_to": "2024-01-01",
+                        "learned_at_unix_secs": 123,
+                        "invalidated_at_unix_secs": 123,
+                        "reference_count": 123,
+                        "last_seen_conversation_id": "value"
+                    }
+                ]
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ExportUserMemoryResponseModel =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn rendered_user_memory_entity_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "id": "value",
+        "name": "value",
+        "type": "value",
+        "is_user": true,
+        "relations": [
+            {
+                "id": "value",
+                "attribute": "value",
+                "text": "value",
+                "valid_from": "2024-01-01",
+                "valid_to": "2024-01-01",
+                "learned_at_unix_secs": 123,
+                "invalidated_at_unix_secs": 123,
+                "reference_count": 123,
+                "last_seen_conversation_id": "value"
+            }
+        ],
+        "facts": [
+            {
+                "id": "value",
+                "attribute": "value",
+                "text": "value",
+                "valid_from": "2024-01-01",
+                "valid_to": "2024-01-01",
+                "learned_at_unix_secs": 123,
+                "invalidated_at_unix_secs": 123,
+                "reference_count": 123,
+                "last_seen_conversation_id": "value"
+            }
+        ],
+        "events": [
+            {
+                "id": "value",
+                "attribute": "value",
+                "text": "value",
+                "valid_from": "2024-01-01",
+                "valid_to": "2024-01-01",
+                "learned_at_unix_secs": 123,
+                "invalidated_at_unix_secs": 123,
+                "reference_count": 123,
+                "last_seen_conversation_id": "value"
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: RenderedUserMemoryEntity =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn rendered_user_memory_fact_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "id": "value",
+        "attribute": "value",
+        "text": "value",
+        "valid_from": "2024-01-01",
+        "valid_to": "2024-01-01",
+        "learned_at_unix_secs": 123,
+        "invalidated_at_unix_secs": 123,
+        "reference_count": 123,
+        "last_seen_conversation_id": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: RenderedUserMemoryFact =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn export_user_memory_request_model_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "user_id": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ExportUserMemoryRequestModel =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn find_agents_user_by_identity_response_model_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "user_id": "value",
+        "identity_id": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: FindAgentsUserByIdentityResponseModel =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn find_agents_user_by_identity_request_model_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "namespace": "value",
+        "value": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: FindAgentsUserByIdentityRequestModel =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -80164,6 +82439,33 @@ fn inline_audio_reference_round_trips_through_serde() {
 }
 
 #[test]
+fn creatify_aurora2_request_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "webhook": {
+            "type": "all"
+        },
+        "image": {
+            "type": "generation",
+            "generation_id": "value"
+        },
+        "audio": {
+            "type": "generation",
+            "generation_id": "value"
+        },
+        "resolution": "480p"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: CreatifyAurora2Request =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn veo3_1_request_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -80651,7 +82953,8 @@ fn gpt_image25_sunburst_request_round_trips_through_serde() {
         },
         "quality": "low",
         "aspect_ratio": "auto",
-        "resolution": "1K"
+        "resolution": "1K",
+        "background": "transparent"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -80683,7 +82986,8 @@ fn gpt_image25_flare_request_round_trips_through_serde() {
         },
         "quality": "low",
         "aspect_ratio": "auto",
-        "resolution": "1K"
+        "resolution": "1K",
+        "background": "transparent"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -83247,6 +85551,65 @@ fn reception_update_transfer_rule_request_round_trips_through_serde() {
 }
 
 #[test]
+fn reception_pronunciation_rules_response_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "rules": [
+            {
+                "word": "value",
+                "pronunciation": "value"
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionPronunciationRulesResponse =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_pronunciation_rule_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "word": "value",
+        "pronunciation": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionPronunciationRule =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_set_pronunciation_rules_request_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "rules": [
+            {
+                "word": "value",
+                "pronunciation": "value"
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionSetPronunciationRulesRequest =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn holiday_response_model_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -83655,6 +86018,7 @@ fn reseller_workspaces_response_round_trips_through_serde() {
                 "created_at_unix": 123,
                 "subscription": {
                     "tier_id": "value",
+                    "subscription_price_usd": 9.99,
                     "billing_period": "monthly_period",
                     "billing_period_end_unix": 123,
                     "cancel_at_unix": 123,
@@ -83663,12 +86027,14 @@ fn reseller_workspaces_response_round_trips_through_serde() {
                 },
                 "charge_customer": true,
                 "has_payment_issue": true,
+                "owner_email": "value",
                 "onboarding_completed_at_unix": 123,
                 "metadata": {
                     "key": "value"
                 }
             }
         ],
+        "total": 123,
         "next_cursor": "value",
         "has_more": true
     }"#,
@@ -83694,6 +86060,7 @@ fn reseller_workspace_summary_round_trips_through_serde() {
         "created_at_unix": 123,
         "subscription": {
             "tier_id": "value",
+            "subscription_price_usd": 9.99,
             "billing_period": "monthly_period",
             "billing_period_end_unix": 123,
             "cancel_at_unix": 123,
@@ -83702,6 +86069,7 @@ fn reseller_workspace_summary_round_trips_through_serde() {
         },
         "charge_customer": true,
         "has_payment_issue": true,
+        "owner_email": "value",
         "onboarding_completed_at_unix": 123,
         "metadata": {
             "key": "value"
@@ -83722,6 +86090,7 @@ fn reseller_workspace_subscription_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
         "tier_id": "value",
+        "subscription_price_usd": 9.99,
         "billing_period": "monthly_period",
         "billing_period_end_unix": 123,
         "cancel_at_unix": 123,
@@ -83750,6 +86119,7 @@ fn provision_reseller_workspace_response_round_trips_through_serde() {
         "created_at_unix": 123,
         "subscription": {
             "tier_id": "value",
+            "subscription_price_usd": 9.99,
             "billing_period": "monthly_period",
             "billing_period_end_unix": 123,
             "cancel_at_unix": 123,
@@ -83758,6 +86128,7 @@ fn provision_reseller_workspace_response_round_trips_through_serde() {
         },
         "charge_customer": true,
         "has_payment_issue": true,
+        "owner_email": "value",
         "onboarding_completed_at_unix": 123,
         "metadata": {
             "key": "value"
@@ -84114,6 +86485,7 @@ fn reseller_upcoming_payments_response_round_trips_through_serde() {
                 "workspace_name": "value",
                 "subscription": {
                     "tier_id": "value",
+                    "subscription_price_usd": 9.99,
                     "billing_period": "monthly_period",
                     "billing_period_end_unix": 123,
                     "cancel_at_unix": 123,
@@ -84143,6 +86515,7 @@ fn reseller_upcoming_payment_round_trips_through_serde() {
         "workspace_name": "value",
         "subscription": {
             "tier_id": "value",
+            "subscription_price_usd": 9.99,
             "billing_period": "monthly_period",
             "billing_period_end_unix": 123,
             "cancel_at_unix": 123,
@@ -84183,7 +86556,9 @@ fn text_to_dialogue_client_message_round_trips_through_serde() {
             "value"
         ],
         "voice_settings": {
-            "stability": 0.5
+            "stability": 0.5,
+            "similarity": 0.5,
+            "clone_strength": 0.5
         },
         "pronunciation_dictionary_locators": [
             {
@@ -84224,7 +86599,9 @@ fn text_to_dialogue_client_message_inputs_item_round_trips_through_serde() {
 fn text_to_dialogue_client_message_voice_settings_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
-        "stability": 0.5
+        "stability": 0.5,
+        "similarity": 0.5,
+        "clone_strength": 0.5
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -84450,7 +86827,9 @@ fn text_to_dialogue_multi_client_message_round_trips_through_serde() {
             "value"
         ],
         "voice_settings": {
-            "stability": 0.5
+            "stability": 0.5,
+            "similarity": 0.5,
+            "clone_strength": 0.5
         },
         "pronunciation_dictionary_locators": [
             {
@@ -84493,7 +86872,9 @@ fn text_to_dialogue_multi_client_message_inputs_item_round_trips_through_serde()
 fn text_to_dialogue_multi_client_message_voice_settings_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
-        "stability": 0.5
+        "stability": 0.5,
+        "similarity": 0.5,
+        "clone_strength": 0.5
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -85193,6 +87574,25 @@ fn speakers_merged_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: SpeakersMerged =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn speaker_names_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "message_type": "speaker_names",
+        "speaker_names": {
+            "key": "value"
+        }
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: SpeakerNames =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -88193,6 +90593,42 @@ fn context_usage_event_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: ContextUsageEvent =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn agent_speaker_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "agent_speaker_event": {
+            "voice_id": "value",
+            "event_id": 123
+        }
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: AgentSpeaker =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn agent_speaker_event_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "voice_id": "value",
+        "event_id": 123
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: AgentSpeakerEvent =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -97327,6 +99763,11 @@ fn conversation_initiation_source_variants_round_trip_through_serde() {
             serde_json::from_str::<serde_json::Value>(r#""agent_messages_api""#)
                 .expect("fixture is valid JSON"),
         ),
+        (
+            ConversationInitiationSource::WebsocketApi,
+            serde_json::from_str::<serde_json::Value>(r#""websocket_api""#)
+                .expect("fixture is valid JSON"),
+        ),
     ];
     for (variant, wire) in cases {
         assert_eq!(
@@ -99419,6 +101860,11 @@ fn transcript_platform_event_variants_round_trip_through_serde() {
             serde_json::from_str::<serde_json::Value>(r#""skip_turn_wait_elapsed""#)
                 .expect("fixture is valid JSON"),
         ),
+        (
+            TranscriptPlatformEvent::TurnStopped,
+            serde_json::from_str::<serde_json::Value>(r#""turn_stopped""#)
+                .expect("fixture is valid JSON"),
+        ),
     ];
     for (variant, wire) in cases {
         assert_eq!(
@@ -99604,6 +102050,11 @@ fn agent_output_status_variants_round_trip_through_serde() {
         (
             AgentOutputStatus::TimedOut,
             serde_json::from_str::<serde_json::Value>(r#""timed_out""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            AgentOutputStatus::Interrupted,
+            serde_json::from_str::<serde_json::Value>(r#""interrupted""#)
                 .expect("fixture is valid JSON"),
         ),
     ];
@@ -100602,6 +103053,11 @@ fn client_event_variants_round_trip_through_serde() {
         (
             ClientEvent::ContextUsage,
             serde_json::from_str::<serde_json::Value>(r#""context_usage""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ClientEvent::AgentSpeaker,
+            serde_json::from_str::<serde_json::Value>(r#""agent_speaker""#)
                 .expect("fixture is valid JSON"),
         ),
         (
@@ -102516,6 +104972,87 @@ fn config_entity_type_variants_round_trip_through_serde() {
 }
 
 #[test]
+fn user_memory_scale_variants_round_trip_through_serde() {
+    let cases: Vec<(UserMemoryScale, serde_json::Value)> = vec![
+        (
+            UserMemoryScale::Minimal,
+            serde_json::from_str::<serde_json::Value>(r#""minimal""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            UserMemoryScale::Balanced,
+            serde_json::from_str::<serde_json::Value>(r#""balanced""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            UserMemoryScale::Maximum,
+            serde_json::from_str::<serde_json::Value>(r#""maximum""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: UserMemoryScale =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: UserMemoryScale = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn identity_verification_method_variants_round_trip_through_serde() {
+    let cases: Vec<(IdentityVerificationMethod, serde_json::Value)> = vec![
+        (
+            IdentityVerificationMethod::Unverified,
+            serde_json::from_str::<serde_json::Value>(r#""unverified""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            IdentityVerificationMethod::WorkspaceAsserted,
+            serde_json::from_str::<serde_json::Value>(r#""workspace_asserted""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            IdentityVerificationMethod::ProviderAsserted,
+            serde_json::from_str::<serde_json::Value>(r#""provider_asserted""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            IdentityVerificationMethod::ChallengeVerified,
+            serde_json::from_str::<serde_json::Value>(r#""challenge_verified""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: IdentityVerificationMethod =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: IdentityVerificationMethod = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
 fn agent_trust_context_variants_round_trip_through_serde() {
     let cases: Vec<(AgentTrustContext, serde_json::Value)> = vec![
         (
@@ -103568,11 +106105,18 @@ fn rag_index_status_variants_round_trip_through_serde() {
 
 #[test]
 fn external_sync_provider_variants_round_trip_through_serde() {
-    let cases: Vec<(ExternalSyncProvider, serde_json::Value)> = vec![(
-        ExternalSyncProvider::GoogleDrive,
-        serde_json::from_str::<serde_json::Value>(r#""google_drive""#)
-            .expect("fixture is valid JSON"),
-    )];
+    let cases: Vec<(ExternalSyncProvider, serde_json::Value)> = vec![
+        (
+            ExternalSyncProvider::GoogleDrive,
+            serde_json::from_str::<serde_json::Value>(r#""google_drive""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ExternalSyncProvider::Sharepoint,
+            serde_json::from_str::<serde_json::Value>(r#""sharepoint""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
     for (variant, wire) in cases {
         assert_eq!(
             serde_json::to_value(&variant).expect("variant should serialize"),
@@ -105831,6 +108375,10 @@ fn parameter_format_variants_round_trip_through_serde() {
 fn campaign_status_variants_round_trip_through_serde() {
     let cases: Vec<(CampaignStatus, serde_json::Value)> = vec![
         (
+            CampaignStatus::Draft,
+            serde_json::from_str::<serde_json::Value>(r#""draft""#).expect("fixture is valid JSON"),
+        ),
+        (
             CampaignStatus::Active,
             serde_json::from_str::<serde_json::Value>(r#""active""#)
                 .expect("fixture is valid JSON"),
@@ -107948,6 +110496,45 @@ fn inline_audio_reference_mime_type_variants_round_trip_through_serde() {
 
     let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
     let decoded: InlineAudioReferenceMimeType = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn creatify_aurora2_request_resolution_variants_round_trip_through_serde() {
+    let cases: Vec<(CreatifyAurora2RequestResolution, serde_json::Value)> = vec![
+        (
+            CreatifyAurora2RequestResolution::Num480P,
+            serde_json::from_str::<serde_json::Value>(r#""480p""#).expect("fixture is valid JSON"),
+        ),
+        (
+            CreatifyAurora2RequestResolution::Num720P,
+            serde_json::from_str::<serde_json::Value>(r#""720p""#).expect("fixture is valid JSON"),
+        ),
+        (
+            CreatifyAurora2RequestResolution::Num1080P,
+            serde_json::from_str::<serde_json::Value>(r#""1080p""#).expect("fixture is valid JSON"),
+        ),
+        (
+            CreatifyAurora2RequestResolution::Num2K,
+            serde_json::from_str::<serde_json::Value>(r#""2K""#).expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: CreatifyAurora2RequestResolution =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: CreatifyAurora2RequestResolution = serde_json::from_value(unrecognized.clone())
         .expect("an unrecognized value should fall through to the catch-all variant");
     assert_eq!(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),
@@ -110351,6 +112938,43 @@ fn ingest_failure_variants_round_trip_through_serde() {
 }
 
 #[test]
+fn reseller_workspace_sort_variants_round_trip_through_serde() {
+    let cases: Vec<(ResellerWorkspaceSort, serde_json::Value)> = vec![
+        (
+            ResellerWorkspaceSort::Newest,
+            serde_json::from_str::<serde_json::Value>(r#""newest""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerWorkspaceSort::Oldest,
+            serde_json::from_str::<serde_json::Value>(r#""oldest""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerWorkspaceSort::Name,
+            serde_json::from_str::<serde_json::Value>(r#""name""#).expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: ResellerWorkspaceSort =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: ResellerWorkspaceSort = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
 fn team_invite_outcome_variants_round_trip_through_serde() {
     let cases: Vec<(TeamInviteOutcome, serde_json::Value)> = vec![
         (
@@ -111129,6 +113753,32 @@ fn speakers_merged_message_type_variants_round_trip_through_serde() {
 
     let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
     let decoded: SpeakersMergedMessageType = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn speaker_names_message_type_variants_round_trip_through_serde() {
+    let cases: Vec<(SpeakerNamesMessageType, serde_json::Value)> = vec![(
+        SpeakerNamesMessageType::SpeakerNames,
+        serde_json::from_str::<serde_json::Value>(r#""speaker_names""#)
+            .expect("fixture is valid JSON"),
+    )];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: SpeakerNamesMessageType =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: SpeakerNamesMessageType = serde_json::from_value(unrecognized.clone())
         .expect("an unrecognized value should fall through to the catch-all variant");
     assert_eq!(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),
@@ -113541,6 +116191,11 @@ fn source_info_source_variants_round_trip_through_serde() {
         (
             SourceInfoSource::AgentMessagesApi,
             serde_json::from_str::<serde_json::Value>(r#""agent_messages_api""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            SourceInfoSource::WebsocketApi,
+            serde_json::from_str::<serde_json::Value>(r#""websocket_api""#)
                 .expect("fixture is valid JSON"),
         ),
     ];

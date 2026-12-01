@@ -10,6 +10,12 @@ pub enum PlatformMetadata {
         data: PlainPlatformMetadata,
     },
 
+    #[serde(rename = "slack_integration")]
+    SlackIntegration {
+        #[serde(flatten)]
+        data: SlackPlatformMetadata,
+    },
+
     #[serde(rename = "zendesk_integration")]
     ZendeskIntegration {
         #[serde(flatten)]
@@ -38,6 +44,24 @@ impl PlatformMetadata {
     pub fn into_plain_integration(self) -> Option<PlainPlatformMetadata> {
         match self {
             Self::PlainIntegration { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_slack_integration(&self) -> bool {
+        matches!(self, Self::SlackIntegration { .. })
+    }
+
+    pub fn as_slack_integration(&self) -> Option<&SlackPlatformMetadata> {
+        match self {
+            Self::SlackIntegration { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_slack_integration(self) -> Option<SlackPlatformMetadata> {
+        match self {
+            Self::SlackIntegration { data } => Some(data),
             _ => None,
         }
     }

@@ -22,6 +22,12 @@ pub enum SubscribeEvent {
         data: ContextUsage,
     },
 
+    #[serde(rename = "agent_speaker")]
+    AgentSpeaker {
+        #[serde(flatten)]
+        data: AgentSpeaker,
+    },
+
     #[serde(rename = "mcp_tool_call")]
     McpToolCall {
         #[serde(flatten)]
@@ -188,6 +194,24 @@ impl SubscribeEvent {
     pub fn into_context_usage(self) -> Option<ContextUsage> {
         match self {
             Self::ContextUsage { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_agent_speaker(&self) -> bool {
+        matches!(self, Self::AgentSpeaker { .. })
+    }
+
+    pub fn as_agent_speaker(&self) -> Option<&AgentSpeaker> {
+        match self {
+            Self::AgentSpeaker { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_agent_speaker(self) -> Option<AgentSpeaker> {
+        match self {
+            Self::AgentSpeaker { data } => Some(data),
             _ => None,
         }
     }

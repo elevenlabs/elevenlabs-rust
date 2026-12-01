@@ -4,6 +4,7 @@ pub use crate::prelude::*;
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ExternalSyncProvider {
     GoogleDrive,
+    Sharepoint,
     /// This variant is used for forward compatibility.
     /// If the server sends a value not recognized by the current SDK version,
     /// it will be captured here with the raw string value.
@@ -13,6 +14,7 @@ impl Serialize for ExternalSyncProvider {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         match self {
             Self::GoogleDrive => serializer.serialize_str("google_drive"),
+            Self::Sharepoint => serializer.serialize_str("sharepoint"),
             Self::__Unknown(val) => serializer.serialize_str(val),
         }
     }
@@ -23,6 +25,7 @@ impl<'de> Deserialize<'de> for ExternalSyncProvider {
         let value = String::deserialize(deserializer)?;
         match value.as_str() {
             "google_drive" => Ok(Self::GoogleDrive),
+            "sharepoint" => Ok(Self::Sharepoint),
             _ => Ok(Self::__Unknown(value)),
         }
     }
@@ -32,6 +35,7 @@ impl fmt::Display for ExternalSyncProvider {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::GoogleDrive => write!(f, "google_drive"),
+            Self::Sharepoint => write!(f, "sharepoint"),
             Self::__Unknown(val) => write!(f, "{}", val),
         }
     }

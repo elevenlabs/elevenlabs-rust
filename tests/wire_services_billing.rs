@@ -141,6 +141,7 @@ async fn list_upcoming_payments_sends_the_real_wire_request() {
                 "workspace_name": "value",
                 "subscription": {
                     "tier_id": "value",
+                    "subscription_price_usd": 9.99,
                     "billing_period": "monthly_period",
                     "billing_period_end_unix": 123,
                     "cancel_at_unix": 123,

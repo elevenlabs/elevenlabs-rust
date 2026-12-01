@@ -195,6 +195,9 @@ async fn get_2_sends_the_real_wire_request() {
             "kind": "transcript",
             "text": "value",
             "edited_text": "value"
+        },
+        "speaker_names": {
+            "key": "value"
         }
     }"#,
     )

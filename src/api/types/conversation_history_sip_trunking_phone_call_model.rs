@@ -16,6 +16,8 @@ pub struct ConversationHistorySipTrunkingPhoneCallModel {
     #[serde(default)]
     pub call_sid: String,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub conference_transfer_sip_call_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub sip_header_dynamic_variables: Option<std::collections::HashMap<String, String>>,
 }
 
@@ -35,6 +37,7 @@ pub struct ConversationHistorySipTrunkingPhoneCallModelBuilder {
     call_result: Option<CallResult>,
     call_id: Option<String>,
     call_sid: Option<String>,
+    conference_transfer_sip_call_id: Option<String>,
     sip_header_dynamic_variables: Option<std::collections::HashMap<String, String>>,
 }
 
@@ -74,6 +77,11 @@ impl ConversationHistorySipTrunkingPhoneCallModelBuilder {
         self
     }
 
+    pub fn conference_transfer_sip_call_id(mut self, value: impl Into<String>) -> Self {
+        self.conference_transfer_sip_call_id = Some(value.into());
+        self
+    }
+
     pub fn sip_header_dynamic_variables(
         mut self,
         value: std::collections::HashMap<String, String>,
@@ -108,6 +116,7 @@ impl ConversationHistorySipTrunkingPhoneCallModelBuilder {
             call_sid: self
                 .call_sid
                 .ok_or_else(|| BuildError::missing_field("call_sid"))?,
+            conference_transfer_sip_call_id: self.conference_transfer_sip_call_id,
             sip_header_dynamic_variables: self.sip_header_dynamic_variables,
         })
     }

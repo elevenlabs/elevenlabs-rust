@@ -49,6 +49,7 @@ impl<'de> serde::Deserialize<'de> for ObjectJsonSchemaPropertyOutputProperties {
                     "required",
                     "properties",
                     "required_constraints",
+                    "additional_properties",
                 ]);
                 let mut chosen = None;
                 let score = matching_keys(&[
@@ -123,6 +124,7 @@ impl<'de> serde::Deserialize<'de> for ObjectJsonSchemaPropertyOutputProperties {
                 "required",
                 "properties",
                 "required_constraints",
+                "additional_properties",
             ]) {
                 if let Ok(parsed) =
                     serde_json::from_value::<ObjectJsonSchemaPropertyOutput>(value.clone())
