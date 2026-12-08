@@ -9,6 +9,9 @@ pub struct BuiltInToolsInput {
     /// The transfer to agent tool
     #[serde(skip_serializing_if = "Option::is_none")]
     pub transfer_to_agent: Option<SystemToolConfigInput>,
+    /// The update state tool
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub update_state: Option<SystemToolConfigInput>,
     /// The end call tool
     #[serde(skip_serializing_if = "Option::is_none")]
     pub end_call: Option<SystemToolConfigInput>,
@@ -39,6 +42,7 @@ impl BuiltInToolsInput {
 #[non_exhaustive]
 pub struct BuiltInToolsInputBuilder {
     transfer_to_agent: Option<SystemToolConfigInput>,
+    update_state: Option<SystemToolConfigInput>,
     end_call: Option<SystemToolConfigInput>,
     language_detection: Option<SystemToolConfigInput>,
     transfer_to_number: Option<SystemToolConfigInput>,
@@ -50,6 +54,11 @@ pub struct BuiltInToolsInputBuilder {
 impl BuiltInToolsInputBuilder {
     pub fn transfer_to_agent(mut self, value: SystemToolConfigInput) -> Self {
         self.transfer_to_agent = Some(value);
+        self
+    }
+
+    pub fn update_state(mut self, value: SystemToolConfigInput) -> Self {
+        self.update_state = Some(value);
         self
     }
 
@@ -87,6 +96,7 @@ impl BuiltInToolsInputBuilder {
     pub fn build(self) -> Result<BuiltInToolsInput, BuildError> {
         Ok(BuiltInToolsInput {
             transfer_to_agent: self.transfer_to_agent,
+            update_state: self.update_state,
             end_call: self.end_call,
             language_detection: self.language_detection,
             transfer_to_number: self.transfer_to_number,

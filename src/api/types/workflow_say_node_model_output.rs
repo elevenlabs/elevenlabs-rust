@@ -2,6 +2,9 @@ pub use crate::prelude::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct WorkflowSayNodeModelOutput {
+    /// Human-readable label for the node used throughout the UI.
+    #[serde(default)]
+    pub label: Option<String>,
     pub position: PositionOutput,
     /// The ids of outgoing edges in the order they should be evaluated.
     #[serde(default)]
@@ -17,9 +20,6 @@ pub struct WorkflowSayNodeModelOutput {
     /// Accepted for consistency with subagent nodes but not used. A say node cannot call tools.
     #[serde(default)]
     pub additional_tool_ids: Vec<String>,
-    /// Human-readable label for the node used throughout the UI.
-    #[serde(default)]
-    pub label: String,
     /// Message spoken by this node. Use `literal` for exact text or `prompt` to have the LLM generate the message from a description.
     pub message: WorkflowSayNodeModelOutputMessage,
     /// When true, the workflow only moves to the next node after the message has been fully spoken.
@@ -39,19 +39,24 @@ impl WorkflowSayNodeModelOutput {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct WorkflowSayNodeModelOutputBuilder {
+    label: Option<String>,
     position: Option<PositionOutput>,
     edge_order: Option<Vec<String>>,
     conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideOutput>,
     additional_prompt: Option<String>,
     additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>,
     additional_tool_ids: Option<Vec<String>>,
-    label: Option<String>,
     message: Option<WorkflowSayNodeModelOutputMessage>,
     wait_for_speech_completion: Option<bool>,
     wait_for_user_response: Option<bool>,
 }
 
 impl WorkflowSayNodeModelOutputBuilder {
+    pub fn label(mut self, value: impl Into<String>) -> Self {
+        self.label = Some(value.into());
+        self
+    }
+
     pub fn position(mut self, value: PositionOutput) -> Self {
         self.position = Some(value);
         self
@@ -85,11 +90,6 @@ impl WorkflowSayNodeModelOutputBuilder {
         self
     }
 
-    pub fn label(mut self, value: impl Into<String>) -> Self {
-        self.label = Some(value.into());
-        self
-    }
-
     pub fn message(mut self, value: WorkflowSayNodeModelOutputMessage) -> Self {
         self.message = Some(value);
         self
@@ -113,12 +113,12 @@ impl WorkflowSayNodeModelOutputBuilder {
     /// - [`additional_prompt`](WorkflowSayNodeModelOutputBuilder::additional_prompt)
     /// - [`additional_knowledge_base`](WorkflowSayNodeModelOutputBuilder::additional_knowledge_base)
     /// - [`additional_tool_ids`](WorkflowSayNodeModelOutputBuilder::additional_tool_ids)
-    /// - [`label`](WorkflowSayNodeModelOutputBuilder::label)
     /// - [`message`](WorkflowSayNodeModelOutputBuilder::message)
     /// - [`wait_for_speech_completion`](WorkflowSayNodeModelOutputBuilder::wait_for_speech_completion)
     /// - [`wait_for_user_response`](WorkflowSayNodeModelOutputBuilder::wait_for_user_response)
     pub fn build(self) -> Result<WorkflowSayNodeModelOutput, BuildError> {
         Ok(WorkflowSayNodeModelOutput {
+            label: self.label,
             position: self
                 .position
                 .ok_or_else(|| BuildError::missing_field("position"))?,
@@ -137,9 +137,6 @@ impl WorkflowSayNodeModelOutputBuilder {
             additional_tool_ids: self
                 .additional_tool_ids
                 .ok_or_else(|| BuildError::missing_field("additional_tool_ids"))?,
-            label: self
-                .label
-                .ok_or_else(|| BuildError::missing_field("label"))?,
             message: self
                 .message
                 .ok_or_else(|| BuildError::missing_field("message"))?,

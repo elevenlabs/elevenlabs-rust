@@ -16,6 +16,9 @@ pub struct AgentRule {
     /// Unix timestamp (seconds since epoch)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub created_at_unix: Option<UnixTimestamp>,
+    /// When the rule was last edited, as a Unix timestamp in seconds; unset until its first edit.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub updated_at_unix: Option<UnixTimestamp>,
 }
 
 impl AgentRule {
@@ -32,6 +35,7 @@ pub struct AgentRuleBuilder {
     priority: Option<RulePriority>,
     id: Option<String>,
     created_at_unix: Option<UnixTimestamp>,
+    updated_at_unix: Option<UnixTimestamp>,
 }
 
 impl AgentRuleBuilder {
@@ -60,6 +64,11 @@ impl AgentRuleBuilder {
         self
     }
 
+    pub fn updated_at_unix(mut self, value: UnixTimestamp) -> Self {
+        self.updated_at_unix = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`AgentRule`].
     /// This method will fail if any of the following fields are not set:
     /// - [`title`](AgentRuleBuilder::title)
@@ -75,6 +84,7 @@ impl AgentRuleBuilder {
             priority: self.priority,
             id: self.id,
             created_at_unix: self.created_at_unix,
+            updated_at_unix: self.updated_at_unix,
         })
     }
 }

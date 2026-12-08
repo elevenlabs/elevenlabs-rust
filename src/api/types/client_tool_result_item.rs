@@ -1,7 +1,7 @@
 pub use crate::prelude::*;
 
 /// A `client_tool_result` whose `type` is required, so that it can share `input` with other items.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ClientToolResultItem {
     /// ID of the tool call this result corresponds to.
     #[serde(default)]
@@ -13,6 +13,9 @@ pub struct ClientToolResultItem {
     /// Optional category for the failure reason. When set, `is_error` is treated as true. `user_rejected` is special-cased to mark the tool as not having been called.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error_type: Option<ClientToolResultItemErrorType>,
+    /// Files that the tool returned, such as images, up to 5. The agent sees them with the tool result. They do not count toward the input size limit.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub files: Option<Vec<FileContentPart>>,
 }
 
 impl ClientToolResultItem {
@@ -28,6 +31,7 @@ pub struct ClientToolResultItemBuilder {
     result: Option<String>,
     is_error: Option<bool>,
     error_type: Option<ClientToolResultItemErrorType>,
+    files: Option<Vec<FileContentPart>>,
 }
 
 impl ClientToolResultItemBuilder {
@@ -51,6 +55,11 @@ impl ClientToolResultItemBuilder {
         self
     }
 
+    pub fn files(mut self, value: Vec<FileContentPart>) -> Self {
+        self.files = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`ClientToolResultItem`].
     /// This method will fail if any of the following fields are not set:
     /// - [`tool_call_id`](ClientToolResultItemBuilder::tool_call_id)
@@ -68,6 +77,7 @@ impl ClientToolResultItemBuilder {
                 .is_error
                 .ok_or_else(|| BuildError::missing_field("is_error"))?,
             error_type: self.error_type,
+            files: self.files,
         })
     }
 }

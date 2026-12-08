@@ -41,6 +41,7 @@ pub enum WorkspaceGroupPermission {
     TermsOfServiceAccept,
     AuditLogRead,
     ConversationPrivacyManage,
+    UsageLimitsManage,
     AllResourcesAccess,
     CopyResourcesCrossWorkspace,
     VoiceDesign,
@@ -102,6 +103,7 @@ impl Serialize for WorkspaceGroupPermission {
             Self::ConversationPrivacyManage => {
                 serializer.serialize_str("conversation_privacy_manage")
             }
+            Self::UsageLimitsManage => serializer.serialize_str("usage_limits_manage"),
             Self::AllResourcesAccess => serializer.serialize_str("all_resources_access"),
             Self::CopyResourcesCrossWorkspace => {
                 serializer.serialize_str("copy_resources_cross_workspace")
@@ -154,6 +156,7 @@ impl<'de> Deserialize<'de> for WorkspaceGroupPermission {
             "terms_of_service_accept" => Ok(Self::TermsOfServiceAccept),
             "audit_log_read" => Ok(Self::AuditLogRead),
             "conversation_privacy_manage" => Ok(Self::ConversationPrivacyManage),
+            "usage_limits_manage" => Ok(Self::UsageLimitsManage),
             "all_resources_access" => Ok(Self::AllResourcesAccess),
             "copy_resources_cross_workspace" => Ok(Self::CopyResourcesCrossWorkspace),
             "voice_design" => Ok(Self::VoiceDesign),
@@ -205,6 +208,7 @@ impl fmt::Display for WorkspaceGroupPermission {
             Self::TermsOfServiceAccept => write!(f, "terms_of_service_accept"),
             Self::AuditLogRead => write!(f, "audit_log_read"),
             Self::ConversationPrivacyManage => write!(f, "conversation_privacy_manage"),
+            Self::UsageLimitsManage => write!(f, "usage_limits_manage"),
             Self::AllResourcesAccess => write!(f, "all_resources_access"),
             Self::CopyResourcesCrossWorkspace => write!(f, "copy_resources_cross_workspace"),
             Self::VoiceDesign => write!(f, "voice_design"),

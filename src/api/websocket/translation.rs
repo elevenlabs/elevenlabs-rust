@@ -8,6 +8,7 @@ pub struct TranslationConnectOptions {
     pub input_format: Option<crate::api::types::TranslationRealtimeInputFormat>,
     pub output_format: Option<crate::api::types::TranslationRealtimeOutputFormat>,
     pub tts_model_id: Option<crate::api::types::TranslationRealtimeTtsModelId>,
+    pub stt_model_id: Option<crate::api::types::TranslationRealtimeSttModelId>,
     pub apply_text_normalization:
         Option<crate::api::types::BodyTextToDialogueFullWithTimestampsApplyTextNormalization>,
     pub eagerness: Option<crate::api::types::TranslationRealtimeEagerness>,
@@ -134,6 +135,14 @@ impl TranslationClient {
                 ));
             }
         }
+        if let Some(value) = &options.stt_model_id {
+            if let Ok(serialized) = serde_json::to_string(value) {
+                ws_options.query_params.push((
+                    "stt_model_id".to_string(),
+                    serialized.trim_matches('"').to_string(),
+                ));
+            }
+        }
         if let Some(value) = &options.apply_text_normalization {
             if let Ok(serialized) = serde_json::to_string(value) {
                 ws_options.query_params.push((
@@ -159,6 +168,15 @@ impl TranslationClient {
             ws_options
                 .query_params
                 .push(("enable_logging".to_string(), value.to_string()));
+        }
+        for (name, value) in crate::core::HttpClient::identification_headers(
+            crate::core::HttpClient::DEFAULT_USER_AGENT,
+        ) {
+            if !ws_options.supplies_header(name) {
+                ws_options
+                    .headers
+                    .insert(name.to_string(), value.to_string());
+            }
         }
         let full_url = crate::core::websocket::ws_url(url, "/v1/translation/realtime");
         Self::open(&full_url, ws_options).await
@@ -314,6 +332,14 @@ impl TranslationConnector {
                 ));
             }
         }
+        if let Some(value) = &options.stt_model_id {
+            if let Ok(serialized) = serde_json::to_string(value) {
+                ws_options.query_params.push((
+                    "stt_model_id".to_string(),
+                    serialized.trim_matches('"').to_string(),
+                ));
+            }
+        }
         if let Some(value) = &options.apply_text_normalization {
             if let Ok(serialized) = serde_json::to_string(value) {
                 ws_options.query_params.push((
@@ -352,6 +378,15 @@ impl TranslationConnector {
                             .insert("xi-api-key".to_string(), auth.clone());
                     }
                 }
+                for (name, value) in crate::core::HttpClient::identification_headers(
+                    crate::core::HttpClient::DEFAULT_USER_AGENT,
+                ) {
+                    if !ws_options.supplies_header(name) {
+                        ws_options
+                            .headers
+                            .insert(name.to_string(), value.to_string());
+                    }
+                }
                 base_url.clone()
             }
             TranslationConnectorSource::Shared { config } => {
@@ -366,6 +401,15 @@ impl TranslationConnector {
                 for (name, value) in &config.custom_headers {
                     if !ws_options.supplies_header(name) {
                         ws_options.headers.insert(name.clone(), value.clone());
+                    }
+                }
+                for (name, value) in
+                    crate::core::HttpClient::identification_headers(config.user_agent.as_str())
+                {
+                    if !ws_options.supplies_header(name) {
+                        ws_options
+                            .headers
+                            .insert(name.to_string(), value.to_string());
                     }
                 }
                 config.base_url

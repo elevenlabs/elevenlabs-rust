@@ -5,6 +5,10 @@ pub struct SessionStartedConfig {
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::int")]
     pub sample_rate: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::int::option")]
+    pub num_channels: Option<i64>,
     pub audio_format: AsrInputFormat,
     #[serde(default)]
     pub language_code: Option<String>,
@@ -70,6 +74,7 @@ impl SessionStartedConfig {
 #[non_exhaustive]
 pub struct SessionStartedConfigBuilder {
     sample_rate: Option<i64>,
+    num_channels: Option<i64>,
     audio_format: Option<AsrInputFormat>,
     language_code: Option<String>,
     secondary_languages: Option<Vec<String>>,
@@ -96,6 +101,11 @@ pub struct SessionStartedConfigBuilder {
 impl SessionStartedConfigBuilder {
     pub fn sample_rate(mut self, value: i64) -> Self {
         self.sample_rate = Some(value);
+        self
+    }
+
+    pub fn num_channels(mut self, value: i64) -> Self {
+        self.num_channels = Some(value);
         self
     }
 
@@ -213,6 +223,7 @@ impl SessionStartedConfigBuilder {
             sample_rate: self
                 .sample_rate
                 .ok_or_else(|| BuildError::missing_field("sample_rate"))?,
+            num_channels: self.num_channels,
             audio_format: self
                 .audio_format
                 .ok_or_else(|| BuildError::missing_field("audio_format"))?,

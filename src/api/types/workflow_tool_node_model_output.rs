@@ -2,6 +2,9 @@ pub use crate::prelude::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct WorkflowToolNodeModelOutput {
+    /// Human-readable label for the node used throughout the UI.
+    #[serde(default)]
+    pub label: Option<String>,
     pub position: PositionOutput,
     /// The ids of outgoing edges in the order they should be evaluated.
     #[serde(default)]
@@ -20,12 +23,18 @@ impl WorkflowToolNodeModelOutput {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct WorkflowToolNodeModelOutputBuilder {
+    label: Option<String>,
     position: Option<PositionOutput>,
     edge_order: Option<Vec<String>>,
     tools: Option<Vec<WorkflowToolLocator>>,
 }
 
 impl WorkflowToolNodeModelOutputBuilder {
+    pub fn label(mut self, value: impl Into<String>) -> Self {
+        self.label = Some(value.into());
+        self
+    }
+
     pub fn position(mut self, value: PositionOutput) -> Self {
         self.position = Some(value);
         self
@@ -48,6 +57,7 @@ impl WorkflowToolNodeModelOutputBuilder {
     /// - [`tools`](WorkflowToolNodeModelOutputBuilder::tools)
     pub fn build(self) -> Result<WorkflowToolNodeModelOutput, BuildError> {
         Ok(WorkflowToolNodeModelOutput {
+            label: self.label,
             position: self
                 .position
                 .ok_or_else(|| BuildError::missing_field("position"))?,

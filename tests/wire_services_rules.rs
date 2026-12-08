@@ -425,7 +425,8 @@ async fn create_sends_the_real_wire_request() {
         "description": "value",
         "priority": "strict",
         "id": "value",
-        "created_at_unix": 123
+        "created_at_unix": 123,
+        "updated_at_unix": 123
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -570,7 +571,8 @@ async fn update_sends_the_real_wire_request() {
         "description": "value",
         "priority": "strict",
         "id": "value",
-        "created_at_unix": 123
+        "created_at_unix": 123,
+        "updated_at_unix": 123
     }"#,
     )
     .expect("fixture is valid JSON");

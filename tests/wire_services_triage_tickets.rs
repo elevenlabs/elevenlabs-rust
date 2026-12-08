@@ -10,6 +10,7 @@ async fn create_manual_sends_the_real_wire_request() {
     let server = MockServer::start().await;
     let expected_response = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "issue_id": "value",
         "agentqa_ticket_id": "value",
         "workspace_id": "value",
         "owner_user_id": "value",
@@ -26,6 +27,13 @@ async fn create_manual_sends_the_real_wire_request() {
         "first_seen_unix_secs": 123,
         "last_seen_unix_secs": 123,
         "qa_comment": "value",
+        "comments": [
+            {
+                "comment": "value",
+                "created_at_unix_secs": 123,
+                "owner_user_id": "value"
+            }
+        ],
         "ticket_comments": [
             {
                 "comment": "value",
@@ -57,6 +65,7 @@ async fn create_manual_sends_the_real_wire_request() {
                 "changed_at_unix_secs": 123
             }
         ],
+        "merged_into_issue_id": "value",
         "merged_into_ticket_id": "value",
         "source": "qa",
         "assignee_user_id": "value",
@@ -201,6 +210,7 @@ async fn create_sends_the_real_wire_request() {
     let server = MockServer::start().await;
     let expected_response = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "issue_id": "value",
         "agentqa_ticket_id": "value",
         "workspace_id": "value",
         "owner_user_id": "value",
@@ -217,6 +227,13 @@ async fn create_sends_the_real_wire_request() {
         "first_seen_unix_secs": 123,
         "last_seen_unix_secs": 123,
         "qa_comment": "value",
+        "comments": [
+            {
+                "comment": "value",
+                "created_at_unix_secs": 123,
+                "owner_user_id": "value"
+            }
+        ],
         "ticket_comments": [
             {
                 "comment": "value",
@@ -248,6 +265,7 @@ async fn create_sends_the_real_wire_request() {
                 "changed_at_unix_secs": 123
             }
         ],
+        "merged_into_issue_id": "value",
         "merged_into_ticket_id": "value",
         "source": "qa",
         "assignee_user_id": "value",
@@ -521,6 +539,7 @@ async fn get_sends_the_real_wire_request() {
     let server = MockServer::start().await;
     let expected_response = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "issue_id": "value",
         "agentqa_ticket_id": "value",
         "workspace_id": "value",
         "owner_user_id": "value",
@@ -537,6 +556,13 @@ async fn get_sends_the_real_wire_request() {
         "first_seen_unix_secs": 123,
         "last_seen_unix_secs": 123,
         "qa_comment": "value",
+        "comments": [
+            {
+                "comment": "value",
+                "created_at_unix_secs": 123,
+                "owner_user_id": "value"
+            }
+        ],
         "ticket_comments": [
             {
                 "comment": "value",
@@ -568,6 +594,7 @@ async fn get_sends_the_real_wire_request() {
                 "changed_at_unix_secs": 123
             }
         ],
+        "merged_into_issue_id": "value",
         "merged_into_ticket_id": "value",
         "source": "qa",
         "assignee_user_id": "value",
@@ -684,6 +711,7 @@ async fn update_sends_the_real_wire_request() {
     let server = MockServer::start().await;
     let expected_response = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "issue_id": "value",
         "agentqa_ticket_id": "value",
         "workspace_id": "value",
         "owner_user_id": "value",
@@ -700,6 +728,13 @@ async fn update_sends_the_real_wire_request() {
         "first_seen_unix_secs": 123,
         "last_seen_unix_secs": 123,
         "qa_comment": "value",
+        "comments": [
+            {
+                "comment": "value",
+                "created_at_unix_secs": 123,
+                "owner_user_id": "value"
+            }
+        ],
         "ticket_comments": [
             {
                 "comment": "value",
@@ -731,6 +766,7 @@ async fn update_sends_the_real_wire_request() {
                 "changed_at_unix_secs": 123
             }
         ],
+        "merged_into_issue_id": "value",
         "merged_into_ticket_id": "value",
         "source": "qa",
         "assignee_user_id": "value",
@@ -968,6 +1004,7 @@ async fn add_comment_sends_the_real_wire_request() {
     let server = MockServer::start().await;
     let expected_response = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "issue_id": "value",
         "agentqa_ticket_id": "value",
         "workspace_id": "value",
         "owner_user_id": "value",
@@ -984,6 +1021,13 @@ async fn add_comment_sends_the_real_wire_request() {
         "first_seen_unix_secs": 123,
         "last_seen_unix_secs": 123,
         "qa_comment": "value",
+        "comments": [
+            {
+                "comment": "value",
+                "created_at_unix_secs": 123,
+                "owner_user_id": "value"
+            }
+        ],
         "ticket_comments": [
             {
                 "comment": "value",
@@ -1015,6 +1059,7 @@ async fn add_comment_sends_the_real_wire_request() {
                 "changed_at_unix_secs": 123
             }
         ],
+        "merged_into_issue_id": "value",
         "merged_into_ticket_id": "value",
         "source": "qa",
         "assignee_user_id": "value",
@@ -1155,6 +1200,7 @@ async fn merge_sends_the_real_wire_request() {
     let server = MockServer::start().await;
     let expected_response = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "issue_id": "value",
         "agentqa_ticket_id": "value",
         "workspace_id": "value",
         "owner_user_id": "value",
@@ -1171,6 +1217,13 @@ async fn merge_sends_the_real_wire_request() {
         "first_seen_unix_secs": 123,
         "last_seen_unix_secs": 123,
         "qa_comment": "value",
+        "comments": [
+            {
+                "comment": "value",
+                "created_at_unix_secs": 123,
+                "owner_user_id": "value"
+            }
+        ],
         "ticket_comments": [
             {
                 "comment": "value",
@@ -1202,6 +1255,7 @@ async fn merge_sends_the_real_wire_request() {
                 "changed_at_unix_secs": 123
             }
         ],
+        "merged_into_issue_id": "value",
         "merged_into_ticket_id": "value",
         "source": "qa",
         "assignee_user_id": "value",
@@ -1219,6 +1273,9 @@ async fn merge_sends_the_real_wire_request() {
     .expect("fixture is valid JSON");
     let request_body = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "source_issue_ids": [
+            "value"
+        ],
         "source_ticket_ids": [
             "value"
         ]
@@ -1296,6 +1353,9 @@ async fn merge_surfaces_the_declared_422() {
     .expect("fixture is valid JSON");
     let request_body = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "source_issue_ids": [
+            "value"
+        ],
         "source_ticket_ids": [
             "value"
         ]
@@ -1340,6 +1400,7 @@ async fn add_turn_comment_sends_the_real_wire_request() {
     let server = MockServer::start().await;
     let expected_response = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "issue_id": "value",
         "agentqa_ticket_id": "value",
         "workspace_id": "value",
         "owner_user_id": "value",
@@ -1356,6 +1417,13 @@ async fn add_turn_comment_sends_the_real_wire_request() {
         "first_seen_unix_secs": 123,
         "last_seen_unix_secs": 123,
         "qa_comment": "value",
+        "comments": [
+            {
+                "comment": "value",
+                "created_at_unix_secs": 123,
+                "owner_user_id": "value"
+            }
+        ],
         "ticket_comments": [
             {
                 "comment": "value",
@@ -1387,6 +1455,7 @@ async fn add_turn_comment_sends_the_real_wire_request() {
                 "changed_at_unix_secs": 123
             }
         ],
+        "merged_into_issue_id": "value",
         "merged_into_ticket_id": "value",
         "source": "qa",
         "assignee_user_id": "value",

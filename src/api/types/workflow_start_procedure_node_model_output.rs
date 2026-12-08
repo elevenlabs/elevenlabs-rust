@@ -8,6 +8,9 @@ pub use crate::prelude::*;
 /// workflow runner hosts this node and evaluates its outgoing edges.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct WorkflowStartProcedureNodeModelOutput {
+    /// Human-readable label for the node used throughout the UI.
+    #[serde(default)]
+    pub label: Option<String>,
     pub position: PositionOutput,
     /// The ids of outgoing edges in the order they should be evaluated.
     #[serde(default)]
@@ -26,12 +29,18 @@ impl WorkflowStartProcedureNodeModelOutput {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct WorkflowStartProcedureNodeModelOutputBuilder {
+    label: Option<String>,
     position: Option<PositionOutput>,
     edge_order: Option<Vec<String>>,
     procedure_id: Option<String>,
 }
 
 impl WorkflowStartProcedureNodeModelOutputBuilder {
+    pub fn label(mut self, value: impl Into<String>) -> Self {
+        self.label = Some(value.into());
+        self
+    }
+
     pub fn position(mut self, value: PositionOutput) -> Self {
         self.position = Some(value);
         self
@@ -54,6 +63,7 @@ impl WorkflowStartProcedureNodeModelOutputBuilder {
     /// - [`procedure_id`](WorkflowStartProcedureNodeModelOutputBuilder::procedure_id)
     pub fn build(self) -> Result<WorkflowStartProcedureNodeModelOutput, BuildError> {
         Ok(WorkflowStartProcedureNodeModelOutput {
+            label: self.label,
             position: self
                 .position
                 .ok_or_else(|| BuildError::missing_field("position"))?,

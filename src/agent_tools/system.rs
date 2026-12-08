@@ -41,6 +41,7 @@ pub(crate) const MODELED_SYSTEM_TOOL_TYPES: &[&str] = &[
     "start_procedure",
     "transfer_to_agent",
     "transfer_to_number",
+    "update_state",
     "voicemail_detection",
 ];
 

@@ -23,6 +23,7 @@ use crate::api::AvatarClient;
 use crate::api::BatchCallsClient;
 use crate::api::BillingClient;
 use crate::api::BranchesClient;
+use crate::api::BulkOperationsClient;
 use crate::api::BusinessProfileClient;
 use crate::api::CallsClient;
 use crate::api::CaptchaClient;
@@ -43,6 +44,7 @@ use crate::api::DocumentClient;
 use crate::api::DocumentsClient;
 use crate::api::DraftsClient;
 use crate::api::DubbingClient;
+use crate::api::EmailBrandingClient;
 use crate::api::EntitiesClient;
 use crate::api::EnvironmentVariablesClient;
 use crate::api::EnvironmentsClient;
@@ -61,6 +63,7 @@ use crate::api::HolidaysClient;
 use crate::api::ImageClient;
 use crate::api::InvitesClient;
 use crate::api::InvocationsClient;
+use crate::api::IssuesClient;
 use crate::api::ItemsClient;
 use crate::api::IvcClient;
 use crate::api::KnowledgeBaseClient;
@@ -119,6 +122,7 @@ use crate::api::SubscriptionClient;
 use crate::api::SubscriptionsClient;
 use crate::api::SummariesClient;
 use crate::api::TagsClient;
+use crate::api::TeamClient;
 use crate::api::TemplatesClient;
 use crate::api::TestsClient;
 use crate::api::TextToDialogueClient;
@@ -146,6 +150,7 @@ use crate::api::VideoClient;
 use crate::api::VoicesClient;
 use crate::api::WaveformClient;
 use crate::api::WebhooksClient;
+use crate::api::WelcomeEmailClient;
 use crate::api::WhatsappAccountsClient;
 use crate::api::WhatsappClient;
 use crate::api::WidgetClient;
@@ -204,7 +209,6 @@ pub struct ApiClient {
     pub invites: InvitesClient,
     pub resources: ResourcesClient,
     pub webhooks: WebhooksClient,
-    pub music: MusicClient,
     pub speech_to_text: SpeechToTextClient,
     pub single_use: SingleUseClient,
     pub forced_alignment: ForcedAlignmentClient,
@@ -229,6 +233,7 @@ pub struct ApiClient {
     pub feedback: FeedbackClient,
     pub messages: MessagesClient,
     pub tags: TagsClient,
+    pub issues: IssuesClient,
     pub triage_tickets: TriageTicketsClient,
     pub phone_numbers: PhoneNumbersClient,
     pub llm: LlmClient,
@@ -273,6 +278,7 @@ pub struct ApiClient {
     pub sla_policies: SlaPoliciesClient,
     pub tickets: TicketsClient,
     pub realtime: RealtimeClient,
+    pub music: MusicClient,
     pub composition_plan: CompositionPlanClient,
     pub finetunes: FinetunesClient,
     pub orders: OrdersClient,
@@ -304,9 +310,13 @@ pub struct ApiClient {
     pub business_profile: BusinessProfileClient,
     pub knowledge_sources: KnowledgeSourcesClient,
     pub workspaces: WorkspacesClient,
+    pub team: TeamClient,
     pub subscriptions: SubscriptionsClient,
     pub tiers: TiersClient,
+    pub email_branding: EmailBrandingClient,
+    pub welcome_email: WelcomeEmailClient,
     pub billing: BillingClient,
+    pub bulk_operations: BulkOperationsClient,
     #[cfg(feature = "websocket")]
     pub text_to_dialogue_multi_context: TextToDialogueMultiContextConnector,
     #[cfg(feature = "websocket")]
@@ -381,7 +391,6 @@ impl ApiClient {
         let invites = InvitesClient::with_shared(http_client.clone(), config_manager.clone());
         let resources = ResourcesClient::with_shared(http_client.clone(), config_manager.clone());
         let webhooks = WebhooksClient::with_shared(http_client.clone(), config_manager.clone());
-        let music = MusicClient::with_shared(http_client.clone(), config_manager.clone());
         let speech_to_text =
             SpeechToTextClient::with_shared(http_client.clone(), config_manager.clone());
         let single_use = SingleUseClient::with_shared(http_client.clone(), config_manager.clone());
@@ -411,6 +420,7 @@ impl ApiClient {
         let feedback = FeedbackClient::with_shared(http_client.clone(), config_manager.clone());
         let messages = MessagesClient::with_shared(http_client.clone(), config_manager.clone());
         let tags = TagsClient::with_shared(http_client.clone(), config_manager.clone());
+        let issues = IssuesClient::with_shared(http_client.clone(), config_manager.clone());
         let triage_tickets =
             TriageTicketsClient::with_shared(http_client.clone(), config_manager.clone());
         let phone_numbers =
@@ -473,6 +483,7 @@ impl ApiClient {
             SlaPoliciesClient::with_shared(http_client.clone(), config_manager.clone());
         let tickets = TicketsClient::with_shared(http_client.clone(), config_manager.clone());
         let realtime = RealtimeClient::with_shared(http_client.clone(), config_manager.clone());
+        let music = MusicClient::with_shared(http_client.clone(), config_manager.clone());
         let composition_plan =
             CompositionPlanClient::with_shared(http_client.clone(), config_manager.clone());
         let finetunes = FinetunesClient::with_shared(http_client.clone(), config_manager.clone());
@@ -512,10 +523,17 @@ impl ApiClient {
         let knowledge_sources =
             KnowledgeSourcesClient::with_shared(http_client.clone(), config_manager.clone());
         let workspaces = WorkspacesClient::with_shared(http_client.clone(), config_manager.clone());
+        let team = TeamClient::with_shared(http_client.clone(), config_manager.clone());
         let subscriptions =
             SubscriptionsClient::with_shared(http_client.clone(), config_manager.clone());
         let tiers = TiersClient::with_shared(http_client.clone(), config_manager.clone());
+        let email_branding =
+            EmailBrandingClient::with_shared(http_client.clone(), config_manager.clone());
+        let welcome_email =
+            WelcomeEmailClient::with_shared(http_client.clone(), config_manager.clone());
         let billing = BillingClient::with_shared(http_client.clone(), config_manager.clone());
+        let bulk_operations =
+            BulkOperationsClient::with_shared(http_client.clone(), config_manager.clone());
         #[cfg(feature = "websocket")]
         let text_to_dialogue_multi_context =
             TextToDialogueMultiContextConnector::with_shared(config_manager.clone());
@@ -572,7 +590,6 @@ impl ApiClient {
             invites,
             resources,
             webhooks,
-            music,
             speech_to_text,
             single_use,
             forced_alignment,
@@ -597,6 +614,7 @@ impl ApiClient {
             feedback,
             messages,
             tags,
+            issues,
             triage_tickets,
             phone_numbers,
             llm,
@@ -641,6 +659,7 @@ impl ApiClient {
             sla_policies,
             tickets,
             realtime,
+            music,
             composition_plan,
             finetunes,
             orders,
@@ -672,9 +691,13 @@ impl ApiClient {
             business_profile,
             knowledge_sources,
             workspaces,
+            team,
             subscriptions,
             tiers,
+            email_branding,
+            welcome_email,
             billing,
+            bulk_operations,
             #[cfg(feature = "websocket")]
             text_to_dialogue_multi_context,
             #[cfg(feature = "websocket")]

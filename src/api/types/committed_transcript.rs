@@ -4,6 +4,11 @@ pub use crate::prelude::*;
 pub struct CommittedTranscript {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message_type: Option<CommittedTranscriptMessageType>,
+    /// Zero-based audio channel index, present on multichannel sessions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::int::option")]
+    pub channel_index: Option<i64>,
     pub text: String,
     /// Zero-based commit index when diarize is enabled. Matches the segment_index in the corresponding diarized_transcript.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -22,6 +27,7 @@ impl CommittedTranscript {
 #[non_exhaustive]
 pub struct CommittedTranscriptBuilder {
     message_type: Option<CommittedTranscriptMessageType>,
+    channel_index: Option<i64>,
     text: Option<String>,
     segment_index: Option<i64>,
 }
@@ -29,6 +35,11 @@ pub struct CommittedTranscriptBuilder {
 impl CommittedTranscriptBuilder {
     pub fn message_type(mut self, value: CommittedTranscriptMessageType) -> Self {
         self.message_type = Some(value);
+        self
+    }
+
+    pub fn channel_index(mut self, value: i64) -> Self {
+        self.channel_index = Some(value);
         self
     }
 
@@ -48,6 +59,7 @@ impl CommittedTranscriptBuilder {
     pub fn build(self) -> Result<CommittedTranscript, BuildError> {
         Ok(CommittedTranscript {
             message_type: self.message_type,
+            channel_index: self.channel_index,
             text: self.text.ok_or_else(|| BuildError::missing_field("text"))?,
             segment_index: self.segment_index,
         })

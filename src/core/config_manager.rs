@@ -54,7 +54,6 @@ pub struct ConfigManager {
     invites: RwLock<ClientConfig>,
     resources: RwLock<ClientConfig>,
     webhooks: RwLock<ClientConfig>,
-    music: RwLock<ClientConfig>,
     speech_to_text: RwLock<ClientConfig>,
     single_use: RwLock<ClientConfig>,
     forced_alignment: RwLock<ClientConfig>,
@@ -79,6 +78,7 @@ pub struct ConfigManager {
     feedback: RwLock<ClientConfig>,
     messages: RwLock<ClientConfig>,
     tags: RwLock<ClientConfig>,
+    issues: RwLock<ClientConfig>,
     triage_tickets: RwLock<ClientConfig>,
     phone_numbers: RwLock<ClientConfig>,
     llm: RwLock<ClientConfig>,
@@ -123,6 +123,7 @@ pub struct ConfigManager {
     sla_policies: RwLock<ClientConfig>,
     tickets: RwLock<ClientConfig>,
     realtime: RwLock<ClientConfig>,
+    music: RwLock<ClientConfig>,
     composition_plan: RwLock<ClientConfig>,
     finetunes: RwLock<ClientConfig>,
     orders: RwLock<ClientConfig>,
@@ -154,9 +155,13 @@ pub struct ConfigManager {
     business_profile: RwLock<ClientConfig>,
     knowledge_sources: RwLock<ClientConfig>,
     workspaces: RwLock<ClientConfig>,
+    team: RwLock<ClientConfig>,
     subscriptions: RwLock<ClientConfig>,
     tiers: RwLock<ClientConfig>,
+    email_branding: RwLock<ClientConfig>,
+    welcome_email: RwLock<ClientConfig>,
     billing: RwLock<ClientConfig>,
+    bulk_operations: RwLock<ClientConfig>,
     v_1_text_to_dialogue_stream_input: RwLock<ClientConfig>,
     v_1_text_to_dialogue_multi_stream_input: RwLock<ClientConfig>,
     speech_engine_upstream: RwLock<ClientConfig>,
@@ -216,7 +221,6 @@ impl ConfigManager {
             invites: RwLock::new(config.clone()),
             resources: RwLock::new(config.clone()),
             webhooks: RwLock::new(config.clone()),
-            music: RwLock::new(config.clone()),
             speech_to_text: RwLock::new(config.clone()),
             single_use: RwLock::new(config.clone()),
             forced_alignment: RwLock::new(config.clone()),
@@ -241,6 +245,7 @@ impl ConfigManager {
             feedback: RwLock::new(config.clone()),
             messages: RwLock::new(config.clone()),
             tags: RwLock::new(config.clone()),
+            issues: RwLock::new(config.clone()),
             triage_tickets: RwLock::new(config.clone()),
             phone_numbers: RwLock::new(config.clone()),
             llm: RwLock::new(config.clone()),
@@ -285,6 +290,7 @@ impl ConfigManager {
             sla_policies: RwLock::new(config.clone()),
             tickets: RwLock::new(config.clone()),
             realtime: RwLock::new(config.clone()),
+            music: RwLock::new(config.clone()),
             composition_plan: RwLock::new(config.clone()),
             finetunes: RwLock::new(config.clone()),
             orders: RwLock::new(config.clone()),
@@ -316,9 +322,13 @@ impl ConfigManager {
             business_profile: RwLock::new(config.clone()),
             knowledge_sources: RwLock::new(config.clone()),
             workspaces: RwLock::new(config.clone()),
+            team: RwLock::new(config.clone()),
             subscriptions: RwLock::new(config.clone()),
             tiers: RwLock::new(config.clone()),
+            email_branding: RwLock::new(config.clone()),
+            welcome_email: RwLock::new(config.clone()),
             billing: RwLock::new(config.clone()),
+            bulk_operations: RwLock::new(config.clone()),
             v_1_text_to_dialogue_stream_input: RwLock::new(config.clone()),
             v_1_text_to_dialogue_multi_stream_input: RwLock::new(config.clone()),
             speech_engine_upstream: RwLock::new(config.clone()),
@@ -504,10 +514,6 @@ impl ConfigManager {
         read_or_recover(&self.webhooks).clone()
     }
 
-    pub fn get_music_config(&self) -> ClientConfig {
-        read_or_recover(&self.music).clone()
-    }
-
     pub fn get_speech_to_text_config(&self) -> ClientConfig {
         read_or_recover(&self.speech_to_text).clone()
     }
@@ -602,6 +608,10 @@ impl ConfigManager {
 
     pub fn get_tags_config(&self) -> ClientConfig {
         read_or_recover(&self.tags).clone()
+    }
+
+    pub fn get_issues_config(&self) -> ClientConfig {
+        read_or_recover(&self.issues).clone()
     }
 
     pub fn get_triage_tickets_config(&self) -> ClientConfig {
@@ -780,6 +790,10 @@ impl ConfigManager {
         read_or_recover(&self.realtime).clone()
     }
 
+    pub fn get_music_config(&self) -> ClientConfig {
+        read_or_recover(&self.music).clone()
+    }
+
     pub fn get_composition_plan_config(&self) -> ClientConfig {
         read_or_recover(&self.composition_plan).clone()
     }
@@ -904,6 +918,10 @@ impl ConfigManager {
         read_or_recover(&self.workspaces).clone()
     }
 
+    pub fn get_team_config(&self) -> ClientConfig {
+        read_or_recover(&self.team).clone()
+    }
+
     pub fn get_subscriptions_config(&self) -> ClientConfig {
         read_or_recover(&self.subscriptions).clone()
     }
@@ -912,8 +930,20 @@ impl ConfigManager {
         read_or_recover(&self.tiers).clone()
     }
 
+    pub fn get_email_branding_config(&self) -> ClientConfig {
+        read_or_recover(&self.email_branding).clone()
+    }
+
+    pub fn get_welcome_email_config(&self) -> ClientConfig {
+        read_or_recover(&self.welcome_email).clone()
+    }
+
     pub fn get_billing_config(&self) -> ClientConfig {
         read_or_recover(&self.billing).clone()
+    }
+
+    pub fn get_bulk_operations_config(&self) -> ClientConfig {
+        read_or_recover(&self.bulk_operations).clone()
     }
 
     pub fn get_v_1_text_to_dialogue_stream_input_config(&self) -> ClientConfig {
@@ -1001,7 +1031,6 @@ impl ConfigManager {
         write_or_recover(&self.invites).base_url = val.clone();
         write_or_recover(&self.resources).base_url = val.clone();
         write_or_recover(&self.webhooks).base_url = val.clone();
-        write_or_recover(&self.music).base_url = val.clone();
         write_or_recover(&self.speech_to_text).base_url = val.clone();
         write_or_recover(&self.single_use).base_url = val.clone();
         write_or_recover(&self.forced_alignment).base_url = val.clone();
@@ -1026,6 +1055,7 @@ impl ConfigManager {
         write_or_recover(&self.feedback).base_url = val.clone();
         write_or_recover(&self.messages).base_url = val.clone();
         write_or_recover(&self.tags).base_url = val.clone();
+        write_or_recover(&self.issues).base_url = val.clone();
         write_or_recover(&self.triage_tickets).base_url = val.clone();
         write_or_recover(&self.phone_numbers).base_url = val.clone();
         write_or_recover(&self.llm).base_url = val.clone();
@@ -1070,6 +1100,7 @@ impl ConfigManager {
         write_or_recover(&self.sla_policies).base_url = val.clone();
         write_or_recover(&self.tickets).base_url = val.clone();
         write_or_recover(&self.realtime).base_url = val.clone();
+        write_or_recover(&self.music).base_url = val.clone();
         write_or_recover(&self.composition_plan).base_url = val.clone();
         write_or_recover(&self.finetunes).base_url = val.clone();
         write_or_recover(&self.orders).base_url = val.clone();
@@ -1101,9 +1132,13 @@ impl ConfigManager {
         write_or_recover(&self.business_profile).base_url = val.clone();
         write_or_recover(&self.knowledge_sources).base_url = val.clone();
         write_or_recover(&self.workspaces).base_url = val.clone();
+        write_or_recover(&self.team).base_url = val.clone();
         write_or_recover(&self.subscriptions).base_url = val.clone();
         write_or_recover(&self.tiers).base_url = val.clone();
+        write_or_recover(&self.email_branding).base_url = val.clone();
+        write_or_recover(&self.welcome_email).base_url = val.clone();
         write_or_recover(&self.billing).base_url = val.clone();
+        write_or_recover(&self.bulk_operations).base_url = val.clone();
         write_or_recover(&self.v_1_text_to_dialogue_stream_input).base_url = val.clone();
         write_or_recover(&self.v_1_text_to_dialogue_multi_stream_input).base_url = val.clone();
         write_or_recover(&self.speech_engine_upstream).base_url = val.clone();
@@ -1162,7 +1197,6 @@ impl ConfigManager {
         write_or_recover(&self.invites).timeout = val.clone();
         write_or_recover(&self.resources).timeout = val.clone();
         write_or_recover(&self.webhooks).timeout = val.clone();
-        write_or_recover(&self.music).timeout = val.clone();
         write_or_recover(&self.speech_to_text).timeout = val.clone();
         write_or_recover(&self.single_use).timeout = val.clone();
         write_or_recover(&self.forced_alignment).timeout = val.clone();
@@ -1187,6 +1221,7 @@ impl ConfigManager {
         write_or_recover(&self.feedback).timeout = val.clone();
         write_or_recover(&self.messages).timeout = val.clone();
         write_or_recover(&self.tags).timeout = val.clone();
+        write_or_recover(&self.issues).timeout = val.clone();
         write_or_recover(&self.triage_tickets).timeout = val.clone();
         write_or_recover(&self.phone_numbers).timeout = val.clone();
         write_or_recover(&self.llm).timeout = val.clone();
@@ -1231,6 +1266,7 @@ impl ConfigManager {
         write_or_recover(&self.sla_policies).timeout = val.clone();
         write_or_recover(&self.tickets).timeout = val.clone();
         write_or_recover(&self.realtime).timeout = val.clone();
+        write_or_recover(&self.music).timeout = val.clone();
         write_or_recover(&self.composition_plan).timeout = val.clone();
         write_or_recover(&self.finetunes).timeout = val.clone();
         write_or_recover(&self.orders).timeout = val.clone();
@@ -1262,9 +1298,13 @@ impl ConfigManager {
         write_or_recover(&self.business_profile).timeout = val.clone();
         write_or_recover(&self.knowledge_sources).timeout = val.clone();
         write_or_recover(&self.workspaces).timeout = val.clone();
+        write_or_recover(&self.team).timeout = val.clone();
         write_or_recover(&self.subscriptions).timeout = val.clone();
         write_or_recover(&self.tiers).timeout = val.clone();
+        write_or_recover(&self.email_branding).timeout = val.clone();
+        write_or_recover(&self.welcome_email).timeout = val.clone();
         write_or_recover(&self.billing).timeout = val.clone();
+        write_or_recover(&self.bulk_operations).timeout = val.clone();
         write_or_recover(&self.v_1_text_to_dialogue_stream_input).timeout = val.clone();
         write_or_recover(&self.v_1_text_to_dialogue_multi_stream_input).timeout = val.clone();
         write_or_recover(&self.speech_engine_upstream).timeout = val.clone();
@@ -1323,7 +1363,6 @@ impl ConfigManager {
         write_or_recover(&self.invites).api_key = val.clone();
         write_or_recover(&self.resources).api_key = val.clone();
         write_or_recover(&self.webhooks).api_key = val.clone();
-        write_or_recover(&self.music).api_key = val.clone();
         write_or_recover(&self.speech_to_text).api_key = val.clone();
         write_or_recover(&self.single_use).api_key = val.clone();
         write_or_recover(&self.forced_alignment).api_key = val.clone();
@@ -1348,6 +1387,7 @@ impl ConfigManager {
         write_or_recover(&self.feedback).api_key = val.clone();
         write_or_recover(&self.messages).api_key = val.clone();
         write_or_recover(&self.tags).api_key = val.clone();
+        write_or_recover(&self.issues).api_key = val.clone();
         write_or_recover(&self.triage_tickets).api_key = val.clone();
         write_or_recover(&self.phone_numbers).api_key = val.clone();
         write_or_recover(&self.llm).api_key = val.clone();
@@ -1392,6 +1432,7 @@ impl ConfigManager {
         write_or_recover(&self.sla_policies).api_key = val.clone();
         write_or_recover(&self.tickets).api_key = val.clone();
         write_or_recover(&self.realtime).api_key = val.clone();
+        write_or_recover(&self.music).api_key = val.clone();
         write_or_recover(&self.composition_plan).api_key = val.clone();
         write_or_recover(&self.finetunes).api_key = val.clone();
         write_or_recover(&self.orders).api_key = val.clone();
@@ -1423,9 +1464,13 @@ impl ConfigManager {
         write_or_recover(&self.business_profile).api_key = val.clone();
         write_or_recover(&self.knowledge_sources).api_key = val.clone();
         write_or_recover(&self.workspaces).api_key = val.clone();
+        write_or_recover(&self.team).api_key = val.clone();
         write_or_recover(&self.subscriptions).api_key = val.clone();
         write_or_recover(&self.tiers).api_key = val.clone();
+        write_or_recover(&self.email_branding).api_key = val.clone();
+        write_or_recover(&self.welcome_email).api_key = val.clone();
         write_or_recover(&self.billing).api_key = val.clone();
+        write_or_recover(&self.bulk_operations).api_key = val.clone();
         write_or_recover(&self.v_1_text_to_dialogue_stream_input).api_key = val.clone();
         write_or_recover(&self.v_1_text_to_dialogue_multi_stream_input).api_key = val.clone();
         write_or_recover(&self.speech_engine_upstream).api_key = val.clone();
@@ -1955,18 +2000,6 @@ impl ConfigManager {
         write_or_recover(&self.webhooks).api_key = Some(api_key.into());
     }
 
-    pub(crate) fn set_music_base_url(&self, base_url: impl Into<String>) {
-        write_or_recover(&self.music).base_url = base_url.into();
-    }
-
-    pub(crate) fn set_music_timeout(&self, timeout: Duration) {
-        write_or_recover(&self.music).timeout = timeout;
-    }
-
-    pub(crate) fn set_music_api_key(&self, api_key: impl Into<String>) {
-        write_or_recover(&self.music).api_key = Some(api_key.into());
-    }
-
     pub(crate) fn set_speech_to_text_base_url(&self, base_url: impl Into<String>) {
         write_or_recover(&self.speech_to_text).base_url = base_url.into();
     }
@@ -2253,6 +2286,18 @@ impl ConfigManager {
 
     pub(crate) fn set_tags_api_key(&self, api_key: impl Into<String>) {
         write_or_recover(&self.tags).api_key = Some(api_key.into());
+    }
+
+    pub(crate) fn set_issues_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.issues).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_issues_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.issues).timeout = timeout;
+    }
+
+    pub(crate) fn set_issues_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.issues).api_key = Some(api_key.into());
     }
 
     pub(crate) fn set_triage_tickets_base_url(&self, base_url: impl Into<String>) {
@@ -2783,6 +2828,18 @@ impl ConfigManager {
         write_or_recover(&self.realtime).api_key = Some(api_key.into());
     }
 
+    pub(crate) fn set_music_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.music).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_music_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.music).timeout = timeout;
+    }
+
+    pub(crate) fn set_music_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.music).api_key = Some(api_key.into());
+    }
+
     pub(crate) fn set_composition_plan_base_url(&self, base_url: impl Into<String>) {
         write_or_recover(&self.composition_plan).base_url = base_url.into();
     }
@@ -3155,6 +3212,18 @@ impl ConfigManager {
         write_or_recover(&self.workspaces).api_key = Some(api_key.into());
     }
 
+    pub(crate) fn set_team_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.team).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_team_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.team).timeout = timeout;
+    }
+
+    pub(crate) fn set_team_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.team).api_key = Some(api_key.into());
+    }
+
     pub(crate) fn set_subscriptions_base_url(&self, base_url: impl Into<String>) {
         write_or_recover(&self.subscriptions).base_url = base_url.into();
     }
@@ -3179,6 +3248,30 @@ impl ConfigManager {
         write_or_recover(&self.tiers).api_key = Some(api_key.into());
     }
 
+    pub(crate) fn set_email_branding_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.email_branding).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_email_branding_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.email_branding).timeout = timeout;
+    }
+
+    pub(crate) fn set_email_branding_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.email_branding).api_key = Some(api_key.into());
+    }
+
+    pub(crate) fn set_welcome_email_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.welcome_email).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_welcome_email_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.welcome_email).timeout = timeout;
+    }
+
+    pub(crate) fn set_welcome_email_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.welcome_email).api_key = Some(api_key.into());
+    }
+
     pub(crate) fn set_billing_base_url(&self, base_url: impl Into<String>) {
         write_or_recover(&self.billing).base_url = base_url.into();
     }
@@ -3189,6 +3282,18 @@ impl ConfigManager {
 
     pub(crate) fn set_billing_api_key(&self, api_key: impl Into<String>) {
         write_or_recover(&self.billing).api_key = Some(api_key.into());
+    }
+
+    pub(crate) fn set_bulk_operations_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.bulk_operations).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_bulk_operations_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.bulk_operations).timeout = timeout;
+    }
+
+    pub(crate) fn set_bulk_operations_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.bulk_operations).api_key = Some(api_key.into());
     }
 
     pub(crate) fn set_v_1_text_to_dialogue_stream_input_base_url(

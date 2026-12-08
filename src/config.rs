@@ -80,7 +80,7 @@ impl Default for ClientConfig {
             custom_headers: Default::default(),
             oauth_token_endpoint: None,
             oauth_token_exchange: None,
-            user_agent: "postman-codegen/3.34.0 elevenlabs-rust-sdk/1.1.0 (rust)".to_string(),
+            user_agent: "elevenlabs-rust-sdk/1.2.0".to_string(),
             reqwest_client: None,
         }
     }
@@ -224,9 +224,9 @@ impl ClientConfigBuilder {
             custom_headers: self.custom_headers.unwrap_or_default(),
             oauth_token_endpoint: self.oauth_token_endpoint,
             oauth_token_exchange: self.oauth_token_exchange,
-            user_agent: self.user_agent.unwrap_or_else(|| {
-                "postman-codegen/3.34.0 elevenlabs-rust-sdk/1.1.0 (rust)".to_string()
-            }),
+            user_agent: self
+                .user_agent
+                .unwrap_or_else(|| "elevenlabs-rust-sdk/1.2.0".to_string()),
             reqwest_client: self.reqwest_client,
         })
     }

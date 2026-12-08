@@ -64,6 +64,12 @@ pub enum SystemToolConfigInputParams {
         data: TransferToNumberToolConfigInput,
     },
 
+    #[serde(rename = "update_state")]
+    UpdateState {
+        #[serde(flatten)]
+        data: UpdateStateToolConfigInput,
+    },
+
     #[serde(rename = "voicemail_detection")]
     VoicemailDetection {
         #[serde(flatten)]
@@ -254,6 +260,24 @@ impl SystemToolConfigInputParams {
     pub fn into_transfer_to_number(self) -> Option<TransferToNumberToolConfigInput> {
         match self {
             Self::TransferToNumber { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_update_state(&self) -> bool {
+        matches!(self, Self::UpdateState { .. })
+    }
+
+    pub fn as_update_state(&self) -> Option<&UpdateStateToolConfigInput> {
+        match self {
+            Self::UpdateState { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_update_state(self) -> Option<UpdateStateToolConfigInput> {
+        match self {
+            Self::UpdateState { data } => Some(data),
             _ => None,
         }
     }

@@ -4,6 +4,11 @@ pub use crate::prelude::*;
 pub struct RedactedTranscript {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message_type: Option<RedactedTranscriptMessageType>,
+    /// Zero-based audio channel index, present on multichannel sessions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::int::option")]
+    pub channel_index: Option<i64>,
     pub text: String,
     pub redacted_text: String,
 }
@@ -18,6 +23,7 @@ impl RedactedTranscript {
 #[non_exhaustive]
 pub struct RedactedTranscriptBuilder {
     message_type: Option<RedactedTranscriptMessageType>,
+    channel_index: Option<i64>,
     text: Option<String>,
     redacted_text: Option<String>,
 }
@@ -25,6 +31,11 @@ pub struct RedactedTranscriptBuilder {
 impl RedactedTranscriptBuilder {
     pub fn message_type(mut self, value: RedactedTranscriptMessageType) -> Self {
         self.message_type = Some(value);
+        self
+    }
+
+    pub fn channel_index(mut self, value: i64) -> Self {
+        self.channel_index = Some(value);
         self
     }
 
@@ -45,6 +56,7 @@ impl RedactedTranscriptBuilder {
     pub fn build(self) -> Result<RedactedTranscript, BuildError> {
         Ok(RedactedTranscript {
             message_type: self.message_type,
+            channel_index: self.channel_index,
             text: self.text.ok_or_else(|| BuildError::missing_field("text"))?,
             redacted_text: self
                 .redacted_text

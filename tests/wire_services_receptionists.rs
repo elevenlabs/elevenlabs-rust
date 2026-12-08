@@ -41,7 +41,8 @@ async fn list_sends_the_real_wire_request() {
                         "description": "value",
                         "priority": "strict",
                         "id": "value",
-                        "created_at_unix": 123
+                        "created_at_unix": 123,
+                        "updated_at_unix": 123
                     }
                 ],
                 "transfer_rules": [
@@ -51,7 +52,8 @@ async fn list_sends_the_real_wire_request() {
                         "condition": "value",
                         "post_dial_digits": "0",
                         "id": "value",
-                        "created_at_unix": 123
+                        "created_at_unix": 123,
+                        "updated_at_unix": 123
                     }
                 ],
                 "hide_caller_number_on_transfers": true,
@@ -63,6 +65,7 @@ async fn list_sends_the_real_wire_request() {
                         "body": "value",
                         "id": "value",
                         "created_at_unix": 123,
+                        "updated_at_unix": 123,
                         "source_key": "value"
                     }
                 ],
@@ -219,7 +222,8 @@ async fn update_sends_the_real_wire_request() {
                     "description": "value",
                     "priority": "strict",
                     "id": "value",
-                    "created_at_unix": 123
+                    "created_at_unix": 123,
+                    "updated_at_unix": 123
                 }
             ],
             "transfer_rules": [
@@ -229,7 +233,8 @@ async fn update_sends_the_real_wire_request() {
                     "condition": "value",
                     "post_dial_digits": "0",
                     "id": "value",
-                    "created_at_unix": 123
+                    "created_at_unix": 123,
+                    "updated_at_unix": 123
                 }
             ],
             "hide_caller_number_on_transfers": true,
@@ -241,6 +246,7 @@ async fn update_sends_the_real_wire_request() {
                     "body": "value",
                     "id": "value",
                     "created_at_unix": 123,
+                    "updated_at_unix": 123,
                     "source_key": "value"
                 }
             ],
@@ -475,7 +481,8 @@ async fn activate_sends_the_real_wire_request() {
                     "description": "value",
                     "priority": "strict",
                     "id": "value",
-                    "created_at_unix": 123
+                    "created_at_unix": 123,
+                    "updated_at_unix": 123
                 }
             ],
             "transfer_rules": [
@@ -485,7 +492,8 @@ async fn activate_sends_the_real_wire_request() {
                     "condition": "value",
                     "post_dial_digits": "0",
                     "id": "value",
-                    "created_at_unix": 123
+                    "created_at_unix": 123,
+                    "updated_at_unix": 123
                 }
             ],
             "hide_caller_number_on_transfers": true,
@@ -497,6 +505,7 @@ async fn activate_sends_the_real_wire_request() {
                     "body": "value",
                     "id": "value",
                     "created_at_unix": 123,
+                    "updated_at_unix": 123,
                     "source_key": "value"
                 }
             ],

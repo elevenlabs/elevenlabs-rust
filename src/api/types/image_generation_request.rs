@@ -70,6 +70,18 @@ pub enum ImageGenerationRequest {
         data: GptImage25SunburstRequest,
     },
 
+    #[serde(rename = "gpt-image-2.6-flare")]
+    GptImage2_6Flare {
+        #[serde(flatten)]
+        data: GptImage26FlareRequest,
+    },
+
+    #[serde(rename = "gpt-image-2.6-sunburst")]
+    GptImage2_6Sunburst {
+        #[serde(flatten)]
+        data: GptImage26SunburstRequest,
+    },
+
     /// Catch-all variant for unrecognized discriminant values.
     /// If the server sends a discriminant not recognized by the current SDK
     /// version, the raw payload is captured here so callers can still inspect it.
@@ -272,6 +284,42 @@ impl ImageGenerationRequest {
     pub fn into_gpt_image2_5_sunburst(self) -> Option<GptImage25SunburstRequest> {
         match self {
             Self::GptImage2_5Sunburst { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_gpt_image2_6_flare(&self) -> bool {
+        matches!(self, Self::GptImage2_6Flare { .. })
+    }
+
+    pub fn as_gpt_image2_6_flare(&self) -> Option<&GptImage26FlareRequest> {
+        match self {
+            Self::GptImage2_6Flare { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_gpt_image2_6_flare(self) -> Option<GptImage26FlareRequest> {
+        match self {
+            Self::GptImage2_6Flare { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_gpt_image2_6_sunburst(&self) -> bool {
+        matches!(self, Self::GptImage2_6Sunburst { .. })
+    }
+
+    pub fn as_gpt_image2_6_sunburst(&self) -> Option<&GptImage26SunburstRequest> {
+        match self {
+            Self::GptImage2_6Sunburst { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_gpt_image2_6_sunburst(self) -> Option<GptImage26SunburstRequest> {
+        match self {
+            Self::GptImage2_6Sunburst { data } => Some(data),
             _ => None,
         }
     }

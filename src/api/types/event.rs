@@ -22,6 +22,12 @@ pub enum Event {
         data: AgentResponseClientEvent,
     },
 
+    #[serde(rename = "agent_response_metadata")]
+    AgentResponseMetadata {
+        #[serde(flatten)]
+        data: AgentResponseMetadataStreamedEvent,
+    },
+
     #[serde(rename = "agent_tool_request")]
     AgentToolRequest {
         #[serde(flatten)]
@@ -34,10 +40,28 @@ pub enum Event {
         data: AgentToolResponseStreamedEvent,
     },
 
+    #[serde(rename = "agent_tool_response_full_payload")]
+    AgentToolResponseFullPayload {
+        #[serde(flatten)]
+        data: AgentToolResponseFullPayloadStreamedEvent,
+    },
+
     #[serde(rename = "client_tool_call")]
     ClientToolCall {
         #[serde(flatten)]
         data: ClientToolCallEvent,
+    },
+
+    #[serde(rename = "context_usage")]
+    ContextUsage {
+        #[serde(flatten)]
+        data: ContextUsageClientEvent,
+    },
+
+    #[serde(rename = "mcp_tool_call")]
+    McpToolCall {
+        #[serde(flatten)]
+        data: McpToolCallClientEvent,
     },
 
     #[serde(rename = "stream_ended")]
@@ -112,6 +136,24 @@ impl Event {
         }
     }
 
+    pub fn is_agent_response_metadata(&self) -> bool {
+        matches!(self, Self::AgentResponseMetadata { .. })
+    }
+
+    pub fn as_agent_response_metadata(&self) -> Option<&AgentResponseMetadataStreamedEvent> {
+        match self {
+            Self::AgentResponseMetadata { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_agent_response_metadata(self) -> Option<AgentResponseMetadataStreamedEvent> {
+        match self {
+            Self::AgentResponseMetadata { data } => Some(data),
+            _ => None,
+        }
+    }
+
     pub fn is_agent_tool_request(&self) -> bool {
         matches!(self, Self::AgentToolRequest { .. })
     }
@@ -148,6 +190,28 @@ impl Event {
         }
     }
 
+    pub fn is_agent_tool_response_full_payload(&self) -> bool {
+        matches!(self, Self::AgentToolResponseFullPayload { .. })
+    }
+
+    pub fn as_agent_tool_response_full_payload(
+        &self,
+    ) -> Option<&AgentToolResponseFullPayloadStreamedEvent> {
+        match self {
+            Self::AgentToolResponseFullPayload { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_agent_tool_response_full_payload(
+        self,
+    ) -> Option<AgentToolResponseFullPayloadStreamedEvent> {
+        match self {
+            Self::AgentToolResponseFullPayload { data } => Some(data),
+            _ => None,
+        }
+    }
+
     pub fn is_client_tool_call(&self) -> bool {
         matches!(self, Self::ClientToolCall { .. })
     }
@@ -162,6 +226,42 @@ impl Event {
     pub fn into_client_tool_call(self) -> Option<ClientToolCallEvent> {
         match self {
             Self::ClientToolCall { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_context_usage(&self) -> bool {
+        matches!(self, Self::ContextUsage { .. })
+    }
+
+    pub fn as_context_usage(&self) -> Option<&ContextUsageClientEvent> {
+        match self {
+            Self::ContextUsage { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_context_usage(self) -> Option<ContextUsageClientEvent> {
+        match self {
+            Self::ContextUsage { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_mcp_tool_call(&self) -> bool {
+        matches!(self, Self::McpToolCall { .. })
+    }
+
+    pub fn as_mcp_tool_call(&self) -> Option<&McpToolCallClientEvent> {
+        match self {
+            Self::McpToolCall { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_mcp_tool_call(self) -> Option<McpToolCallClientEvent> {
+        match self {
+            Self::McpToolCall { data } => Some(data),
             _ => None,
         }
     }

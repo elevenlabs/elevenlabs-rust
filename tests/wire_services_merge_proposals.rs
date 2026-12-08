@@ -23,6 +23,7 @@ async fn create_sends_the_real_wire_request() {
         "requested_reviewer_user_ids": [
             "value"
         ],
+        "issue_id": "value",
         "triage_ticket_id": "value"
     }"#,
     )
@@ -105,6 +106,7 @@ async fn create_surfaces_the_declared_422() {
         "requested_reviewer_user_ids": [
             "value"
         ],
+        "issue_id": "value",
         "triage_ticket_id": "value"
     }"#,
     )

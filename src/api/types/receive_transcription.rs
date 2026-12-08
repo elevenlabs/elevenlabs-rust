@@ -14,6 +14,8 @@ pub enum ReceiveTranscription {
     RedactedTranscript(RedactedTranscript),
     EditedTranscript(EditedTranscript),
     ScribeWarning(ScribeWarning),
+    KeytermsUpdated(KeytermsUpdated),
+    KeytermsUpdateRejected(KeytermsUpdateRejected),
     ScribeError(ScribeError),
     ScribeAuthError(ScribeAuthError),
     ScribeQuotaExceededError(ScribeQuotaExceededError),
@@ -59,7 +61,8 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
             if let Ok(parsed) = serde_json::from_value::<SessionStarted>(value.clone()) {
                 let best = matching_keys(&["message_type", "session_id", "config"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -80,13 +83,15 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
             if let Ok(parsed) = serde_json::from_value::<PartialTranscript>(value.clone()) {
                 let best = matching_keys(&[
                     "message_type",
+                    "channel_index",
                     "text",
                     "turn_probability",
                     "language_code",
                     "words",
                 ]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -105,9 +110,11 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<CommittedTranscript>(value.clone()) {
-                let best = matching_keys(&["message_type", "text", "segment_index"]);
+                let best =
+                    matching_keys(&["message_type", "channel_index", "text", "segment_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -126,9 +133,16 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<DiarizedTranscript>(value.clone()) {
-                let best = matching_keys(&["message_type", "segment_index", "text", "words"]);
+                let best = matching_keys(&[
+                    "message_type",
+                    "channel_index",
+                    "segment_index",
+                    "text",
+                    "words",
+                ]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -147,9 +161,15 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<SpeakersMerged>(value.clone()) {
-                let best = matching_keys(&["message_type", "from_speaker_id", "to_speaker_id"]);
+                let best = matching_keys(&[
+                    "message_type",
+                    "channel_index",
+                    "from_speaker_id",
+                    "to_speaker_id",
+                ]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -168,9 +188,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<SpeakerNames>(value.clone()) {
-                let best = matching_keys(&["message_type", "speaker_names"]);
+                let best = matching_keys(&["message_type", "channel_index", "speaker_names"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -191,9 +212,16 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
             if let Ok(parsed) =
                 serde_json::from_value::<CommittedTranscriptWithTimestamps>(value.clone())
             {
-                let best = matching_keys(&["message_type", "text", "language_code", "words"]);
+                let best = matching_keys(&[
+                    "message_type",
+                    "channel_index",
+                    "text",
+                    "language_code",
+                    "words",
+                ]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -213,9 +241,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<CommittedTranscriptEntities>(value.clone())
             {
-                let best = matching_keys(&["message_type", "text", "entities"]);
+                let best = matching_keys(&["message_type", "channel_index", "text", "entities"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -234,9 +263,11 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<RedactedTranscript>(value.clone()) {
-                let best = matching_keys(&["message_type", "text", "redacted_text"]);
+                let best =
+                    matching_keys(&["message_type", "channel_index", "text", "redacted_text"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -255,9 +286,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeWarning>(value.clone()) {
-                let best = matching_keys(&["message_type", "warning"]);
+                let best = matching_keys(&["message_type", "channel_index", "warning"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -272,13 +304,58 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         if value
             .get("message_type")
             .and_then(serde_json::Value::as_str)
+            == Some("keyterms_updated")
+        {
+            matched_literal = true;
+            if let Ok(parsed) = serde_json::from_value::<KeytermsUpdated>(value.clone()) {
+                let best = matching_keys(&["message_type", "channel_index", "keyterm_count"]);
+                let mut chosen = None;
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
+                if score > best {
+                    if let Ok(alternative) =
+                        serde_json::from_value::<EditedTranscript>(value.clone())
+                    {
+                        chosen = Some(Self::EditedTranscript(alternative));
+                    }
+                }
+                return Ok(chosen.unwrap_or(Self::KeytermsUpdated(parsed)));
+            }
+        }
+
+        if value
+            .get("message_type")
+            .and_then(serde_json::Value::as_str)
+            == Some("keyterms_update_rejected")
+        {
+            matched_literal = true;
+            if let Ok(parsed) = serde_json::from_value::<KeytermsUpdateRejected>(value.clone()) {
+                let best = matching_keys(&["message_type", "channel_index", "reason", "detail"]);
+                let mut chosen = None;
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
+                if score > best {
+                    if let Ok(alternative) =
+                        serde_json::from_value::<EditedTranscript>(value.clone())
+                    {
+                        chosen = Some(Self::EditedTranscript(alternative));
+                    }
+                }
+                return Ok(chosen.unwrap_or(Self::KeytermsUpdateRejected(parsed)));
+            }
+        }
+
+        if value
+            .get("message_type")
+            .and_then(serde_json::Value::as_str)
             == Some("error")
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeError>(value.clone()) {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -297,9 +374,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeAuthError>(value.clone()) {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -318,9 +396,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeQuotaExceededError>(value.clone()) {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -339,9 +418,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeThrottledError>(value.clone()) {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -361,9 +441,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeUnacceptedTermsError>(value.clone())
             {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -382,9 +463,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeRateLimitedError>(value.clone()) {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -403,9 +485,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeQueueOverflowError>(value.clone()) {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -426,9 +509,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
             if let Ok(parsed) =
                 serde_json::from_value::<ScribeResourceExhaustedError>(value.clone())
             {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -449,9 +533,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
             if let Ok(parsed) =
                 serde_json::from_value::<ScribeSessionTimeLimitExceededError>(value.clone())
             {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -470,9 +555,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeInputError>(value.clone()) {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -491,9 +577,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeInvalidRequestError>(value.clone()) {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -514,9 +601,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
             if let Ok(parsed) =
                 serde_json::from_value::<ScribeChunkSizeExceededError>(value.clone())
             {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -537,9 +625,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
             if let Ok(parsed) =
                 serde_json::from_value::<ScribeInsufficientAudioActivityError>(value.clone())
             {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -558,9 +647,10 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
         {
             matched_literal = true;
             if let Ok(parsed) = serde_json::from_value::<ScribeTranscriberError>(value.clone()) {
-                let best = matching_keys(&["message_type", "error"]);
+                let best = matching_keys(&["message_type", "error", "channel_index"]);
                 let mut chosen = None;
-                let score = matching_keys(&["message_type", "text", "edited_text"]);
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
                 if score > best {
                     if let Ok(alternative) =
                         serde_json::from_value::<EditedTranscript>(value.clone())
@@ -618,6 +708,14 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
 
             if let Ok(parsed) = serde_json::from_value::<ScribeWarning>(value.clone()) {
                 return Ok(Self::ScribeWarning(parsed));
+            }
+
+            if let Ok(parsed) = serde_json::from_value::<KeytermsUpdated>(value.clone()) {
+                return Ok(Self::KeytermsUpdated(parsed));
+            }
+
+            if let Ok(parsed) = serde_json::from_value::<KeytermsUpdateRejected>(value.clone()) {
+                return Ok(Self::KeytermsUpdateRejected(parsed));
             }
 
             if let Ok(parsed) = serde_json::from_value::<ScribeError>(value.clone()) {
@@ -891,6 +989,42 @@ impl ReceiveTranscription {
     pub fn into_scribe_warning(self) -> Option<ScribeWarning> {
         match self {
             Self::ScribeWarning(value) => Some(value),
+            _ => None,
+        }
+    }
+
+    pub fn is_keyterms_updated(&self) -> bool {
+        matches!(self, Self::KeytermsUpdated(_))
+    }
+
+    pub fn as_keyterms_updated(&self) -> Option<&KeytermsUpdated> {
+        match self {
+            Self::KeytermsUpdated(value) => Some(value),
+            _ => None,
+        }
+    }
+
+    pub fn into_keyterms_updated(self) -> Option<KeytermsUpdated> {
+        match self {
+            Self::KeytermsUpdated(value) => Some(value),
+            _ => None,
+        }
+    }
+
+    pub fn is_keyterms_update_rejected(&self) -> bool {
+        matches!(self, Self::KeytermsUpdateRejected(_))
+    }
+
+    pub fn as_keyterms_update_rejected(&self) -> Option<&KeytermsUpdateRejected> {
+        match self {
+            Self::KeytermsUpdateRejected(value) => Some(value),
+            _ => None,
+        }
+    }
+
+    pub fn into_keyterms_update_rejected(self) -> Option<KeytermsUpdateRejected> {
+        match self {
+            Self::KeytermsUpdateRejected(value) => Some(value),
             _ => None,
         }
     }
@@ -1210,6 +1344,16 @@ impl fmt::Display for ReceiveTranscription {
                 serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))
             ),
             Self::ScribeWarning(value) => write!(
+                f,
+                "{}",
+                serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))
+            ),
+            Self::KeytermsUpdated(value) => write!(
+                f,
+                "{}",
+                serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))
+            ),
+            Self::KeytermsUpdateRejected(value) => write!(
                 f,
                 "{}",
                 serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))

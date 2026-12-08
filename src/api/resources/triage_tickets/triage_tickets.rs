@@ -30,9 +30,9 @@ impl TriageTicketsClient {
         }
     }
 
-    /// List Agent Conversation Tickets
+    /// List Agent Issues (Deprecated)
     ///
-    /// List an agent's issues, ordered by most recently created first unless sorted by priority. These are issues about the agent's own performance on a conversation (to work on with Architect), not tickets an agent opens for end users.
+    /// List an agent's issues, ordered by most recently created first unless sorted by priority. These are issues about the agent's own performance on a conversation (to work on with Architect), not issues an agent opens for end users.
     ///
     /// # Arguments
     ///
@@ -43,12 +43,13 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn list(
         &self,
         agent_id: &str,
         request: &TriageTicketsListQueryRequest,
         options: Option<RequestOptions>,
-    ) -> Result<GetAgentConversationTicketsPageResponseModel, crate::error::ApiError> {
+    ) -> Result<GetAgentIssuesPageResponseModel, crate::error::ApiError> {
         let page_size = request.page_size.clone();
         let conversation_id = request.conversation_id.clone();
         let status = request.status.clone();
@@ -58,6 +59,7 @@ impl TriageTicketsClient {
         let owner_user_id = request.owner_user_id.clone();
         let assignee_user_id = request.assignee_user_id.clone();
         let label = request.label.clone();
+        let merged_into_issue_id = request.merged_into_issue_id.clone();
         let merged_into_ticket_id = request.merged_into_ticket_id.clone();
         let search = request.search.clone();
         let cursor = request.cursor.clone();
@@ -95,6 +97,9 @@ impl TriageTicketsClient {
         if let Some(val) = &label {
             request = request.query(&[("label", &val.to_string())]);
         }
+        if let Some(val) = &merged_into_issue_id {
+            request = request.query(&[("merged_into_issue_id", &val.to_string())]);
+        }
         if let Some(val) = &merged_into_ticket_id {
             request = request.query(&[("merged_into_ticket_id", &val.to_string())]);
         }
@@ -129,6 +134,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -146,7 +156,7 @@ impl TriageTicketsClient {
         }
 
         let status = response.status().as_u16();
-        let result: GetAgentConversationTicketsPageResponseModel =
+        let result: GetAgentIssuesPageResponseModel =
             response
                 .json()
                 .await
@@ -157,7 +167,7 @@ impl TriageTicketsClient {
         Ok(result)
     }
 
-    /// Create Manual Agent Ticket
+    /// Create Manual Agent Issue (Deprecated)
     ///
     /// Manually raise a follow-up issue against an agent, not tied to any conversation (for example a task like 'add the KB about X'). Without a title, one is derived from the comment. Requires viewer access to the agent.
     ///
@@ -170,12 +180,13 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn create_manual(
         &self,
         agent_id: &str,
-        body: &CreateManualTicketRequestModel,
+        body: &CreateManualIssueRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, crate::error::ApiError> {
+    ) -> Result<AgentIssueResponseModel, crate::error::ApiError> {
         let url = format!("/v1/convai/agents/{}/triage-tickets", agent_id);
 
         let mut request = self.http_client.post(url);
@@ -211,6 +222,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -228,7 +244,7 @@ impl TriageTicketsClient {
         }
 
         let status = response.status().as_u16();
-        let result: AgentConversationTicketResponseModel =
+        let result: AgentIssueResponseModel =
             response
                 .json()
                 .await
@@ -239,7 +255,7 @@ impl TriageTicketsClient {
         Ok(result)
     }
 
-    /// List Workspace Conversation Tickets
+    /// List Workspace Agent Issues (Deprecated)
     ///
     /// List agent issues across every agent in the workspace, ordered by most recently created first. Use this to build a workspace-wide view (for example, issues assigned to the caller). Supports the same filters, sorting and search as the per-agent endpoint. Issues for agents the caller cannot access are omitted.
     ///
@@ -251,13 +267,15 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn list_for_workspace(
         &self,
-        request: &ListForWorkspaceQueryRequest,
+        request: &TriageTicketsListForWorkspaceQueryRequest,
         options: Option<RequestOptions>,
-    ) -> Result<GetAgentConversationTicketsPageResponseModel, crate::error::ApiError> {
+    ) -> Result<GetAgentIssuesPageResponseModel, crate::error::ApiError> {
         let page_size = request.page_size.clone();
         let agent_id = request.agent_id.clone();
+        let conversation_id = request.conversation_id.clone();
         let status = request.status.clone();
         let sources = request.sources.clone();
         let priorities = request.priorities.clone();
@@ -265,6 +283,7 @@ impl TriageTicketsClient {
         let owner_user_id = request.owner_user_id.clone();
         let assignee_user_id = request.assignee_user_id.clone();
         let label = request.label.clone();
+        let merged_into_issue_id = request.merged_into_issue_id.clone();
         let merged_into_ticket_id = request.merged_into_ticket_id.clone();
         let search = request.search.clone();
         let cursor = request.cursor.clone();
@@ -276,6 +295,9 @@ impl TriageTicketsClient {
         }
         if let Some(val) = &agent_id {
             request = request.query(&[("agent_id", &val.to_string())]);
+        }
+        if let Some(val) = &conversation_id {
+            request = request.query(&[("conversation_id", &val.to_string())]);
         }
         if let Some(val) = &status {
             request = request.query(&[("status", &val.to_string())]);
@@ -301,6 +323,9 @@ impl TriageTicketsClient {
         }
         if let Some(val) = &label {
             request = request.query(&[("label", &val.to_string())]);
+        }
+        if let Some(val) = &merged_into_issue_id {
+            request = request.query(&[("merged_into_issue_id", &val.to_string())]);
         }
         if let Some(val) = &merged_into_ticket_id {
             request = request.query(&[("merged_into_ticket_id", &val.to_string())]);
@@ -336,6 +361,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -353,7 +383,7 @@ impl TriageTicketsClient {
         }
 
         let status = response.status().as_u16();
-        let result: GetAgentConversationTicketsPageResponseModel =
+        let result: GetAgentIssuesPageResponseModel =
             response
                 .json()
                 .await
@@ -364,7 +394,7 @@ impl TriageTicketsClient {
         Ok(result)
     }
 
-    /// Create Agent Conversation Ticket
+    /// Create Agent Issue (Deprecated)
     ///
     /// Raise an issue about an agent's performance on a conversation, to work on with Architect. Provide an overall comment and/or turn-level comments describing what went wrong.
     ///
@@ -376,11 +406,12 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn create(
         &self,
-        body: &CreateAgentConversationTicketRequestModel,
+        body: &CreateAgentIssueRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, crate::error::ApiError> {
+    ) -> Result<AgentIssueResponseModel, crate::error::ApiError> {
         let url = "/v1/convai/triage-tickets";
 
         let mut request = self.http_client.post(url);
@@ -416,6 +447,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -433,7 +469,7 @@ impl TriageTicketsClient {
         }
 
         let status = response.status().as_u16();
-        let result: AgentConversationTicketResponseModel =
+        let result: AgentIssueResponseModel =
             response
                 .json()
                 .await
@@ -444,7 +480,7 @@ impl TriageTicketsClient {
         Ok(result)
     }
 
-    /// Get Agent Conversation Ticket Assignable Users
+    /// Get Agent Issue Assignable Users (Deprecated)
     ///
     /// All non-service-account workspace members, each flagged with whether they currently have at least viewer access to the agent. Members without access are included (not filtered out) so the UI can offer them as an assignee and prompt to grant access first.
     ///
@@ -456,6 +492,7 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn list_assignable_users(
         &self,
         agent_id: &str,
@@ -492,6 +529,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -521,7 +563,7 @@ impl TriageTicketsClient {
         Ok(result)
     }
 
-    /// Get Agent Conversation Ticket
+    /// Get Agent Issue (Deprecated)
     ///
     /// Get an agent issue by ID.
     ///
@@ -533,11 +575,12 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn get(
         &self,
         agentqa_ticket_id: &str,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, crate::error::ApiError> {
+    ) -> Result<AgentIssueResponseModel, crate::error::ApiError> {
         let url = format!("/v1/convai/triage-tickets/{}", agentqa_ticket_id);
 
         let mut request = self.http_client.get(url);
@@ -566,6 +609,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -583,7 +631,7 @@ impl TriageTicketsClient {
         }
 
         let status = response.status().as_u16();
-        let result: AgentConversationTicketResponseModel =
+        let result: AgentIssueResponseModel =
             response
                 .json()
                 .await
@@ -594,7 +642,7 @@ impl TriageTicketsClient {
         Ok(result)
     }
 
-    /// Update Agent Conversation Ticket
+    /// Update Agent Issue (Deprecated)
     ///
     /// Update an agent issue's title, comment, status, priority, and/or assignee. Requires viewer access to the issue's agent.
     ///
@@ -607,12 +655,13 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn update(
         &self,
         agentqa_ticket_id: &str,
-        body: &PatchAgentConversationTicketRequestModel,
+        body: &PatchAgentIssueRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, crate::error::ApiError> {
+    ) -> Result<AgentIssueResponseModel, crate::error::ApiError> {
         let url = format!("/v1/convai/triage-tickets/{}", agentqa_ticket_id);
 
         let mut request = self.http_client.patch(url);
@@ -648,6 +697,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -665,7 +719,7 @@ impl TriageTicketsClient {
         }
 
         let status = response.status().as_u16();
-        let result: AgentConversationTicketResponseModel =
+        let result: AgentIssueResponseModel =
             response
                 .json()
                 .await
@@ -676,7 +730,7 @@ impl TriageTicketsClient {
         Ok(result)
     }
 
-    /// Delete Agent Conversation Ticket
+    /// Delete Agent Issue (Deprecated)
     ///
     /// Delete an agent issue. Restricted to the issue creator or a workspace admin.
     ///
@@ -688,6 +742,7 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn delete(
         &self,
         agentqa_ticket_id: &str,
@@ -721,6 +776,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -741,7 +801,7 @@ impl TriageTicketsClient {
         Ok(())
     }
 
-    /// Add Comment To Agent Conversation Ticket
+    /// Add Comment To Agent Issue (Deprecated)
     ///
     /// Append a comment discussing how to resolve the agent issue. Requires viewer access to the issue's agent.
     ///
@@ -754,12 +814,13 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn add_comment(
         &self,
         agentqa_ticket_id: &str,
-        body: &AddTicketCommentRequestModel,
+        body: &AddIssueCommentRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, crate::error::ApiError> {
+    ) -> Result<AgentIssueResponseModel, crate::error::ApiError> {
         let url = format!("/v1/convai/triage-tickets/{}/comments", agentqa_ticket_id);
 
         let mut request = self.http_client.post(url);
@@ -795,6 +856,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -812,7 +878,7 @@ impl TriageTicketsClient {
         }
 
         let status = response.status().as_u16();
-        let result: AgentConversationTicketResponseModel =
+        let result: AgentIssueResponseModel =
             response
                 .json()
                 .await
@@ -823,7 +889,7 @@ impl TriageTicketsClient {
         Ok(result)
     }
 
-    /// Merge Agent Conversation Tickets
+    /// Merge Agent Issues (Deprecated)
     ///
     /// Merge other open issues of the same agent into this pending, in-progress, or resolved one. Their conversations move onto this issue, its priority is raised to the highest among them, and they are kept with status 'merged'. Requires viewer access to the issue's agent.
     ///
@@ -836,12 +902,13 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn merge(
         &self,
         agentqa_ticket_id: &str,
-        body: &MergeAgentConversationTicketsRequestModel,
+        body: &MergeAgentIssuesRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, crate::error::ApiError> {
+    ) -> Result<AgentIssueResponseModel, crate::error::ApiError> {
         let url = format!("/v1/convai/triage-tickets/{}/merge", agentqa_ticket_id);
 
         let mut request = self.http_client.post(url);
@@ -877,6 +944,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -894,7 +966,7 @@ impl TriageTicketsClient {
         }
 
         let status = response.status().as_u16();
-        let result: AgentConversationTicketResponseModel =
+        let result: AgentIssueResponseModel =
             response
                 .json()
                 .await
@@ -905,7 +977,7 @@ impl TriageTicketsClient {
         Ok(result)
     }
 
-    /// Add Turn Comment To Agent Conversation Ticket
+    /// Add Turn Comment To Agent Issue (Deprecated)
     ///
     /// Append a turn-level comment to an agent issue. Requires viewer access to the issue's agent.
     ///
@@ -918,12 +990,13 @@ impl TriageTicketsClient {
     /// # Returns
     ///
     /// Successful Response
+    #[deprecated]
     pub async fn add_turn_comment(
         &self,
         agentqa_ticket_id: &str,
         body: &AddTurnCommentRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<AgentConversationTicketResponseModel, crate::error::ApiError> {
+    ) -> Result<AgentIssueResponseModel, crate::error::ApiError> {
         let url = format!(
             "/v1/convai/triage-tickets/{}/turn-comments",
             agentqa_ticket_id
@@ -962,6 +1035,11 @@ impl TriageTicketsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -979,7 +1057,7 @@ impl TriageTicketsClient {
         }
 
         let status = response.status().as_u16();
-        let result: AgentConversationTicketResponseModel =
+        let result: AgentIssueResponseModel =
             response
                 .json()
                 .await
