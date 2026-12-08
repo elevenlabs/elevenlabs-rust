@@ -46,6 +46,7 @@ async fn create_sends_the_real_wire_request() {
             "nodes": {
                 "key": {
                     "type": "start",
+                    "label": "value",
                     "position": {
                         "x": 9.99,
                         "y": 9.99
@@ -161,6 +162,7 @@ async fn create_surfaces_the_declared_422() {
             "nodes": {
                 "key": {
                     "type": "start",
+                    "label": "value",
                     "position": {
                         "x": 9.99,
                         "y": 9.99

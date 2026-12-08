@@ -2,6 +2,9 @@ pub use crate::prelude::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct WorkflowSayNodeModelInput {
+    /// Human-readable label for the node used throughout the UI.
+    #[serde(default)]
+    pub label: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub position: Option<PositionInput>,
     /// The ids of outgoing edges in the order they should be evaluated.
@@ -18,9 +21,6 @@ pub struct WorkflowSayNodeModelInput {
     /// Accepted for consistency with subagent nodes but not used. A say node cannot call tools.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub additional_tool_ids: Option<Vec<String>>,
-    /// Human-readable label for the node used throughout the UI.
-    #[serde(default)]
-    pub label: String,
     /// Message spoken by this node. Use `literal` for exact text or `prompt` to have the LLM generate the message from a description.
     pub message: WorkflowSayNodeModelInputMessage,
     /// When true, the workflow only moves to the next node after the message has been fully spoken.
@@ -40,19 +40,24 @@ impl WorkflowSayNodeModelInput {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct WorkflowSayNodeModelInputBuilder {
+    label: Option<String>,
     position: Option<PositionInput>,
     edge_order: Option<Vec<String>>,
     conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>,
     additional_prompt: Option<String>,
     additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>,
     additional_tool_ids: Option<Vec<String>>,
-    label: Option<String>,
     message: Option<WorkflowSayNodeModelInputMessage>,
     wait_for_speech_completion: Option<bool>,
     wait_for_user_response: Option<bool>,
 }
 
 impl WorkflowSayNodeModelInputBuilder {
+    pub fn label(mut self, value: impl Into<String>) -> Self {
+        self.label = Some(value.into());
+        self
+    }
+
     pub fn position(mut self, value: PositionInput) -> Self {
         self.position = Some(value);
         self
@@ -86,11 +91,6 @@ impl WorkflowSayNodeModelInputBuilder {
         self
     }
 
-    pub fn label(mut self, value: impl Into<String>) -> Self {
-        self.label = Some(value.into());
-        self
-    }
-
     pub fn message(mut self, value: WorkflowSayNodeModelInputMessage) -> Self {
         self.message = Some(value);
         self
@@ -108,19 +108,16 @@ impl WorkflowSayNodeModelInputBuilder {
 
     /// Consumes the builder and constructs a [`WorkflowSayNodeModelInput`].
     /// This method will fail if any of the following fields are not set:
-    /// - [`label`](WorkflowSayNodeModelInputBuilder::label)
     /// - [`message`](WorkflowSayNodeModelInputBuilder::message)
     pub fn build(self) -> Result<WorkflowSayNodeModelInput, BuildError> {
         Ok(WorkflowSayNodeModelInput {
+            label: self.label,
             position: self.position,
             edge_order: self.edge_order,
             conversation_config: self.conversation_config,
             additional_prompt: self.additional_prompt,
             additional_knowledge_base: self.additional_knowledge_base,
             additional_tool_ids: self.additional_tool_ids,
-            label: self
-                .label
-                .ok_or_else(|| BuildError::missing_field("label"))?,
             message: self
                 .message
                 .ok_or_else(|| BuildError::missing_field("message"))?,

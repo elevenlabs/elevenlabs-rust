@@ -1085,6 +1085,8 @@ async fn regenerate_sends_the_real_wire_request() {
     }"#,
     )
     .expect("fixture is valid JSON");
+    let request_body =
+        serde_json::from_str::<serde_json::Value>(r#"{}"#).expect("fixture is valid JSON");
 
     Mock::given(method("POST"))
         .and(path(
@@ -1101,8 +1103,12 @@ async fn regenerate_sends_the_real_wire_request() {
         .build()
         .expect("config should build");
     let client = ApiClient::new(config).expect("client should construct");
+    let body = serde_json::from_value(request_body.clone()).unwrap();
 
-    let result = client.transcript.regenerate("value", "value", None).await;
+    let result = client
+        .transcript
+        .regenerate("value", "value", Some(&body), None)
+        .await;
     assert!(result.is_ok(), "call failed: {:?}", result.as_ref().err());
 
     let received = server.received_requests().await.expect("requests recorded");
@@ -1125,6 +1131,9 @@ async fn regenerate_sends_the_real_wire_request() {
         "expected xi-api-key to start with \"test_api_key\", got {:?}",
         auth_header
     );
+    let sent_body: serde_json::Value =
+        serde_json::from_slice(&request.body).expect("request body should be JSON");
+    assert_eq!(sent_body, request_body);
     let decoded = result.expect("call should succeed");
     assert_eq!(
         serde_json::to_value(&decoded).expect("response should serialize"),
@@ -1149,6 +1158,8 @@ async fn regenerate_surfaces_the_declared_422() {
     }"#,
     )
     .expect("fixture is valid JSON");
+    let request_body =
+        serde_json::from_str::<serde_json::Value>(r#"{}"#).expect("fixture is valid JSON");
 
     Mock::given(method("POST"))
         .and(path(
@@ -1165,8 +1176,12 @@ async fn regenerate_surfaces_the_declared_422() {
         .build()
         .expect("config should build");
     let client = ApiClient::new(config).expect("client should construct");
+    let body = serde_json::from_value(request_body.clone()).unwrap();
 
-    let result = client.transcript.regenerate("value", "value", None).await;
+    let result = client
+        .transcript
+        .regenerate("value", "value", Some(&body), None)
+        .await;
 
     match result {
         Ok(_) => panic!("expected the declared 422 to surface as an error"),

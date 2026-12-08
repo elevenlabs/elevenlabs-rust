@@ -4,6 +4,12 @@ pub use crate::prelude::*;
 #[serde(tag = "smb_tool_type")]
 #[non_exhaustive]
 pub enum SmbToolConfigParams {
+    #[serde(rename = "answer_knowledge_gap")]
+    AnswerKnowledgeGap {
+        #[serde(flatten)]
+        data: AnswerKnowledgeGapParams,
+    },
+
     #[serde(rename = "cancel_calendar_event")]
     CancelCalendarEvent {
         #[serde(flatten)]
@@ -250,6 +256,12 @@ pub enum SmbToolConfigParams {
         data: GetClientOrdersParams,
     },
 
+    #[serde(rename = "get_conversation_details")]
+    GetConversationDetails {
+        #[serde(flatten)]
+        data: GetConversationDetailsParams,
+    },
+
     #[serde(rename = "get_order_by_confirmation_number")]
     GetOrderByConfirmationNumber {
         #[serde(flatten)]
@@ -334,10 +346,22 @@ pub enum SmbToolConfigParams {
         data: ListHolidaysParams,
     },
 
+    #[serde(rename = "list_knowledge_gaps")]
+    ListKnowledgeGaps {
+        #[serde(flatten)]
+        data: ListKnowledgeGapsParams,
+    },
+
     #[serde(rename = "list_locations")]
     ListLocations {
         #[serde(flatten)]
         data: ListLocationsParams,
+    },
+
+    #[serde(rename = "list_new_activity")]
+    ListNewActivity {
+        #[serde(flatten)]
+        data: ListNewActivityParams,
     },
 
     #[serde(rename = "list_products")]
@@ -362,6 +386,12 @@ pub enum SmbToolConfigParams {
     ListTransferRules {
         #[serde(flatten)]
         data: ListTransferRulesParams,
+    },
+
+    #[serde(rename = "mark_activity_read")]
+    MarkActivityRead {
+        #[serde(flatten)]
+        data: MarkActivityReadParams,
     },
 
     #[serde(rename = "opt_in_sms_reminder")]
@@ -588,6 +618,24 @@ pub enum SmbToolConfigParams {
 }
 
 impl SmbToolConfigParams {
+    pub fn is_answer_knowledge_gap(&self) -> bool {
+        matches!(self, Self::AnswerKnowledgeGap { .. })
+    }
+
+    pub fn as_answer_knowledge_gap(&self) -> Option<&AnswerKnowledgeGapParams> {
+        match self {
+            Self::AnswerKnowledgeGap { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_answer_knowledge_gap(self) -> Option<AnswerKnowledgeGapParams> {
+        match self {
+            Self::AnswerKnowledgeGap { data } => Some(data),
+            _ => None,
+        }
+    }
+
     pub fn is_cancel_calendar_event(&self) -> bool {
         matches!(self, Self::CancelCalendarEvent { .. })
     }
@@ -1334,6 +1382,24 @@ impl SmbToolConfigParams {
         }
     }
 
+    pub fn is_get_conversation_details(&self) -> bool {
+        matches!(self, Self::GetConversationDetails { .. })
+    }
+
+    pub fn as_get_conversation_details(&self) -> Option<&GetConversationDetailsParams> {
+        match self {
+            Self::GetConversationDetails { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_get_conversation_details(self) -> Option<GetConversationDetailsParams> {
+        match self {
+            Self::GetConversationDetails { data } => Some(data),
+            _ => None,
+        }
+    }
+
     pub fn is_get_order_by_confirmation_number(&self) -> bool {
         matches!(self, Self::GetOrderByConfirmationNumber { .. })
     }
@@ -1590,6 +1656,24 @@ impl SmbToolConfigParams {
         }
     }
 
+    pub fn is_list_knowledge_gaps(&self) -> bool {
+        matches!(self, Self::ListKnowledgeGaps { .. })
+    }
+
+    pub fn as_list_knowledge_gaps(&self) -> Option<&ListKnowledgeGapsParams> {
+        match self {
+            Self::ListKnowledgeGaps { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_list_knowledge_gaps(self) -> Option<ListKnowledgeGapsParams> {
+        match self {
+            Self::ListKnowledgeGaps { data } => Some(data),
+            _ => None,
+        }
+    }
+
     pub fn is_list_locations(&self) -> bool {
         matches!(self, Self::ListLocations { .. })
     }
@@ -1604,6 +1688,24 @@ impl SmbToolConfigParams {
     pub fn into_list_locations(self) -> Option<ListLocationsParams> {
         match self {
             Self::ListLocations { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_list_new_activity(&self) -> bool {
+        matches!(self, Self::ListNewActivity { .. })
+    }
+
+    pub fn as_list_new_activity(&self) -> Option<&ListNewActivityParams> {
+        match self {
+            Self::ListNewActivity { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_list_new_activity(self) -> Option<ListNewActivityParams> {
+        match self {
+            Self::ListNewActivity { data } => Some(data),
             _ => None,
         }
     }
@@ -1676,6 +1778,24 @@ impl SmbToolConfigParams {
     pub fn into_list_transfer_rules(self) -> Option<ListTransferRulesParams> {
         match self {
             Self::ListTransferRules { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_mark_activity_read(&self) -> bool {
+        matches!(self, Self::MarkActivityRead { .. })
+    }
+
+    pub fn as_mark_activity_read(&self) -> Option<&MarkActivityReadParams> {
+        match self {
+            Self::MarkActivityRead { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_mark_activity_read(self) -> Option<MarkActivityReadParams> {
+        match self {
+            Self::MarkActivityRead { data } => Some(data),
             _ => None,
         }
     }

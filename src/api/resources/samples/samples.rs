@@ -77,6 +77,11 @@ impl SamplesClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -153,6 +158,11 @@ impl SamplesClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -237,6 +247,11 @@ impl SamplesClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -312,6 +327,11 @@ impl SamplesClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self

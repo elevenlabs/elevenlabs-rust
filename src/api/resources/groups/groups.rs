@@ -76,6 +76,11 @@ impl GroupsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -154,6 +159,11 @@ impl GroupsClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -180,6 +190,93 @@ impl GroupsClient {
                 message: format!("{err}"),
             })?
         };
+        Ok(result)
+    }
+
+    /// Update Billing Group Usage Limit
+    ///
+    /// Sets the monthly credit usage limit of a billing group, or removes it with `unlimited`. Requires admin access.
+    ///
+    /// # Arguments
+    ///
+    /// * `group_id` - The ID of the target group.
+    /// * `body`
+    /// * `options` - Per-call overrides
+    ///
+    /// # Returns
+    ///
+    /// Successful Response
+    pub async fn update_usage_limit(
+        &self,
+        group_id: &str,
+        body: &UpdateWorkspaceGroupUsageLimitRequestModel,
+        options: Option<RequestOptions>,
+    ) -> Result<UpdateWorkspaceGroupUsageLimitResponseModel, crate::error::ApiError> {
+        let url = format!("/v1/workspace/groups/{}/usage-limit", group_id);
+
+        let mut request = self.http_client.put(url);
+        if let Some(opts) = &options {
+            for (key, value) in &opts.additional_headers {
+                request = request.header(key.as_str(), value.as_str());
+            }
+            for (key, value) in &opts.additional_query_params {
+                request = request.query(&[(key.as_str(), value.as_str())]);
+            }
+            if let Some(timeout_seconds) = opts.timeout_seconds {
+                request = request.timeout(std::time::Duration::from_secs(timeout_seconds));
+            }
+        }
+        request = match options
+            .as_ref()
+            .and_then(|opts| opts.merge_into_body(&body))
+        {
+            Some(merged) => request.json(&merged),
+            None => request.json(&body),
+        };
+        let config = self.config.get_groups_config();
+        let config = match &options {
+            Some(opts) if opts.token.is_some() || opts.api_key.is_some() => {
+                let mut overridden = config.clone();
+                if let Some(api_key) = &opts.api_key {
+                    overridden.api_key = Some(api_key.clone());
+                }
+                overridden
+            }
+            _ => config,
+        };
+        for (key, value) in &config.custom_headers {
+            request = request.header(key.as_str(), value.as_str());
+        }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
+        request = crate::core::auth::apply_auth(&config, request, true);
+
+        let response = self
+            .http_client
+            .send_with_retry(request, options.as_ref())
+            .await?;
+
+        if !response.status().is_success() {
+            let status = response.status().as_u16();
+            let body = response.text().await.unwrap_or_default();
+            return Err(crate::error::ApiError::from_response(
+                status,
+                Some(body.as_str()),
+            ));
+        }
+
+        let status = response.status().as_u16();
+        let result: UpdateWorkspaceGroupUsageLimitResponseModel =
+            response
+                .json()
+                .await
+                .map_err(|err| crate::error::ApiError::DecodeError {
+                    status,
+                    message: format!("{err}"),
+                })?;
         Ok(result)
     }
 }

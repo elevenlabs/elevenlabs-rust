@@ -36,6 +36,7 @@ impl UserClient {
     ///
     /// # Arguments
     ///
+    /// * `request` - Query parameters for this request
     /// * `options` - Per-call overrides
     ///
     /// # Returns
@@ -43,11 +44,16 @@ impl UserClient {
     /// Successful Response
     pub async fn get(
         &self,
+        request: &UserGetQueryRequest,
         options: Option<RequestOptions>,
     ) -> Result<User, crate::error::ApiError> {
+        let include_picture = request.include_picture.clone();
         let url = "/v1/user";
 
         let mut request = self.http_client.get(url);
+        if let Some(val) = &include_picture {
+            request = request.query(&[("include_picture", &val.to_string())]);
+        }
         if let Some(opts) = &options {
             for (key, value) in &opts.additional_headers {
                 request = request.header(key.as_str(), value.as_str());
@@ -73,6 +79,11 @@ impl UserClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self

@@ -7,14 +7,17 @@ use std::sync::RwLock;
 
 pub struct ByteStream {
     content_length: Option<u64>,
+    headers: reqwest::header::HeaderMap,
     inner: Pin<Box<dyn Stream<Item = Result<bytes::Bytes, reqwest::Error>> + Send>>,
 }
 
 impl ByteStream {
     pub(crate) fn new(response: Response) -> Self {
         let content_length = response.content_length();
+        let headers = response.headers().clone();
         Self {
             content_length,
+            headers,
             inner: Box::pin(response.bytes_stream()),
         }
     }
@@ -23,6 +26,11 @@ impl ByteStream {
     /// same as a zero-length body.
     pub fn content_length(&self) -> Option<u64> {
         self.content_length
+    }
+
+    /// The headers of the response, e.g. `Content-Type` and `Content-Disposition`.
+    pub fn headers(&self) -> &reqwest::header::HeaderMap {
+        &self.headers
     }
 
     /// The next chunk, or `None` once the stream is exhausted.
@@ -339,5 +347,42 @@ impl HttpClient {
             ),
             Err(_) => None,
         }
+    }
+
+    #[allow(dead_code)]
+    pub(crate) const DEFAULT_USER_AGENT: &'static str = "elevenlabs-rust-sdk/1.2.0";
+
+    pub(crate) fn identification_headers(user_agent: &str) -> [(&'static str, &str); 4] {
+        [
+            ("X-Fern-Language", "Rust"),
+            ("X-Fern-SDK-Name", "elevenlabs-rust-sdk"),
+            ("X-Fern-SDK-Version", "1.2.0"),
+            ("User-Agent", user_agent),
+        ]
+    }
+
+    pub fn apply_identification_headers(
+        request: RequestBuilder,
+        config: &ClientConfig,
+        options: Option<&crate::core::RequestOptions>,
+    ) -> RequestBuilder {
+        Self::identification_headers(config.user_agent.as_str())
+            .into_iter()
+            .fold(request, |request, (name, value)| {
+                let supplied_by_client = config
+                    .custom_headers
+                    .keys()
+                    .any(|key| key.eq_ignore_ascii_case(name));
+                let supplied_for_call = options.is_some_and(|opts| {
+                    opts.additional_headers
+                        .keys()
+                        .any(|key| key.eq_ignore_ascii_case(name))
+                });
+                if supplied_by_client || supplied_for_call {
+                    request
+                } else {
+                    request.header(name, value)
+                }
+            })
     }
 }

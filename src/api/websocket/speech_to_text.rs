@@ -4,6 +4,7 @@ pub struct SpeechToTextConnectOptions {
     pub model_id: Option<crate::api::types::SpeechToTextRealtimeModelId>,
     pub token: Option<String>,
     pub audio_format: Option<String>,
+    pub num_channels: Option<i64>,
     pub language_code: Option<String>,
     pub secondary_languages: Vec<String>,
     pub commit_strategy: Option<crate::api::types::SpeechToTextRealtimeCommitStrategy>,
@@ -119,6 +120,11 @@ impl SpeechToTextClient {
             ws_options
                 .query_params
                 .push(("audio_format".to_string(), value.clone()));
+        }
+        if let Some(value) = options.num_channels {
+            ws_options
+                .query_params
+                .push(("num_channels".to_string(), value.to_string()));
         }
         if let Some(value) = &options.language_code {
             ws_options
@@ -237,6 +243,15 @@ impl SpeechToTextClient {
                 .query_params
                 .push(("enable_logging".to_string(), value.to_string()));
         }
+        for (name, value) in crate::core::HttpClient::identification_headers(
+            crate::core::HttpClient::DEFAULT_USER_AGENT,
+        ) {
+            if !ws_options.supplies_header(name) {
+                ws_options
+                    .headers
+                    .insert(name.to_string(), value.to_string());
+            }
+        }
         let full_url = crate::core::websocket::ws_url(url, "/v1/speech-to-text/realtime");
         Self::open(&full_url, ws_options).await
     }
@@ -253,7 +268,7 @@ impl SpeechToTextClient {
     /// Defines the message types that can be sent from client to server
     pub async fn send_publish(
         &self,
-        message: &crate::api::types::InputAudioChunk,
+        message: &crate::api::types::SendAudioChunk,
     ) -> Result<(), crate::error::ApiError> {
         self.socket.send_json(message).await
     }
@@ -364,6 +379,11 @@ impl SpeechToTextConnector {
             ws_options
                 .query_params
                 .push(("audio_format".to_string(), value.clone()));
+        }
+        if let Some(value) = options.num_channels {
+            ws_options
+                .query_params
+                .push(("num_channels".to_string(), value.to_string()));
         }
         if let Some(value) = &options.language_code {
             ws_options
@@ -494,6 +514,15 @@ impl SpeechToTextConnector {
                             .insert("xi-api-key".to_string(), auth.clone());
                     }
                 }
+                for (name, value) in crate::core::HttpClient::identification_headers(
+                    crate::core::HttpClient::DEFAULT_USER_AGENT,
+                ) {
+                    if !ws_options.supplies_header(name) {
+                        ws_options
+                            .headers
+                            .insert(name.to_string(), value.to_string());
+                    }
+                }
                 base_url.clone()
             }
             SpeechToTextConnectorSource::Shared { config } => {
@@ -508,6 +537,15 @@ impl SpeechToTextConnector {
                 for (name, value) in &config.custom_headers {
                     if !ws_options.supplies_header(name) {
                         ws_options.headers.insert(name.clone(), value.clone());
+                    }
+                }
+                for (name, value) in
+                    crate::core::HttpClient::identification_headers(config.user_agent.as_str())
+                {
+                    if !ws_options.supplies_header(name) {
+                        ws_options
+                            .headers
+                            .insert(name.to_string(), value.to_string());
                     }
                 }
                 config.base_url

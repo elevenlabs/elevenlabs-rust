@@ -127,7 +127,8 @@ async fn outbound_call_sends_the_real_wire_request() {
                     }
                 ]
             }
-        }
+        },
+        "async": true
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -310,7 +311,8 @@ async fn outbound_call_surfaces_the_declared_422() {
                     }
                 ]
             }
-        }
+        },
+        "async": true
     }"#,
     )
     .expect("fixture is valid JSON");

@@ -2,6 +2,9 @@ pub use crate::prelude::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct WorkflowStandaloneAgentNodeModelInput {
+    /// Human-readable label for the node used throughout the UI.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub position: Option<PositionInput>,
     /// The ids of outgoing edges in the order they should be evaluated.
@@ -44,6 +47,7 @@ impl WorkflowStandaloneAgentNodeModelInput {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct WorkflowStandaloneAgentNodeModelInputBuilder {
+    label: Option<String>,
     position: Option<PositionInput>,
     edge_order: Option<Vec<String>>,
     agent_id: Option<String>,
@@ -57,6 +61,11 @@ pub struct WorkflowStandaloneAgentNodeModelInputBuilder {
 }
 
 impl WorkflowStandaloneAgentNodeModelInputBuilder {
+    pub fn label(mut self, value: impl Into<String>) -> Self {
+        self.label = Some(value.into());
+        self
+    }
+
     pub fn position(mut self, value: PositionInput) -> Self {
         self.position = Some(value);
         self
@@ -110,6 +119,7 @@ impl WorkflowStandaloneAgentNodeModelInputBuilder {
     /// Consumes the builder and constructs a [`WorkflowStandaloneAgentNodeModelInput`].
     pub fn build(self) -> Result<WorkflowStandaloneAgentNodeModelInput, BuildError> {
         Ok(WorkflowStandaloneAgentNodeModelInput {
+            label: self.label,
             position: self.position,
             edge_order: self.edge_order,
             agent_id: self.agent_id,

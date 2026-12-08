@@ -803,7 +803,8 @@ async fn create_client_secret_sends_the_real_wire_request() {
                     "type": "function",
                     "name": "value",
                     "description": "value",
-                    "parameters": {}
+                    "parameters": {},
+                    "response_timeout_secs": 123
                 }
             ],
             "tool_choice": "value",
@@ -857,7 +858,8 @@ async fn create_client_secret_sends_the_real_wire_request() {
                     "type": "function",
                     "name": "value",
                     "description": "value",
-                    "parameters": {}
+                    "parameters": {},
+                    "response_timeout_secs": 123
                 }
             ],
             "tool_choice": "value",
@@ -1004,7 +1006,8 @@ async fn create_client_secret_surfaces_the_declared_422() {
                     "type": "function",
                     "name": "value",
                     "description": "value",
-                    "parameters": {}
+                    "parameters": {},
+                    "response_timeout_secs": 123
                 }
             ],
             "tool_choice": "value",

@@ -1,7 +1,10 @@
 pub use crate::prelude::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct WorkflowOverrideAgentNodeModelInput {
+    /// Human-readable label for the node used throughout the UI.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub position: Option<PositionInput>,
     /// The ids of outgoing edges in the order they should be evaluated.
@@ -18,9 +21,6 @@ pub struct WorkflowOverrideAgentNodeModelInput {
     /// IDs of additional tools that the subagent has access to. These will be used in addition to the main agent's tools.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub additional_tool_ids: Option<Vec<String>>,
-    /// Human-readable label for the node used throughout the UI.
-    #[serde(default)]
-    pub label: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry_behavior: Option<EntryBehavior>,
     /// Lets the caller interrupt the response this node gives on entry. Ignored unless entry_behavior is "generate_immediately".
@@ -37,18 +37,23 @@ impl WorkflowOverrideAgentNodeModelInput {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct WorkflowOverrideAgentNodeModelInputBuilder {
+    label: Option<String>,
     position: Option<PositionInput>,
     edge_order: Option<Vec<String>>,
     conversation_config: Option<ConversationalConfigApiModelWorkflowOverrideInput>,
     additional_prompt: Option<String>,
     additional_knowledge_base: Option<Vec<KnowledgeBaseLocator>>,
     additional_tool_ids: Option<Vec<String>>,
-    label: Option<String>,
     entry_behavior: Option<EntryBehavior>,
     allow_interruptions_on_entry: Option<bool>,
 }
 
 impl WorkflowOverrideAgentNodeModelInputBuilder {
+    pub fn label(mut self, value: impl Into<String>) -> Self {
+        self.label = Some(value.into());
+        self
+    }
+
     pub fn position(mut self, value: PositionInput) -> Self {
         self.position = Some(value);
         self
@@ -82,11 +87,6 @@ impl WorkflowOverrideAgentNodeModelInputBuilder {
         self
     }
 
-    pub fn label(mut self, value: impl Into<String>) -> Self {
-        self.label = Some(value.into());
-        self
-    }
-
     pub fn entry_behavior(mut self, value: EntryBehavior) -> Self {
         self.entry_behavior = Some(value);
         self
@@ -98,19 +98,15 @@ impl WorkflowOverrideAgentNodeModelInputBuilder {
     }
 
     /// Consumes the builder and constructs a [`WorkflowOverrideAgentNodeModelInput`].
-    /// This method will fail if any of the following fields are not set:
-    /// - [`label`](WorkflowOverrideAgentNodeModelInputBuilder::label)
     pub fn build(self) -> Result<WorkflowOverrideAgentNodeModelInput, BuildError> {
         Ok(WorkflowOverrideAgentNodeModelInput {
+            label: self.label,
             position: self.position,
             edge_order: self.edge_order,
             conversation_config: self.conversation_config,
             additional_prompt: self.additional_prompt,
             additional_knowledge_base: self.additional_knowledge_base,
             additional_tool_ids: self.additional_tool_ids,
-            label: self
-                .label
-                .ok_or_else(|| BuildError::missing_field("label"))?,
             entry_behavior: self.entry_behavior,
             allow_interruptions_on_entry: self.allow_interruptions_on_entry,
         })

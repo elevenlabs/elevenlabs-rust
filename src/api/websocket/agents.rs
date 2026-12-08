@@ -82,6 +82,15 @@ impl AgentsClient {
                 .query_params
                 .push(("agent_id".to_string(), value.clone()));
         }
+        for (name, value) in crate::core::HttpClient::identification_headers(
+            crate::core::HttpClient::DEFAULT_USER_AGENT,
+        ) {
+            if !ws_options.supplies_header(name) {
+                ws_options
+                    .headers
+                    .insert(name.to_string(), value.to_string());
+            }
+        }
         let full_url = crate::core::websocket::ws_url(url, "/v1/convai/conversation");
         Self::open(&full_url, ws_options).await
     }
@@ -207,6 +216,15 @@ impl AgentsConnector {
                             .insert("xi-api-key".to_string(), auth.clone());
                     }
                 }
+                for (name, value) in crate::core::HttpClient::identification_headers(
+                    crate::core::HttpClient::DEFAULT_USER_AGENT,
+                ) {
+                    if !ws_options.supplies_header(name) {
+                        ws_options
+                            .headers
+                            .insert(name.to_string(), value.to_string());
+                    }
+                }
                 base_url.clone()
             }
             AgentsConnectorSource::Shared { config } => {
@@ -221,6 +239,15 @@ impl AgentsConnector {
                 for (name, value) in &config.custom_headers {
                     if !ws_options.supplies_header(name) {
                         ws_options.headers.insert(name.clone(), value.clone());
+                    }
+                }
+                for (name, value) in
+                    crate::core::HttpClient::identification_headers(config.user_agent.as_str())
+                {
+                    if !ws_options.supplies_header(name) {
+                        ws_options
+                            .headers
+                            .insert(name.to_string(), value.to_string());
                     }
                 }
                 config.base_url

@@ -4,7 +4,6 @@ pub use crate::prelude::*;
 pub struct InputAudioChunk {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message_type: Option<String>,
-    #[serde(default)]
     pub audio_base_64: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub commit: Option<bool>,

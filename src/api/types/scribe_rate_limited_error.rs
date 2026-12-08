@@ -4,6 +4,11 @@ pub use crate::prelude::*;
 pub struct ScribeRateLimitedError {
     pub message_type: DubbingRateLimitedErrorMessageType,
     pub error: String,
+    /// Zero-based audio channel index, present on multichannel sessions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::int::option")]
+    pub channel_index: Option<i64>,
 }
 
 impl ScribeRateLimitedError {
@@ -17,6 +22,7 @@ impl ScribeRateLimitedError {
 pub struct ScribeRateLimitedErrorBuilder {
     message_type: Option<DubbingRateLimitedErrorMessageType>,
     error: Option<String>,
+    channel_index: Option<i64>,
 }
 
 impl ScribeRateLimitedErrorBuilder {
@@ -27,6 +33,11 @@ impl ScribeRateLimitedErrorBuilder {
 
     pub fn error(mut self, value: impl Into<String>) -> Self {
         self.error = Some(value.into());
+        self
+    }
+
+    pub fn channel_index(mut self, value: i64) -> Self {
+        self.channel_index = Some(value);
         self
     }
 
@@ -42,6 +53,7 @@ impl ScribeRateLimitedErrorBuilder {
             error: self
                 .error
                 .ok_or_else(|| BuildError::missing_field("error"))?,
+            channel_index: self.channel_index,
         })
     }
 }

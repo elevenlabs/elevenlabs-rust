@@ -2,6 +2,9 @@ pub use crate::prelude::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq)]
 pub struct WorkflowToolNodeModelInput {
+    /// Human-readable label for the node used throughout the UI.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub position: Option<PositionInput>,
     /// The ids of outgoing edges in the order they should be evaluated.
@@ -21,12 +24,18 @@ impl WorkflowToolNodeModelInput {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct WorkflowToolNodeModelInputBuilder {
+    label: Option<String>,
     position: Option<PositionInput>,
     edge_order: Option<Vec<String>>,
     tools: Option<Vec<WorkflowToolLocator>>,
 }
 
 impl WorkflowToolNodeModelInputBuilder {
+    pub fn label(mut self, value: impl Into<String>) -> Self {
+        self.label = Some(value.into());
+        self
+    }
+
     pub fn position(mut self, value: PositionInput) -> Self {
         self.position = Some(value);
         self
@@ -45,6 +54,7 @@ impl WorkflowToolNodeModelInputBuilder {
     /// Consumes the builder and constructs a [`WorkflowToolNodeModelInput`].
     pub fn build(self) -> Result<WorkflowToolNodeModelInput, BuildError> {
         Ok(WorkflowToolNodeModelInput {
+            label: self.label,
             position: self.position,
             edge_order: self.edge_order,
             tools: self.tools,

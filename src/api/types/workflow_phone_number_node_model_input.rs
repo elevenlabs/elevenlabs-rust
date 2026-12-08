@@ -17,6 +17,9 @@ pub struct WorkflowPhoneNumberNodeModelInput {
     /// DTMF digits to send after call connects (e.g., 'ww1234' for extension). Can be either a static value or a dynamic variable reference. Use 'w' for 0.5s pause. Only supported for Twilio transfers.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub post_dial_digits: Option<WorkflowPhoneNumberNodeModelInputPostDialDigits>,
+    /// Human-readable label for the node used throughout the UI.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub position: Option<PositionInput>,
     /// The ids of outgoing edges in the order they should be evaluated.
@@ -42,6 +45,7 @@ pub struct WorkflowPhoneNumberNodeModelInputBuilder {
     sip_refer_play_dialtone: Option<bool>,
     uui: Option<UuiTransferConfig>,
     post_dial_digits: Option<WorkflowPhoneNumberNodeModelInputPostDialDigits>,
+    label: Option<String>,
     position: Option<PositionInput>,
     edge_order: Option<Vec<String>>,
     provider_configs: Option<Vec<WorkflowPhoneNumberNodeModelInputProviderConfigsItem>>,
@@ -87,6 +91,11 @@ impl WorkflowPhoneNumberNodeModelInputBuilder {
         self
     }
 
+    pub fn label(mut self, value: impl Into<String>) -> Self {
+        self.label = Some(value.into());
+        self
+    }
+
     pub fn position(mut self, value: PositionInput) -> Self {
         self.position = Some(value);
         self
@@ -118,6 +127,7 @@ impl WorkflowPhoneNumberNodeModelInputBuilder {
             sip_refer_play_dialtone: self.sip_refer_play_dialtone,
             uui: self.uui,
             post_dial_digits: self.post_dial_digits,
+            label: self.label,
             position: self.position,
             edge_order: self.edge_order,
             provider_configs: self.provider_configs,

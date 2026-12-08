@@ -183,6 +183,7 @@ async fn compile_sends_the_real_wire_request() {
             "nodes": {
                 "key": {
                     "type": "start",
+                    "label": "value",
                     "position": {
                         "x": 9.99,
                         "y": 9.99
@@ -513,6 +514,7 @@ async fn list_2_sends_the_real_wire_request() {
             "body": "value",
             "id": "value",
             "created_at_unix": 123,
+            "updated_at_unix": 123,
             "source_key": "value",
             "missing_tools": [
                 "value"
@@ -646,6 +648,7 @@ async fn create_2_sends_the_real_wire_request() {
         "body": "value",
         "id": "value",
         "created_at_unix": 123,
+        "updated_at_unix": 123,
         "source_key": "value"
     }"#,
     )
@@ -796,6 +799,7 @@ async fn update_sends_the_real_wire_request() {
         "body": "value",
         "id": "value",
         "created_at_unix": 123,
+        "updated_at_unix": 123,
         "source_key": "value"
     }"#,
     )

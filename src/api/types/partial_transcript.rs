@@ -4,6 +4,11 @@ pub use crate::prelude::*;
 pub struct PartialTranscript {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message_type: Option<DubbingPartialTranscriptMessageType>,
+    /// Zero-based audio channel index, present on multichannel sessions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::int::option")]
+    pub channel_index: Option<i64>,
     pub text: String,
     /// Probability that the speaker has finished their turn. Only sent for models that predict turns.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -28,6 +33,7 @@ impl PartialTranscript {
 #[non_exhaustive]
 pub struct PartialTranscriptBuilder {
     message_type: Option<DubbingPartialTranscriptMessageType>,
+    channel_index: Option<i64>,
     text: Option<String>,
     turn_probability: Option<f64>,
     language_code: Option<String>,
@@ -37,6 +43,11 @@ pub struct PartialTranscriptBuilder {
 impl PartialTranscriptBuilder {
     pub fn message_type(mut self, value: DubbingPartialTranscriptMessageType) -> Self {
         self.message_type = Some(value);
+        self
+    }
+
+    pub fn channel_index(mut self, value: i64) -> Self {
+        self.channel_index = Some(value);
         self
     }
 
@@ -66,6 +77,7 @@ impl PartialTranscriptBuilder {
     pub fn build(self) -> Result<PartialTranscript, BuildError> {
         Ok(PartialTranscript {
             message_type: self.message_type,
+            channel_index: self.channel_index,
             text: self.text.ok_or_else(|| BuildError::missing_field("text"))?,
             turn_probability: self.turn_probability,
             language_code: self.language_code,

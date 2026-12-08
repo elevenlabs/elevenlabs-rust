@@ -1,7 +1,8 @@
 pub use crate::prelude::*;
 
-/// An `array` output, delivered as `content` once completed: one output per
-/// element, each an output in its own right with its own `status`. A list can
+/// An `array` output, delivered as `content` once the list exists: one output
+/// per element, each an output in its own right with its own `status`, and
+/// the array's `status` the roll-up of theirs. A list can
 /// be arbitrarily long, so `content` is its first page; when `has_more` is
 /// true, `next_cursor` leads to the rest.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -20,10 +21,10 @@ pub struct TemplateArrayOutput {
     /// A human-readable description of the failure. Present only when `status` is `failed`. Failed generations are not charged.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error_message: Option<String>,
-    /// The first elements of the list, in order, each following the shape of the schema's `items`. Present only when `status` is `completed`. When `has_more` is true this is not the whole list. Reserved: no template produces this kind of output yet; it is published so that templates which do can be run with the same client.
+    /// The first elements of the list, in order, each following the shape of the schema's `items`. Present once the list exists, possibly before `status` is `completed`; its length and element ids never change after. When `has_more` is true this is not the whole list. Reserved: no template produces this kind of output yet; it is published so that templates which do can be run with the same client.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub content: Option<Vec<TemplateOutput>>,
-    /// Pass as `cursor` to a later endpoint to fetch the elements after `content`. `null` when `content` holds the whole list, or before the output completes. Reserved: no template produces this kind of output yet; it is published so that templates which do can be run with the same client.
+    /// Pass as `cursor` to a later endpoint to fetch the elements after `content`. `null` when `content` holds the whole list, or before the list exists. Reserved: no template produces this kind of output yet; it is published so that templates which do can be run with the same client.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_cursor: Option<String>,
     /// Whether the list has elements beyond `content`.

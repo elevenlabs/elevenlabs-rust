@@ -8,6 +8,11 @@ pub struct OpenAiFunctionTool {
     pub description: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parameters: Option<serde_json::Value>,
+    /// ElevenLabs extension: seconds to wait for this function's output before the call times out. Between 1 and 120, or -1 to wait indefinitely. Defaults to 20.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::int::option")]
+    pub response_timeout_secs: Option<i64>,
 }
 
 impl OpenAiFunctionTool {
@@ -22,6 +27,7 @@ pub struct OpenAiFunctionToolBuilder {
     name: Option<String>,
     description: Option<String>,
     parameters: Option<serde_json::Value>,
+    response_timeout_secs: Option<i64>,
 }
 
 impl OpenAiFunctionToolBuilder {
@@ -40,6 +46,11 @@ impl OpenAiFunctionToolBuilder {
         self
     }
 
+    pub fn response_timeout_secs(mut self, value: i64) -> Self {
+        self.response_timeout_secs = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`OpenAiFunctionTool`].
     /// This method will fail if any of the following fields are not set:
     /// - [`name`](OpenAiFunctionToolBuilder::name)
@@ -48,6 +59,7 @@ impl OpenAiFunctionToolBuilder {
             name: self.name.ok_or_else(|| BuildError::missing_field("name"))?,
             description: self.description,
             parameters: self.parameters,
+            response_timeout_secs: self.response_timeout_secs,
         })
     }
 }

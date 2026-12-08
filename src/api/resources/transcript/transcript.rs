@@ -75,6 +75,11 @@ impl TranscriptClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -162,6 +167,11 @@ impl TranscriptClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -240,6 +250,11 @@ impl TranscriptClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -322,6 +337,11 @@ impl TranscriptClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -404,6 +424,11 @@ impl TranscriptClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -482,6 +507,11 @@ impl TranscriptClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -571,6 +601,11 @@ impl TranscriptClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -658,6 +693,11 @@ impl TranscriptClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self
@@ -694,6 +734,7 @@ impl TranscriptClient {
     ///
     /// * `project_id` - Identifier of the dubbing project.
     /// * `language_id` - Identifier of the language target.
+    /// * `body`
     /// * `options` - Per-call overrides
     ///
     /// # Returns
@@ -703,6 +744,9 @@ impl TranscriptClient {
         &self,
         project_id: &str,
         language_id: &str,
+        body: Option<
+            &DubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost,
+        >,
         options: Option<RequestOptions>,
     ) -> Result<DubbingRegenerateResponse, crate::error::ApiError> {
         let url = format!(
@@ -722,6 +766,12 @@ impl TranscriptClient {
                 request = request.timeout(std::time::Duration::from_secs(timeout_seconds));
             }
         }
+        if let Some(b) = body {
+            request = match options.as_ref().and_then(|opts| opts.merge_into_body(&b)) {
+                Some(merged) => request.json(&merged),
+                None => request.json(&b),
+            };
+        }
         let config = self.config.get_transcript_config();
         let config = match &options {
             Some(opts) if opts.token.is_some() || opts.api_key.is_some() => {
@@ -736,6 +786,11 @@ impl TranscriptClient {
         for (key, value) in &config.custom_headers {
             request = request.header(key.as_str(), value.as_str());
         }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
         request = crate::core::auth::apply_auth(&config, request, true);
 
         let response = self

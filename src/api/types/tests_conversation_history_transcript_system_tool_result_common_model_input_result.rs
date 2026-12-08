@@ -124,6 +124,18 @@ pub enum ConversationHistoryTranscriptSystemToolResultCommonModelInputResult {
         data: TransferToNumberResultTwilioSuccessModel,
     },
 
+    #[serde(rename = "update_state_error")]
+    UpdateStateError {
+        #[serde(flatten)]
+        data: UpdateStateToolErrorModelInput,
+    },
+
+    #[serde(rename = "update_state_success")]
+    UpdateStateSuccess {
+        #[serde(flatten)]
+        data: UpdateStateToolSuccessModelInput,
+    },
+
     #[serde(rename = "voicemail_detection_success")]
     VoicemailDetectionSuccess {
         #[serde(flatten)]
@@ -514,6 +526,42 @@ impl ConversationHistoryTranscriptSystemToolResultCommonModelInputResult {
     ) -> Option<TransferToNumberResultTwilioSuccessModel> {
         match self {
             Self::TransferToNumberTwilioSuccess { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_update_state_error(&self) -> bool {
+        matches!(self, Self::UpdateStateError { .. })
+    }
+
+    pub fn as_update_state_error(&self) -> Option<&UpdateStateToolErrorModelInput> {
+        match self {
+            Self::UpdateStateError { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_update_state_error(self) -> Option<UpdateStateToolErrorModelInput> {
+        match self {
+            Self::UpdateStateError { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_update_state_success(&self) -> bool {
+        matches!(self, Self::UpdateStateSuccess { .. })
+    }
+
+    pub fn as_update_state_success(&self) -> Option<&UpdateStateToolSuccessModelInput> {
+        match self {
+            Self::UpdateStateSuccess { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_update_state_success(self) -> Option<UpdateStateToolSuccessModelInput> {
+        match self {
+            Self::UpdateStateSuccess { data } => Some(data),
             _ => None,
         }
     }

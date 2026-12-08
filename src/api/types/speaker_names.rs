@@ -7,6 +7,11 @@ pub use crate::prelude::*;
 pub struct SpeakerNames {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message_type: Option<SpeakerNamesMessageType>,
+    /// Zero-based audio channel index, present on multichannel sessions.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::int::option")]
+    pub channel_index: Option<i64>,
     pub speaker_names: std::collections::HashMap<String, String>,
 }
 
@@ -20,12 +25,18 @@ impl SpeakerNames {
 #[non_exhaustive]
 pub struct SpeakerNamesBuilder {
     message_type: Option<SpeakerNamesMessageType>,
+    channel_index: Option<i64>,
     speaker_names: Option<std::collections::HashMap<String, String>>,
 }
 
 impl SpeakerNamesBuilder {
     pub fn message_type(mut self, value: SpeakerNamesMessageType) -> Self {
         self.message_type = Some(value);
+        self
+    }
+
+    pub fn channel_index(mut self, value: i64) -> Self {
+        self.channel_index = Some(value);
         self
     }
 
@@ -40,6 +51,7 @@ impl SpeakerNamesBuilder {
     pub fn build(self) -> Result<SpeakerNames, BuildError> {
         Ok(SpeakerNames {
             message_type: self.message_type,
+            channel_index: self.channel_index,
             speaker_names: self
                 .speaker_names
                 .ok_or_else(|| BuildError::missing_field("speaker_names"))?,
