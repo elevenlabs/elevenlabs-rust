@@ -524,6 +524,29 @@ fn loads_a_workflow_with_tool_objects_bound_by_id() {
     );
 }
 
+#[test]
+fn loading_different_tools_that_share_a_name_is_reported() {
+    let source = Workflow::new(None);
+    let a = source.converse("a", "A", Options::new().tool_ids(vec!["tool_a".into()]));
+    a.converse("b", "B", Options::new().tool_ids(vec!["tool_b".into()]));
+    let first: Tool = Tool::client("lookup", "Look up an order").into();
+    let second: Tool = Tool::client("lookup", "Look up a customer").into();
+    let wf = Workflow::from_json_with_tools(
+        &source.to_json().unwrap(),
+        &HashMap::from([
+            ("tool_a".to_string(), first),
+            ("tool_b".to_string(), second),
+        ]),
+    );
+    let tool_ids = ids(&[("lookup", "tool_9")]);
+    let err = wf.to_json_with_tool_ids(&tool_ids).unwrap_err();
+    assert_eq!(err.codes(), vec!["duplicate_tool_name"]);
+
+    wf.remove("b");
+    let out = wf.to_json_with_tool_ids(&tool_ids).unwrap();
+    assert_eq!(out["nodes"]["a"]["additional_tool_ids"], json!(["tool_9"]));
+}
+
 // ---- project ------------------------------------------------------------------------------
 
 fn read_tree() -> BTreeMap<String, String> {

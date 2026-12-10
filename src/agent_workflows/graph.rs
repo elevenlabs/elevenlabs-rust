@@ -233,6 +233,9 @@ pub struct WorkflowGraph {
     pub prevent_subagent_loops: Option<bool>,
     /// `Tool` objects referenced by nodes, by placeholder, in the order they were first used.
     pub tool_refs: Vec<(String, Tool)>,
+    /// Loaded tool ids left as they were because a different tool already stood under their
+    /// name's placeholder, as (node id, placeholder, tool id). Checked when the workflow is built.
+    pub tool_clashes: Vec<(String, String, String)>,
     uid_counter: u64,
 }
 
@@ -247,6 +250,7 @@ impl WorkflowGraph {
             loaded_order: HashMap::new(),
             prevent_subagent_loops: None,
             tool_refs: Vec::new(),
+            tool_clashes: Vec::new(),
             uid_counter: 0,
         }
     }
@@ -511,6 +515,7 @@ impl WorkflowGraph {
         self.issues.clear();
         self.loaded_order.clear();
         self.tool_refs.clear();
+        self.tool_clashes.clear();
         self.prevent_subagent_loops = workflow
             .get("prevent_subagent_loops")
             .and_then(|v| v.as_bool());

@@ -11,7 +11,9 @@ use crate::api::types::AgentWorkflowRequestModel;
 
 use super::condition::{Condition, ConditionInput};
 use super::errors::{Severity, WorkflowIssue, WorkflowIssueCode, WorkflowValidationError};
-use super::graph::{map_node_tool_ids, node_tool_ids, tool_placeholder, GraphEdge, WorkflowGraph};
+use super::graph::{
+    display_tool, map_node_tool_ids, node_tool_ids, tool_placeholder, GraphEdge, WorkflowGraph,
+};
 use super::layout::layout;
 use super::node::{branch, Chain, EdgeOrigin, WorkflowBranch, WorkflowNode};
 use super::validate::{reverse_edge_merges, validate};
@@ -58,30 +60,46 @@ impl Workflow {
 
     /// Like [`from_json`](Self::from_json), with tool ids found in `tools_by_id` swapped for those
     /// [`Tool`] objects, so the loaded workflow refers to them as a built one would. Other ids stay
-    /// as they are.
+    /// as they are. If two different tools share a name, the first one used keeps it and building
+    /// reports `duplicate_tool_name` while both are still used.
     pub fn from_json_with_tools(data: &Value, tools_by_id: &HashMap<String, Tool>) -> Self {
         let wf = Workflow::from_json(data);
         {
             let mut g = wf.graph.borrow_mut();
-            let mut bound: Vec<(String, Tool)> = Vec::new();
-            let swap = |id: &str| -> String {
-                match tools_by_id.get(id) {
-                    Some(tool) => tool_placeholder(tool.name()),
-                    None => id.to_string(),
-                }
-            };
             for id in g.node_order.clone() {
-                if let Some(model) = g.nodes.get_mut(&id) {
-                    for tool_id in node_tool_ids(model) {
-                        if let Some(tool) = tools_by_id.get(&tool_id) {
-                            bound.push((tool_placeholder(tool.name()), tool.clone()));
+                let Some(used) = g.nodes.get(&id).map(node_tool_ids) else {
+                    continue;
+                };
+                // A different tool already under the placeholder keeps it: this id stays as it is,
+                // and the clash is reported at build time if both are still used.
+                let mut swaps: HashMap<String, String> = HashMap::new();
+                for tool_id in used {
+                    let Some(tool) = tools_by_id.get(&tool_id) else {
+                        continue;
+                    };
+                    let key = tool_placeholder(tool.name());
+                    match g.tool_ref(&key) {
+                        Some(other) if !other.same_as(tool) => {
+                            let clash = (id.clone(), key, tool_id);
+                            if !g.tool_clashes.contains(&clash) {
+                                g.tool_clashes.push(clash);
+                            }
+                        }
+                        Some(_) => {
+                            swaps.insert(tool_id, key);
+                        }
+                        None => {
+                            g.set_tool_ref(key.clone(), tool.clone());
+                            swaps.insert(tool_id, key);
                         }
                     }
+                }
+                let swap = |id: &str| -> String {
+                    swaps.get(id).cloned().unwrap_or_else(|| id.to_string())
+                };
+                if let Some(model) = g.nodes.get_mut(&id) {
                     map_node_tool_ids(model, &swap);
                 }
-            }
-            for (key, tool) in bound {
-                g.set_tool_ref(key, tool);
             }
         }
         wf
@@ -329,6 +347,7 @@ impl Workflow {
         let g = self.graph.borrow();
         let mut issues = validate(&g);
         issues.extend(unresolved_tools(&g, tool_ids));
+        issues.extend(duplicate_tool_names(&g));
         let errors: Vec<WorkflowIssue> = issues
             .iter()
             .filter(|i| i.severity == Severity::Error)
@@ -482,6 +501,31 @@ fn unresolved_tools(g: &WorkflowGraph, tool_ids: &HashMap<String, String>) -> Ve
         }
     }
     issues
+}
+
+/// A loaded node that still uses a tool whose name another tool, still in use, already stands under.
+fn duplicate_tool_names(g: &WorkflowGraph) -> Vec<WorkflowIssue> {
+    let uses = |node_id: &str, id: &str| {
+        g.nodes
+            .get(node_id)
+            .is_some_and(|model| node_tool_ids(model).iter().any(|used| used == id))
+    };
+    g.tool_clashes
+        .iter()
+        .filter(|(node_id, placeholder, tool_id)| {
+            uses(node_id, tool_id) && g.node_order.iter().any(|other| uses(other, placeholder))
+        })
+        .map(|(node_id, placeholder, _)| {
+            WorkflowIssue::error(
+                WorkflowIssueCode::DuplicateToolName,
+                format!(
+                    "Node \"{node_id}\" uses a different tool also named \"{}\"",
+                    display_tool(placeholder)
+                ),
+                Some(node_id.clone()),
+            )
+        })
+        .collect()
 }
 
 /// A loaded node's order for the edges it still has, then any others in edge-list order.
