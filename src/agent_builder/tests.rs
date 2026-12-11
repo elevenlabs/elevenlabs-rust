@@ -524,6 +524,74 @@ fn loads_a_workflow_with_tool_objects_bound_by_id() {
     );
 }
 
+#[test]
+fn loading_different_tools_that_share_a_name_is_reported() {
+    let source = Workflow::new(None);
+    let a = source.converse("a", "A", Options::new().tool_ids(vec!["tool_a".into()]));
+    a.converse("b", "B", Options::new().tool_ids(vec!["tool_b".into()]));
+    let first: Tool = Tool::client("lookup", "Look up an order").into();
+    let second: Tool = Tool::client("lookup", "Look up a customer").into();
+    let wf = Workflow::from_json_with_tools(
+        &source.to_json().unwrap(),
+        &HashMap::from([
+            ("tool_a".to_string(), first),
+            ("tool_b".to_string(), second),
+        ]),
+    );
+    let tool_ids = ids(&[("lookup", "tool_9")]);
+    let err = wf.to_json_with_tool_ids(&tool_ids).unwrap_err();
+    assert_eq!(err.codes(), vec!["duplicate_tool_name"]);
+
+    wf.remove("b");
+    let out = wf.to_json_with_tool_ids(&tool_ids).unwrap();
+    assert_eq!(out["nodes"]["a"]["additional_tool_ids"], json!(["tool_9"]));
+
+    // A new node reusing the removed node's id and tool id starts without its clash.
+    wf.node("a")
+        .converse("b", "B", Options::new().tool_ids(vec!["tool_b".into()]));
+    let out = wf.to_json_with_tool_ids(&tool_ids).unwrap();
+    assert_eq!(out["nodes"]["b"]["additional_tool_ids"], json!(["tool_b"]));
+}
+
+#[test]
+fn a_freed_tool_name_can_be_taken_by_the_loaded_tool_that_clashed_with_it() {
+    let source = Workflow::new(None);
+    let a = source.converse("a", "A", Options::new().tool_ids(vec!["tool_a".into()]));
+    a.converse("b", "B", Options::new().tool_ids(vec!["tool_b".into()]));
+    let customer: Tool = Tool::client("lookup", "Look up a customer").into();
+    let wf = Workflow::from_json_with_tools(
+        &source.to_json().unwrap(),
+        &HashMap::from([
+            (
+                "tool_a".to_string(),
+                Tool::client("lookup", "Look up an order").into(),
+            ),
+            ("tool_b".to_string(), customer.clone()),
+        ]),
+    );
+    let tool_ids = ids(&[("lookup", "tool_9")]);
+    // Node "a" drops the first tool, so the name is free for the tool node "b" was loaded with.
+    wf.node("a")
+        .update(Options::new().tool_ids(vec!["tool_raw".into()]));
+    wf.node("b")
+        .converse("c", "C", Options::new().tool_ids(vec![customer.into()]));
+    // Nodes "b" and "c" now use one tool, so both get its id.
+    let out = wf.to_json_with_tool_ids(&tool_ids).unwrap();
+    assert_eq!(out["nodes"]["b"]["additional_tool_ids"], json!(["tool_9"]));
+    assert_eq!(out["nodes"]["c"]["additional_tool_ids"], json!(["tool_9"]));
+    // Once no node uses the name, node "b" keeps the id it was loaded with.
+    wf.node("c")
+        .update(Options::new().tool_ids(vec!["tool_raw".into()]));
+    let out = wf.to_json_with_tool_ids(&tool_ids).unwrap();
+    assert_eq!(out["nodes"]["b"]["additional_tool_ids"], json!(["tool_b"]));
+    // A different tool taking the name still clashes with node "b".
+    let refund: Tool = Tool::client("lookup", "Look up a refund").into();
+    wf.node("c")
+        .update(Options::new().tool_ids(vec![refund.into()]));
+    let err = wf.to_json_with_tool_ids(&tool_ids).unwrap_err();
+    assert_eq!(err.codes(), vec!["duplicate_tool_name"]);
+}
+
 // ---- project ------------------------------------------------------------------------------
 
 fn read_tree() -> BTreeMap<String, String> {
