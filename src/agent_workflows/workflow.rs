@@ -12,7 +12,8 @@ use crate::api::types::AgentWorkflowRequestModel;
 use super::condition::{Condition, ConditionInput};
 use super::errors::{Severity, WorkflowIssue, WorkflowIssueCode, WorkflowValidationError};
 use super::graph::{
-    display_tool, map_node_tool_ids, node_tool_ids, tool_placeholder, GraphEdge, WorkflowGraph,
+    display_tool, map_node_tool_ids, node_tool_ids, tool_placeholder, GraphEdge, ToolClash,
+    WorkflowGraph,
 };
 use super::layout::layout;
 use super::node::{branch, Chain, EdgeOrigin, WorkflowBranch, WorkflowNode};
@@ -80,9 +81,18 @@ impl Workflow {
                     let key = tool_placeholder(tool.name());
                     match g.tool_ref(&key) {
                         Some(other) if !other.same_as(tool) => {
-                            let clash = (id.clone(), key, tool_id);
-                            if !g.tool_clashes.contains(&clash) {
-                                g.tool_clashes.push(clash);
+                            let known = g.tool_clashes.iter().any(|clash| {
+                                clash.node_id == id
+                                    && clash.placeholder == key
+                                    && clash.tool_id == tool_id
+                            });
+                            if !known {
+                                g.tool_clashes.push(ToolClash {
+                                    node_id: id.clone(),
+                                    placeholder: key,
+                                    tool_id,
+                                    tool: tool.clone(),
+                                });
                             }
                         }
                         Some(_) => {
@@ -162,9 +172,7 @@ impl Workflow {
             );
             return self;
         }
-        if g.nodes.remove(id).is_some() {
-            g.node_order.retain(|n| n != id);
-        }
+        g.remove_node(id);
         g.edges.retain(|e| e.source != id && e.target != id);
         drop(g);
         self
@@ -426,9 +434,34 @@ impl Workflow {
                 None => id.to_string(),
             }
         };
+        // A loaded id whose own tool has since taken the name's placeholder resolves like that tool,
+        // so one tool isn't sent under two ids. Only while a node uses the placeholder: tool_refs
+        // keeps tools that removed or edited nodes left behind.
+        let placeholders_used: HashSet<String> = g
+            .node_order
+            .iter()
+            .filter_map(|id| g.nodes.get(id))
+            .flat_map(node_tool_ids)
+            .collect();
+        let same_tool: Vec<&ToolClash> = g
+            .tool_clashes
+            .iter()
+            .filter(|clash| {
+                placeholders_used.contains(&clash.placeholder)
+                    && g.tool_ref(&clash.placeholder)
+                        .is_some_and(|held| held.same_as(&clash.tool))
+            })
+            .collect();
         for node_id in &g.node_order {
             let mut obj = g.nodes[node_id].clone();
-            map_node_tool_ids(&mut obj, &resolve);
+            let resolve_node = |id: &str| -> String {
+                same_tool
+                    .iter()
+                    .find(|clash| clash.node_id == *node_id && clash.tool_id == id)
+                    .and_then(|clash| tool_ids.get(clash.tool.name()).cloned())
+                    .unwrap_or_else(|| resolve(id))
+            };
+            map_node_tool_ids(&mut obj, &resolve_node);
             obj.insert("position".to_string(), positions[node_id].clone());
             let loaded = g.loaded_order.get(node_id).cloned().unwrap_or_default();
             let current = outgoing.get(node_id).cloned().unwrap_or_default();
@@ -503,7 +536,9 @@ fn unresolved_tools(g: &WorkflowGraph, tool_ids: &HashMap<String, String>) -> Ve
     issues
 }
 
-/// A loaded node that still uses a tool whose name another tool, still in use, already stands under.
+/// A loaded node that still uses a tool whose name a different tool, still in use, stands under.
+/// The placeholder may since have been freed and taken by another tool; the clashing id's own tool
+/// is no clash.
 fn duplicate_tool_names(g: &WorkflowGraph) -> Vec<WorkflowIssue> {
     let uses = |node_id: &str, id: &str| {
         g.nodes
@@ -512,17 +547,21 @@ fn duplicate_tool_names(g: &WorkflowGraph) -> Vec<WorkflowIssue> {
     };
     g.tool_clashes
         .iter()
-        .filter(|(node_id, placeholder, tool_id)| {
-            uses(node_id, tool_id) && g.node_order.iter().any(|other| uses(other, placeholder))
+        .filter(|clash| {
+            uses(&clash.node_id, &clash.tool_id)
+                && g.node_order.iter().any(|other| uses(other, &clash.placeholder))
+                && g.tool_ref(&clash.placeholder)
+                    .is_some_and(|held| !held.same_as(&clash.tool))
         })
-        .map(|(node_id, placeholder, _)| {
+        .map(|clash| {
             WorkflowIssue::error(
                 WorkflowIssueCode::DuplicateToolName,
                 format!(
-                    "Node \"{node_id}\" uses a different tool also named \"{}\"",
-                    display_tool(placeholder)
+                    "Node \"{}\" uses a different tool also named \"{}\"",
+                    clash.node_id,
+                    display_tool(&clash.placeholder)
                 ),
-                Some(node_id.clone()),
+                Some(clash.node_id.clone()),
             )
         })
         .collect()
