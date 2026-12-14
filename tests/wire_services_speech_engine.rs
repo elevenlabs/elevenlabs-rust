@@ -40,7 +40,8 @@ async fn create_sends_the_real_wire_request() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -56,6 +57,7 @@ async fn create_sends_the_real_wire_request() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -157,6 +159,18 @@ async fn create_sends_the_real_wire_request() {
         "auth": {
             "enable_auth": true
         },
+        "upstream_auth": {
+            "issuer": "value",
+            "keys": [
+                {
+                    "kid": "value",
+                    "kty": "AKP",
+                    "alg": "ML-DSA-44",
+                    "use": "sig",
+                    "pub": "value"
+                }
+            ]
+        },
         "language": "value",
         "cascade_timeout_seconds": 9.99,
         "tags": [
@@ -213,7 +227,8 @@ async fn create_sends_the_real_wire_request() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -229,6 +244,7 @@ async fn create_sends_the_real_wire_request() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -438,7 +454,8 @@ async fn create_surfaces_the_declared_422() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -454,6 +471,7 @@ async fn create_surfaces_the_declared_422() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -634,7 +652,8 @@ async fn get_sends_the_real_wire_request() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -650,6 +669,7 @@ async fn get_sends_the_real_wire_request() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -750,6 +770,18 @@ async fn get_sends_the_real_wire_request() {
         },
         "auth": {
             "enable_auth": true
+        },
+        "upstream_auth": {
+            "issuer": "value",
+            "keys": [
+                {
+                    "kid": "value",
+                    "kty": "AKP",
+                    "alg": "ML-DSA-44",
+                    "use": "sig",
+                    "pub": "value"
+                }
+            ]
         },
         "language": "value",
         "cascade_timeout_seconds": 9.99,
@@ -907,7 +939,8 @@ async fn update_sends_the_real_wire_request() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -923,6 +956,7 @@ async fn update_sends_the_real_wire_request() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -1024,6 +1058,18 @@ async fn update_sends_the_real_wire_request() {
         "auth": {
             "enable_auth": true
         },
+        "upstream_auth": {
+            "issuer": "value",
+            "keys": [
+                {
+                    "kid": "value",
+                    "kty": "AKP",
+                    "alg": "ML-DSA-44",
+                    "use": "sig",
+                    "pub": "value"
+                }
+            ]
+        },
         "language": "value",
         "cascade_timeout_seconds": 9.99,
         "tags": [
@@ -1080,7 +1126,8 @@ async fn update_sends_the_real_wire_request() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -1096,6 +1143,7 @@ async fn update_sends_the_real_wire_request() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -1307,7 +1355,8 @@ async fn update_surfaces_the_declared_422() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -1323,6 +1372,7 @@ async fn update_surfaces_the_declared_422() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -1597,7 +1647,8 @@ async fn duplicate_sends_the_real_wire_request() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -1613,6 +1664,7 @@ async fn duplicate_sends_the_real_wire_request() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -1713,6 +1765,18 @@ async fn duplicate_sends_the_real_wire_request() {
         },
         "auth": {
             "enable_auth": true
+        },
+        "upstream_auth": {
+            "issuer": "value",
+            "keys": [
+                {
+                    "kid": "value",
+                    "kty": "AKP",
+                    "alg": "ML-DSA-44",
+                    "use": "sig",
+                    "pub": "value"
+                }
+            ]
         },
         "language": "value",
         "cascade_timeout_seconds": 9.99,

@@ -2790,6 +2790,8 @@ fn get_conv_ai_settings_response_model_round_trips_through_serde() {
             "transcript_format": "json",
             "include_envelope": true,
             "exclude_transcript": true,
+            "lite_payload": true,
+            "audio_as_url": true,
             "send_audio": true
         },
         "can_use_mcp_servers": true,
@@ -2884,6 +2886,8 @@ fn conv_ai_webhooks_round_trips_through_serde() {
         "transcript_format": "json",
         "include_envelope": true,
         "exclude_transcript": true,
+        "lite_payload": true,
+        "audio_as_url": true,
         "send_audio": true
     }"#,
     )
@@ -2930,6 +2934,8 @@ fn patch_conv_ai_settings_request_round_trips_through_serde() {
             "transcript_format": "json",
             "include_envelope": true,
             "exclude_transcript": true,
+            "lite_payload": true,
+            "audio_as_url": true,
             "send_audio": true
         },
         "can_use_mcp_servers": true,
@@ -9103,7 +9109,8 @@ fn body_create_dubbing_project_v1_dubbing_project_post_round_trips_through_serde
         "webhook_ids": [
             "value"
         ],
-        "target_language": "value"
+        "target_language": "value",
+        "priority": 9
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -14236,6 +14243,8 @@ fn get_conversations_page_response_model_round_trips_through_serde() {
                     "value"
                 ],
                 "direction": "inbound",
+                "user_phone_number": "value",
+                "agent_phone_number": "value",
                 "rating": 9.99,
                 "sentiment_analysis": {
                     "overall_label": "positive",
@@ -14299,6 +14308,8 @@ fn conversation_summary_response_model_round_trips_through_serde() {
             "value"
         ],
         "direction": "inbound",
+        "user_phone_number": "value",
+        "agent_phone_number": "value",
         "rating": 9.99,
         "sentiment_analysis": {
             "overall_label": "positive",
@@ -14829,6 +14840,16 @@ fn get_conversation_response_model_round_trips_through_serde() {
                     "reward_usd_cents": 9.99
                 }
             ],
+            "post_call_webhooks": {
+                "key": {
+                    "status": "delivered",
+                    "reason": "not_configured",
+                    "http_status_code": 123,
+                    "webhook_id": "value",
+                    "attempts": 123,
+                    "updated_at_unix_secs": 123
+                }
+            },
             "cost_fiat": 9.99
         },
         "analysis": {
@@ -14856,7 +14877,8 @@ fn get_conversation_response_model_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -14889,7 +14911,8 @@ fn get_conversation_response_model_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -14931,7 +14954,8 @@ fn get_conversation_response_model_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -14983,13 +15007,15 @@ fn get_conversation_response_model_round_trips_through_serde() {
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -15135,7 +15161,8 @@ fn get_conversation_response_model_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -15571,6 +15598,16 @@ fn conversation_history_metadata_common_model_round_trips_through_serde() {
                 "reward_usd_cents": 9.99
             }
         ],
+        "post_call_webhooks": {
+            "key": {
+                "status": "delivered",
+                "reason": "not_configured",
+                "http_status_code": 123,
+                "webhook_id": "value",
+                "attempts": 123,
+                "updated_at_unix_secs": 123
+            }
+        },
         "cost_fiat": 9.99
     }"#,
     )
@@ -16691,6 +16728,27 @@ fn conversation_voice_reward_model_round_trips_through_serde() {
 }
 
 #[test]
+fn post_call_webhook_delivery_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "status": "delivered",
+        "reason": "not_configured",
+        "http_status_code": 123,
+        "webhook_id": "value",
+        "attempts": 123,
+        "updated_at_unix_secs": 123
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: PostCallWebhookDelivery =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn conversation_history_analysis_common_model_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -16718,7 +16776,8 @@ fn conversation_history_analysis_common_model_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -16751,7 +16810,8 @@ fn conversation_history_analysis_common_model_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -16793,7 +16853,8 @@ fn conversation_history_analysis_common_model_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -16854,7 +16915,8 @@ fn data_collection_result_common_model_round_trips_through_serde() {
             "is_system_provided": true,
             "dynamic_variable": "value",
             "allowed_values": {
-                "dynamic_variable": "value"
+                "dynamic_variable": "value",
+                "skip_if_missing": true
             },
             "allowed_values_dynamic_variable": "value",
             "constant_value": "value",
@@ -16884,7 +16946,8 @@ fn literal_json_schema_property_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -16916,7 +16979,8 @@ fn literal_json_schema_property_type_round_trips_through_serde() {
 fn allowed_values_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
-        "dynamic_variable": "value"
+        "dynamic_variable": "value",
+        "skip_if_missing": true
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -16971,7 +17035,8 @@ fn scoped_analysis_result_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -17043,13 +17108,15 @@ fn conversation_initiation_client_data_request_output_round_trips_through_serde(
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "stability": 9.99,
                 "speed": 9.99,
                 "similarity_boost": 9.99,
                 "clone_strength": 9.99,
+                "gain_db": 9.99,
                 "pronunciation_dictionary_locators": [
                     {
                         "pronunciation_dictionary_id": "value",
@@ -17146,13 +17213,15 @@ fn conversation_config_client_override_output_round_trips_through_serde() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "stability": 9.99,
             "speed": 9.99,
             "similarity_boost": 9.99,
             "clone_strength": 9.99,
+            "gain_db": 9.99,
             "pronunciation_dictionary_locators": [
                 {
                     "pronunciation_dictionary_id": "value",
@@ -17276,13 +17345,15 @@ fn tts_conversational_config_override_round_trips_through_serde() {
                 "stability": 0.5,
                 "speed": 1.2,
                 "similarity_boost": 0.5,
-                "clone_strength": 0.5
+                "clone_strength": 0.5,
+                "gain_db": 9.99
             }
         ],
         "stability": 9.99,
         "speed": 9.99,
         "similarity_boost": 9.99,
         "clone_strength": 9.99,
+        "gain_db": 9.99,
         "pronunciation_dictionary_locators": [
             {
                 "pronunciation_dictionary_id": "value",
@@ -17313,7 +17384,8 @@ fn supported_voice_round_trips_through_serde() {
         "stability": 0.5,
         "speed": 1.2,
         "similarity_boost": 0.5,
-        "clone_strength": 0.5
+        "clone_strength": 0.5,
+        "gain_db": 9.99
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -17553,7 +17625,8 @@ fn conversation_history_transcript_response_model_round_trips_through_serde() {
             "convai_asr_provider": "value",
             "convai_tts_model": "value",
             "convai_tts_cascade": "value",
-            "voice_id": "value"
+            "voice_id": "value",
+            "language": "value"
         },
         "rag_retrieval_info": {
             "chunks": [
@@ -18488,11 +18561,74 @@ fn knowledge_base_tool_result_model_round_trips_through_serde() {
         r#"{
         "status": "success",
         "chunk_count": 123,
-        "message": "value"
+        "message": "value",
+        "entries": [
+            {
+                "type": "document",
+                "document_id": "value",
+                "content": "value",
+                "truncated": true
+            }
+        ]
     }"#,
     )
     .expect("fixture is valid JSON");
     let decoded: KnowledgeBaseToolResultModel =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn entries_item_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "type": "document",
+        "document_id": "value",
+        "content": "value",
+        "truncated": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: EntriesItem =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn knowledge_base_document_entry_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "document_id": "value",
+        "content": "value",
+        "truncated": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: KnowledgeBaseDocumentEntry =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn knowledge_base_chunk_entry_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "document_id": "value",
+        "content": "value",
+        "source_url": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: KnowledgeBaseChunkEntry =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -18873,7 +19009,8 @@ fn conversation_turn_metrics_round_trips_through_serde() {
         "convai_asr_provider": "value",
         "convai_tts_model": "value",
         "convai_tts_cascade": "value",
-        "voice_id": "value"
+        "voice_id": "value",
+        "language": "value"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -20308,13 +20445,15 @@ fn body_handle_an_outbound_call_via_twilio_v1_convai_twilio_outbound_call_post_r
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -20429,13 +20568,15 @@ fn conversation_initiation_client_data_request_input_round_trips_through_serde()
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "stability": 9.99,
                 "speed": 9.99,
                 "similarity_boost": 9.99,
                 "clone_strength": 9.99,
+                "gain_db": 9.99,
                 "pronunciation_dictionary_locators": [
                     {
                         "pronunciation_dictionary_id": "value",
@@ -20532,13 +20673,15 @@ fn conversation_config_client_override_input_round_trips_through_serde() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "stability": 9.99,
             "speed": 9.99,
             "similarity_boost": 9.99,
             "clone_strength": 9.99,
+            "gain_db": 9.99,
             "pronunciation_dictionary_locators": [
                 {
                     "pronunciation_dictionary_id": "value",
@@ -20767,13 +20910,15 @@ fn body_register_a_twilio_call_and_return_twi_ml_v1_convai_twilio_register_call_
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -20896,13 +21041,15 @@ fn body_handle_an_outbound_call_via_exotel_v1_convai_exotel_outbound_call_post_r
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -21041,13 +21188,15 @@ fn body_make_an_outbound_call_via_whats_app_v1_convai_whatsapp_outbound_call_pos
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -21181,13 +21330,15 @@ fn body_send_an_outbound_message_via_whats_app_v1_convai_whatsapp_outbound_messa
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -21569,7 +21720,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "expressive_mode": true,
@@ -21585,6 +21737,7 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                 "speed": 1.2,
                 "similarity_boost": 0.5,
                 "clone_strength": 0.5,
+                "gain_db": 9.99,
                 "text_normalisation_type": "system_prompt",
                 "pronunciation_dictionary_locators": [
                     {
@@ -21662,13 +21815,15 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -21763,7 +21918,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -21795,7 +21951,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -21808,7 +21965,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                         "execution_mode": "immediate",
                         "timeout_secs": 123,
                         "description": "value"
-                    }
+                    },
+                    "pre_tool_speech": "force"
                 },
                 "prompt": {
                     "prompt": "value",
@@ -22071,7 +22229,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                             "enabled_strategies": [
                                 "cat"
                             ]
-                        }
+                        },
+                        "include_source_urls": true
                     },
                     "timezone": "value",
                     "backup_llm_config": {
@@ -22120,7 +22279,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -22138,7 +22298,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -22169,7 +22330,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -22201,7 +22363,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -22228,7 +22391,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -22260,7 +22424,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -22584,7 +22749,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -22638,6 +22804,7 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                         "speed": true,
                         "similarity_boost": true,
                         "clone_strength": true,
+                        "gain_db": true,
                         "pronunciation_dictionary_locators": true
                     },
                     "conversation": {
@@ -22679,6 +22846,8 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                     "transcript_format": "json",
                     "include_envelope": true,
                     "exclude_transcript": true,
+                    "lite_payload": true,
+                    "audio_as_url": true,
                     "send_audio": true
                 }
             },
@@ -22697,6 +22866,12 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                     "is_enabled": true
                 },
                 "prompt_injection": {
+                    "is_enabled": true
+                },
+                "synthetic_voice": {
+                    "is_enabled": true
+                },
+                "human_voice": {
                     "is_enabled": true
                 },
                 "content": {
@@ -22951,7 +23126,8 @@ fn conversational_config_round_trips_through_serde() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -22967,6 +23143,7 @@ fn conversational_config_round_trips_through_serde() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -23044,13 +23221,15 @@ fn conversational_config_round_trips_through_serde() {
                                 "stability": 0.5,
                                 "speed": 1.2,
                                 "similarity_boost": 0.5,
-                                "clone_strength": 0.5
+                                "clone_strength": 0.5,
+                                "gain_db": 9.99
                             }
                         ],
                         "stability": 9.99,
                         "speed": 9.99,
                         "similarity_boost": 9.99,
                         "clone_strength": 9.99,
+                        "gain_db": 9.99,
                         "pronunciation_dictionary_locators": [
                             {
                                 "pronunciation_dictionary_id": "value",
@@ -23145,7 +23324,8 @@ fn conversational_config_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -23177,7 +23357,8 @@ fn conversational_config_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -23190,7 +23371,8 @@ fn conversational_config_round_trips_through_serde() {
                     "execution_mode": "immediate",
                     "timeout_secs": 123,
                     "description": "value"
-                }
+                },
+                "pre_tool_speech": "force"
             },
             "prompt": {
                 "prompt": "value",
@@ -23453,7 +23635,8 @@ fn conversational_config_round_trips_through_serde() {
                         "enabled_strategies": [
                             "cat"
                         ]
-                    }
+                    },
+                    "include_source_urls": true
                 },
                 "timezone": "value",
                 "backup_llm_config": {
@@ -23502,7 +23685,8 @@ fn conversational_config_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -23520,7 +23704,8 @@ fn conversational_config_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -23551,7 +23736,8 @@ fn conversational_config_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -23583,7 +23769,8 @@ fn conversational_config_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -23610,7 +23797,8 @@ fn conversational_config_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -23642,7 +23830,8 @@ fn conversational_config_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -23793,7 +23982,8 @@ fn tts_conversational_config_input_round_trips_through_serde() {
                 "stability": 0.5,
                 "speed": 1.2,
                 "similarity_boost": 0.5,
-                "clone_strength": 0.5
+                "clone_strength": 0.5,
+                "gain_db": 9.99
             }
         ],
         "expressive_mode": true,
@@ -23809,6 +23999,7 @@ fn tts_conversational_config_input_round_trips_through_serde() {
         "speed": 1.2,
         "similarity_boost": 0.5,
         "clone_strength": 0.5,
+        "gain_db": 9.99,
         "text_normalisation_type": "system_prompt",
         "pronunciation_dictionary_locators": [
             {
@@ -23983,13 +24174,15 @@ fn language_preset_input_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "stability": 9.99,
                 "speed": 9.99,
                 "similarity_boost": 9.99,
                 "clone_strength": 9.99,
+                "gain_db": 9.99,
                 "pronunciation_dictionary_locators": [
                     {
                         "pronunciation_dictionary_id": "value",
@@ -24112,7 +24305,8 @@ fn agent_config_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -24144,7 +24338,8 @@ fn agent_config_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -24157,7 +24352,8 @@ fn agent_config_round_trips_through_serde() {
                 "execution_mode": "immediate",
                 "timeout_secs": 123,
                 "description": "value"
-            }
+            },
+            "pre_tool_speech": "force"
         },
         "prompt": {
             "prompt": "value",
@@ -24420,7 +24616,8 @@ fn agent_config_round_trips_through_serde() {
                     "enabled_strategies": [
                         "cat"
                     ]
-                }
+                },
+                "include_source_urls": true
             },
             "timezone": "value",
             "backup_llm_config": {
@@ -24469,7 +24666,8 @@ fn agent_config_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -24487,7 +24685,8 @@ fn agent_config_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -24518,7 +24717,8 @@ fn agent_config_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -24550,7 +24750,8 @@ fn agent_config_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -24577,7 +24778,8 @@ fn agent_config_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -24609,7 +24811,8 @@ fn agent_config_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -24698,7 +24901,8 @@ fn subagent_config_input_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -24730,7 +24934,8 @@ fn subagent_config_input_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -24743,7 +24948,8 @@ fn subagent_config_input_round_trips_through_serde() {
             "execution_mode": "immediate",
             "timeout_secs": 123,
             "description": "value"
-        }
+        },
+        "pre_tool_speech": "force"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -24784,7 +24990,8 @@ fn sub_agent_input_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -24816,7 +25023,8 @@ fn sub_agent_input_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -24857,7 +25065,8 @@ fn object_json_schema_property_input_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -24889,7 +25098,8 @@ fn object_json_schema_property_input_round_trips_through_serde() {
             "is_system_provided": true,
             "dynamic_variable": "value",
             "allowed_values": {
-                "dynamic_variable": "value"
+                "dynamic_variable": "value",
+                "skip_if_missing": true
             },
             "allowed_values_dynamic_variable": "value",
             "constant_value": "value",
@@ -24918,7 +25128,8 @@ fn object_json_schema_property_input_properties_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -24955,7 +25166,8 @@ fn array_json_schema_property_input_round_trips_through_serde() {
             "is_system_provided": true,
             "dynamic_variable": "value",
             "allowed_values": {
-                "dynamic_variable": "value"
+                "dynamic_variable": "value",
+                "skip_if_missing": true
             },
             "allowed_values_dynamic_variable": "value",
             "constant_value": "value",
@@ -24984,7 +25196,8 @@ fn array_json_schema_property_input_items_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -25025,7 +25238,8 @@ fn any_of_json_schema_property_input_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -25057,7 +25271,8 @@ fn any_of_json_schema_property_input_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -25137,7 +25352,8 @@ fn object_json_schema_property_input_additional_properties_round_trips_through_s
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -25435,7 +25651,8 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                 "enabled_strategies": [
                     "cat"
                 ]
-            }
+            },
+            "include_source_urls": true
         },
         "timezone": "value",
         "backup_llm_config": {
@@ -25484,7 +25701,8 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -25502,7 +25720,8 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -25533,7 +25752,8 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -25565,7 +25785,8 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -25592,7 +25813,8 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -25624,7 +25846,8 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -27776,7 +27999,8 @@ fn rag_config_input_round_trips_through_serde() {
             "enabled_strategies": [
                 "cat"
             ]
-        }
+        },
+        "include_source_urls": true
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -27884,7 +28108,8 @@ fn prompt_agent_api_model_input_tools_item_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -27902,7 +28127,8 @@ fn prompt_agent_api_model_input_tools_item_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -27933,7 +28159,8 @@ fn prompt_agent_api_model_input_tools_item_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -27965,7 +28192,8 @@ fn prompt_agent_api_model_input_tools_item_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -27992,7 +28220,8 @@ fn prompt_agent_api_model_input_tools_item_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -28024,7 +28253,8 @@ fn prompt_agent_api_model_input_tools_item_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -28105,7 +28335,8 @@ fn webhook_tool_config_input_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -28123,7 +28354,8 @@ fn webhook_tool_config_input_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -28154,7 +28386,8 @@ fn webhook_tool_config_input_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -28186,7 +28419,8 @@ fn webhook_tool_config_input_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -28213,7 +28447,8 @@ fn webhook_tool_config_input_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -28245,7 +28480,8 @@ fn webhook_tool_config_input_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -28317,7 +28553,8 @@ fn webhook_tool_api_schema_config_input_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -28335,7 +28572,8 @@ fn webhook_tool_api_schema_config_input_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -28366,7 +28604,8 @@ fn webhook_tool_api_schema_config_input_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -28398,7 +28637,8 @@ fn webhook_tool_api_schema_config_input_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -28425,7 +28665,8 @@ fn webhook_tool_api_schema_config_input_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -28457,7 +28698,8 @@ fn webhook_tool_api_schema_config_input_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -28515,7 +28757,8 @@ fn query_params_json_schema_input_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -28548,7 +28791,8 @@ fn query_params_json_schema_input_properties_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -28585,7 +28829,8 @@ fn query_array_json_schema_property_input_round_trips_through_serde() {
             "is_system_provided": true,
             "dynamic_variable": "value",
             "allowed_values": {
-                "dynamic_variable": "value"
+                "dynamic_variable": "value",
+                "skip_if_missing": true
             },
             "allowed_values_dynamic_variable": "value",
             "constant_value": "value",
@@ -28614,7 +28859,8 @@ fn query_array_json_schema_property_input_items_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -28710,7 +28956,8 @@ fn client_tool_config_input_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -28742,7 +28989,8 @@ fn client_tool_config_input_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -29595,7 +29843,8 @@ fn agent_platform_settings_request_model_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -29649,6 +29898,7 @@ fn agent_platform_settings_request_model_round_trips_through_serde() {
                     "speed": true,
                     "similarity_boost": true,
                     "clone_strength": true,
+                    "gain_db": true,
                     "pronunciation_dictionary_locators": true
                 },
                 "conversation": {
@@ -29690,6 +29940,8 @@ fn agent_platform_settings_request_model_round_trips_through_serde() {
                 "transcript_format": "json",
                 "include_envelope": true,
                 "exclude_transcript": true,
+                "lite_payload": true,
+                "audio_as_url": true,
                 "send_audio": true
             }
         },
@@ -29708,6 +29960,12 @@ fn agent_platform_settings_request_model_round_trips_through_serde() {
                 "is_enabled": true
             },
             "prompt_injection": {
+                "is_enabled": true
+            },
+            "synthetic_voice": {
+                "is_enabled": true
+            },
+            "human_voice": {
                 "is_enabled": true
             },
             "content": {
@@ -30584,7 +30842,8 @@ fn analysis_property_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -30789,6 +31048,7 @@ fn conversation_initiation_client_data_config_input_round_trips_through_serde() 
                 "speed": true,
                 "similarity_boost": true,
                 "clone_strength": true,
+                "gain_db": true,
                 "pronunciation_dictionary_locators": true
             },
             "conversation": {
@@ -30847,6 +31107,7 @@ fn conversation_config_client_override_config_input_round_trips_through_serde() 
             "speed": true,
             "similarity_boost": true,
             "clone_strength": true,
+            "gain_db": true,
             "pronunciation_dictionary_locators": true
         },
         "conversation": {
@@ -30942,6 +31203,7 @@ fn tts_conversational_config_override_config_round_trips_through_serde() {
         "speed": true,
         "similarity_boost": true,
         "clone_strength": true,
+        "gain_db": true,
         "pronunciation_dictionary_locators": true
     }"#,
     )
@@ -31038,6 +31300,8 @@ fn agent_workspace_overrides_input_round_trips_through_serde() {
             "transcript_format": "json",
             "include_envelope": true,
             "exclude_transcript": true,
+            "lite_payload": true,
+            "audio_as_url": true,
             "send_audio": true
         }
     }"#,
@@ -31098,6 +31362,12 @@ fn guardrails_v1_input_round_trips_through_serde() {
             "is_enabled": true
         },
         "prompt_injection": {
+            "is_enabled": true
+        },
+        "synthetic_voice": {
+            "is_enabled": true
+        },
+        "human_voice": {
             "is_enabled": true
         },
         "content": {
@@ -31192,6 +31462,38 @@ fn prompt_injection_guardrail_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: PromptInjectionGuardrail =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn synthetic_voice_guardrail_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "is_enabled": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: SyntheticVoiceGuardrail =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn human_voice_guardrail_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "is_enabled": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: HumanVoiceGuardrail =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -32256,7 +32558,8 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "expressive_mode": true,
@@ -32272,6 +32575,7 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                 "speed": 9.99,
                 "similarity_boost": 9.99,
                 "clone_strength": 9.99,
+                "gain_db": 9.99,
                 "text_normalisation_type": "system_prompt",
                 "pronunciation_dictionary_locators": [
                     {
@@ -32348,13 +32652,15 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -32684,7 +32990,8 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                             "enabled_strategies": [
                                 "cat"
                             ]
-                        }
+                        },
+                        "include_source_urls": true
                     },
                     "timezone": "value",
                     "backup_llm_config": {
@@ -32733,7 +33040,8 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -32751,7 +33059,8 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -32782,7 +33091,8 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -32814,7 +33124,8 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -32841,7 +33152,8 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -32873,7 +33185,8 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -32987,7 +33300,8 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -33003,6 +33317,7 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
             "speed": 9.99,
             "similarity_boost": 9.99,
             "clone_strength": 9.99,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -33079,13 +33394,15 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                                 "stability": 0.5,
                                 "speed": 1.2,
                                 "similarity_boost": 0.5,
-                                "clone_strength": 0.5
+                                "clone_strength": 0.5,
+                                "gain_db": 9.99
                             }
                         ],
                         "stability": 9.99,
                         "speed": 9.99,
                         "similarity_boost": 9.99,
                         "clone_strength": 9.99,
+                        "gain_db": 9.99,
                         "pronunciation_dictionary_locators": [
                             {
                                 "pronunciation_dictionary_id": "value",
@@ -33415,7 +33732,8 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                         "enabled_strategies": [
                             "cat"
                         ]
-                    }
+                    },
+                    "include_source_urls": true
                 },
                 "timezone": "value",
                 "backup_llm_config": {
@@ -33464,7 +33782,8 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -33482,7 +33801,8 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -33513,7 +33833,8 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -33545,7 +33866,8 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -33572,7 +33894,8 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -33604,7 +33927,8 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -33754,7 +34078,8 @@ fn tts_conversational_config_workflow_override_input_round_trips_through_serde()
                 "stability": 0.5,
                 "speed": 1.2,
                 "similarity_boost": 0.5,
-                "clone_strength": 0.5
+                "clone_strength": 0.5,
+                "gain_db": 9.99
             }
         ],
         "expressive_mode": true,
@@ -33770,6 +34095,7 @@ fn tts_conversational_config_workflow_override_input_round_trips_through_serde()
         "speed": 9.99,
         "similarity_boost": 9.99,
         "clone_strength": 9.99,
+        "gain_db": 9.99,
         "text_normalisation_type": "system_prompt",
         "pronunciation_dictionary_locators": [
             {
@@ -34155,7 +34481,8 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                     "enabled_strategies": [
                         "cat"
                     ]
-                }
+                },
+                "include_source_urls": true
             },
             "timezone": "value",
             "backup_llm_config": {
@@ -34204,7 +34531,8 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -34222,7 +34550,8 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -34253,7 +34582,8 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -34285,7 +34615,8 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -34312,7 +34643,8 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -34344,7 +34676,8 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -34664,7 +34997,8 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                 "enabled_strategies": [
                     "cat"
                 ]
-            }
+            },
+            "include_source_urls": true
         },
         "timezone": "value",
         "backup_llm_config": {
@@ -34713,7 +35047,8 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -34731,7 +35066,8 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -34762,7 +35098,8 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -34794,7 +35131,8 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -34821,7 +35159,8 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -34853,7 +35192,8 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -35122,7 +35462,8 @@ fn rag_config_workflow_override_input_round_trips_through_serde() {
             "enabled_strategies": [
                 "cat"
             ]
-        }
+        },
+        "include_source_urls": true
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -35194,7 +35535,8 @@ fn prompt_agent_api_model_workflow_override_input_tools_item_round_trips_through
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -35212,7 +35554,8 @@ fn prompt_agent_api_model_workflow_override_input_tools_item_round_trips_through
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -35243,7 +35586,8 @@ fn prompt_agent_api_model_workflow_override_input_tools_item_round_trips_through
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -35275,7 +35619,8 @@ fn prompt_agent_api_model_workflow_override_input_tools_item_round_trips_through
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -35302,7 +35647,8 @@ fn prompt_agent_api_model_workflow_override_input_tools_item_round_trips_through
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -35334,7 +35680,8 @@ fn prompt_agent_api_model_workflow_override_input_tools_item_round_trips_through
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -35566,7 +35913,8 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "expressive_mode": true,
@@ -35582,6 +35930,7 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                 "speed": 9.99,
                 "similarity_boost": 9.99,
                 "clone_strength": 9.99,
+                "gain_db": 9.99,
                 "text_normalisation_type": "system_prompt",
                 "pronunciation_dictionary_locators": [
                     {
@@ -35658,13 +36007,15 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -35994,7 +36345,8 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                             "enabled_strategies": [
                                 "cat"
                             ]
-                        }
+                        },
+                        "include_source_urls": true
                     },
                     "timezone": "value",
                     "backup_llm_config": {
@@ -36043,7 +36395,8 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -36061,7 +36414,8 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -36092,7 +36446,8 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -36124,7 +36479,8 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -36151,7 +36507,8 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -36183,7 +36540,8 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -36441,7 +36799,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "expressive_mode": true,
@@ -36457,6 +36816,7 @@ fn get_agent_response_model_round_trips_through_serde() {
                 "speed": 1.2,
                 "similarity_boost": 0.5,
                 "clone_strength": 0.5,
+                "gain_db": 9.99,
                 "text_normalisation_type": "system_prompt",
                 "pronunciation_dictionary_locators": [
                     {
@@ -36534,13 +36894,15 @@ fn get_agent_response_model_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -36635,7 +36997,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -36667,7 +37030,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -36680,7 +37044,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                         "execution_mode": "immediate",
                         "timeout_secs": 123,
                         "description": "value"
-                    }
+                    },
+                    "pre_tool_speech": "force"
                 },
                 "prompt": {
                     "prompt": "value",
@@ -36943,7 +37308,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                             "enabled_strategies": [
                                 "cat"
                             ]
-                        }
+                        },
+                        "include_source_urls": true
                     },
                     "timezone": "value",
                     "backup_llm_config": {
@@ -36992,7 +37358,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -37010,7 +37377,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -37041,7 +37409,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -37073,7 +37442,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -37100,7 +37470,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -37132,7 +37503,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -37460,7 +37832,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -37514,6 +37887,7 @@ fn get_agent_response_model_round_trips_through_serde() {
                         "speed": true,
                         "similarity_boost": true,
                         "clone_strength": true,
+                        "gain_db": true,
                         "pronunciation_dictionary_locators": true
                     },
                     "conversation": {
@@ -37555,6 +37929,8 @@ fn get_agent_response_model_round_trips_through_serde() {
                     "transcript_format": "json",
                     "include_envelope": true,
                     "exclude_transcript": true,
+                    "lite_payload": true,
+                    "audio_as_url": true,
                     "send_audio": true
                 }
             },
@@ -37573,6 +37949,12 @@ fn get_agent_response_model_round_trips_through_serde() {
                     "is_enabled": true
                 },
                 "prompt_injection": {
+                    "is_enabled": true
+                },
+                "synthetic_voice": {
+                    "is_enabled": true
+                },
+                "human_voice": {
                     "is_enabled": true
                 },
                 "content": {
@@ -38160,7 +38542,8 @@ fn agent_platform_settings_response_model_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -38214,6 +38597,7 @@ fn agent_platform_settings_response_model_round_trips_through_serde() {
                     "speed": true,
                     "similarity_boost": true,
                     "clone_strength": true,
+                    "gain_db": true,
                     "pronunciation_dictionary_locators": true
                 },
                 "conversation": {
@@ -38255,6 +38639,8 @@ fn agent_platform_settings_response_model_round_trips_through_serde() {
                 "transcript_format": "json",
                 "include_envelope": true,
                 "exclude_transcript": true,
+                "lite_payload": true,
+                "audio_as_url": true,
                 "send_audio": true
             }
         },
@@ -38273,6 +38659,12 @@ fn agent_platform_settings_response_model_round_trips_through_serde() {
                 "is_enabled": true
             },
             "prompt_injection": {
+                "is_enabled": true
+            },
+            "synthetic_voice": {
+                "is_enabled": true
+            },
+            "human_voice": {
                 "is_enabled": true
             },
             "content": {
@@ -38561,6 +38953,7 @@ fn conversation_initiation_client_data_config_output_round_trips_through_serde()
                 "speed": true,
                 "similarity_boost": true,
                 "clone_strength": true,
+                "gain_db": true,
                 "pronunciation_dictionary_locators": true
             },
             "conversation": {
@@ -38619,6 +39012,7 @@ fn conversation_config_client_override_config_output_round_trips_through_serde()
             "speed": true,
             "similarity_boost": true,
             "clone_strength": true,
+            "gain_db": true,
             "pronunciation_dictionary_locators": true
         },
         "conversation": {
@@ -38668,6 +39062,8 @@ fn agent_workspace_overrides_output_round_trips_through_serde() {
             "transcript_format": "json",
             "include_envelope": true,
             "exclude_transcript": true,
+            "lite_payload": true,
+            "audio_as_url": true,
             "send_audio": true
         }
     }"#,
@@ -38690,6 +39086,12 @@ fn guardrails_v1_output_round_trips_through_serde() {
             "is_enabled": true
         },
         "prompt_injection": {
+            "is_enabled": true
+        },
+        "synthetic_voice": {
+            "is_enabled": true
+        },
+        "human_voice": {
             "is_enabled": true
         },
         "content": {
@@ -40762,7 +41164,8 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "expressive_mode": true,
@@ -40778,6 +41181,7 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                 "speed": 9.99,
                 "similarity_boost": 9.99,
                 "clone_strength": 9.99,
+                "gain_db": 9.99,
                 "text_normalisation_type": "system_prompt",
                 "pronunciation_dictionary_locators": [
                     {
@@ -40854,13 +41258,15 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -41190,7 +41596,8 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                             "enabled_strategies": [
                                 "cat"
                             ]
-                        }
+                        },
+                        "include_source_urls": true
                     },
                     "timezone": "value",
                     "backup_llm_config": {
@@ -41239,7 +41646,8 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -41257,7 +41665,8 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -41287,7 +41696,8 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -41319,7 +41729,8 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -41345,7 +41756,8 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -41377,7 +41789,8 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -41491,7 +41904,8 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -41507,6 +41921,7 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
             "speed": 9.99,
             "similarity_boost": 9.99,
             "clone_strength": 9.99,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -41583,13 +41998,15 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                                 "stability": 0.5,
                                 "speed": 1.2,
                                 "similarity_boost": 0.5,
-                                "clone_strength": 0.5
+                                "clone_strength": 0.5,
+                                "gain_db": 9.99
                             }
                         ],
                         "stability": 9.99,
                         "speed": 9.99,
                         "similarity_boost": 9.99,
                         "clone_strength": 9.99,
+                        "gain_db": 9.99,
                         "pronunciation_dictionary_locators": [
                             {
                                 "pronunciation_dictionary_id": "value",
@@ -41919,7 +42336,8 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                         "enabled_strategies": [
                             "cat"
                         ]
-                    }
+                    },
+                    "include_source_urls": true
                 },
                 "timezone": "value",
                 "backup_llm_config": {
@@ -41968,7 +42386,8 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -41986,7 +42405,8 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -42016,7 +42436,8 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -42048,7 +42469,8 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -42074,7 +42496,8 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -42106,7 +42529,8 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -42164,7 +42588,8 @@ fn tts_conversational_config_workflow_override_output_round_trips_through_serde(
                 "stability": 0.5,
                 "speed": 1.2,
                 "similarity_boost": 0.5,
-                "clone_strength": 0.5
+                "clone_strength": 0.5,
+                "gain_db": 9.99
             }
         ],
         "expressive_mode": true,
@@ -42180,6 +42605,7 @@ fn tts_conversational_config_workflow_override_output_round_trips_through_serde(
         "speed": 9.99,
         "similarity_boost": 9.99,
         "clone_strength": 9.99,
+        "gain_db": 9.99,
         "text_normalisation_type": "system_prompt",
         "pronunciation_dictionary_locators": [
             {
@@ -42302,13 +42728,15 @@ fn language_preset_output_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "stability": 9.99,
                 "speed": 9.99,
                 "similarity_boost": 9.99,
                 "clone_strength": 9.99,
+                "gain_db": 9.99,
                 "pronunciation_dictionary_locators": [
                     {
                         "pronunciation_dictionary_id": "value",
@@ -42649,7 +43077,8 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                     "enabled_strategies": [
                         "cat"
                     ]
-                }
+                },
+                "include_source_urls": true
             },
             "timezone": "value",
             "backup_llm_config": {
@@ -42698,7 +43127,8 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -42716,7 +43146,8 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -42746,7 +43177,8 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -42778,7 +43210,8 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -42804,7 +43237,8 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -42836,7 +43270,8 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -43140,7 +43575,8 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                 "enabled_strategies": [
                     "cat"
                 ]
-            }
+            },
+            "include_source_urls": true
         },
         "timezone": "value",
         "backup_llm_config": {
@@ -43189,7 +43625,8 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -43207,7 +43644,8 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -43237,7 +43675,8 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -43269,7 +43708,8 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -43295,7 +43735,8 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -43327,7 +43768,8 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -43876,7 +44318,8 @@ fn rag_config_workflow_override_output_round_trips_through_serde() {
             "enabled_strategies": [
                 "cat"
             ]
-        }
+        },
+        "include_source_urls": true
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -43948,7 +44391,8 @@ fn prompt_agent_api_model_workflow_override_output_tools_item_round_trips_throug
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -43966,7 +44410,8 @@ fn prompt_agent_api_model_workflow_override_output_tools_item_round_trips_throug
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -43996,7 +44441,8 @@ fn prompt_agent_api_model_workflow_override_output_tools_item_round_trips_throug
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -44028,7 +44474,8 @@ fn prompt_agent_api_model_workflow_override_output_tools_item_round_trips_throug
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -44054,7 +44501,8 @@ fn prompt_agent_api_model_workflow_override_output_tools_item_round_trips_throug
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -44086,7 +44534,8 @@ fn prompt_agent_api_model_workflow_override_output_tools_item_round_trips_throug
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -44167,7 +44616,8 @@ fn webhook_tool_config_output_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -44185,7 +44635,8 @@ fn webhook_tool_config_output_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -44215,7 +44666,8 @@ fn webhook_tool_config_output_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -44247,7 +44699,8 @@ fn webhook_tool_config_output_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -44273,7 +44726,8 @@ fn webhook_tool_config_output_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -44305,7 +44759,8 @@ fn webhook_tool_config_output_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -44361,7 +44816,8 @@ fn webhook_tool_api_schema_config_output_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -44379,7 +44835,8 @@ fn webhook_tool_api_schema_config_output_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -44409,7 +44866,8 @@ fn webhook_tool_api_schema_config_output_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -44441,7 +44899,8 @@ fn webhook_tool_api_schema_config_output_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -44467,7 +44926,8 @@ fn webhook_tool_api_schema_config_output_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -44499,7 +44959,8 @@ fn webhook_tool_api_schema_config_output_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -44557,7 +45018,8 @@ fn query_params_json_schema_output_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -44590,7 +45052,8 @@ fn query_params_json_schema_output_properties_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -44626,7 +45089,8 @@ fn query_array_json_schema_property_output_round_trips_through_serde() {
             "is_system_provided": true,
             "dynamic_variable": "value",
             "allowed_values": {
-                "dynamic_variable": "value"
+                "dynamic_variable": "value",
+                "skip_if_missing": true
             },
             "allowed_values_dynamic_variable": "value",
             "constant_value": "value",
@@ -44655,7 +45119,8 @@ fn query_array_json_schema_property_output_items_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -44693,7 +45158,8 @@ fn object_json_schema_property_output_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -44725,7 +45191,8 @@ fn object_json_schema_property_output_round_trips_through_serde() {
             "is_system_provided": true,
             "dynamic_variable": "value",
             "allowed_values": {
-                "dynamic_variable": "value"
+                "dynamic_variable": "value",
+                "skip_if_missing": true
             },
             "allowed_values_dynamic_variable": "value",
             "constant_value": "value",
@@ -44754,7 +45221,8 @@ fn object_json_schema_property_output_properties_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -44790,7 +45258,8 @@ fn array_json_schema_property_output_round_trips_through_serde() {
             "is_system_provided": true,
             "dynamic_variable": "value",
             "allowed_values": {
-                "dynamic_variable": "value"
+                "dynamic_variable": "value",
+                "skip_if_missing": true
             },
             "allowed_values_dynamic_variable": "value",
             "constant_value": "value",
@@ -44819,7 +45288,8 @@ fn array_json_schema_property_output_items_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -44859,7 +45329,8 @@ fn any_of_json_schema_property_output_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -44891,7 +45362,8 @@ fn any_of_json_schema_property_output_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -44924,7 +45396,8 @@ fn object_json_schema_property_output_additional_properties_round_trips_through_
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -44999,7 +45472,8 @@ fn client_tool_config_output_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -45031,7 +45505,8 @@ fn client_tool_config_output_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -45098,7 +45573,8 @@ fn mcp_tool_config_output_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -45130,7 +45606,8 @@ fn mcp_tool_config_output_round_trips_through_serde() {
                 "is_system_provided": true,
                 "dynamic_variable": "value",
                 "allowed_values": {
-                    "dynamic_variable": "value"
+                    "dynamic_variable": "value",
+                    "skip_if_missing": true
                 },
                 "allowed_values_dynamic_variable": "value",
                 "constant_value": "value",
@@ -45391,7 +45868,8 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "expressive_mode": true,
@@ -45407,6 +45885,7 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                 "speed": 9.99,
                 "similarity_boost": 9.99,
                 "clone_strength": 9.99,
+                "gain_db": 9.99,
                 "text_normalisation_type": "system_prompt",
                 "pronunciation_dictionary_locators": [
                     {
@@ -45483,13 +45962,15 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -45819,7 +46300,8 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                             "enabled_strategies": [
                                 "cat"
                             ]
-                        }
+                        },
+                        "include_source_urls": true
                     },
                     "timezone": "value",
                     "backup_llm_config": {
@@ -45868,7 +46350,8 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -45886,7 +46369,8 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -45916,7 +46400,8 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -45948,7 +46433,8 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -45974,7 +46460,8 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -46006,7 +46493,8 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -46328,7 +46816,8 @@ fn update_agent_request_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "expressive_mode": true,
@@ -46344,6 +46833,7 @@ fn update_agent_request_round_trips_through_serde() {
                 "speed": 1.2,
                 "similarity_boost": 0.5,
                 "clone_strength": 0.5,
+                "gain_db": 9.99,
                 "text_normalisation_type": "system_prompt",
                 "pronunciation_dictionary_locators": [
                     {
@@ -46421,13 +46911,15 @@ fn update_agent_request_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -46522,7 +47014,8 @@ fn update_agent_request_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -46554,7 +47047,8 @@ fn update_agent_request_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -46567,7 +47061,8 @@ fn update_agent_request_round_trips_through_serde() {
                         "execution_mode": "immediate",
                         "timeout_secs": 123,
                         "description": "value"
-                    }
+                    },
+                    "pre_tool_speech": "force"
                 },
                 "prompt": {
                     "prompt": "value",
@@ -46830,7 +47325,8 @@ fn update_agent_request_round_trips_through_serde() {
                             "enabled_strategies": [
                                 "cat"
                             ]
-                        }
+                        },
+                        "include_source_urls": true
                     },
                     "timezone": "value",
                     "backup_llm_config": {
@@ -46879,7 +47375,8 @@ fn update_agent_request_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -46897,7 +47394,8 @@ fn update_agent_request_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -46928,7 +47426,8 @@ fn update_agent_request_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -46960,7 +47459,8 @@ fn update_agent_request_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -46987,7 +47487,8 @@ fn update_agent_request_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -47019,7 +47520,8 @@ fn update_agent_request_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -47343,7 +47845,8 @@ fn update_agent_request_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -47397,6 +47900,7 @@ fn update_agent_request_round_trips_through_serde() {
                         "speed": true,
                         "similarity_boost": true,
                         "clone_strength": true,
+                        "gain_db": true,
                         "pronunciation_dictionary_locators": true
                     },
                     "conversation": {
@@ -47438,6 +47942,8 @@ fn update_agent_request_round_trips_through_serde() {
                     "transcript_format": "json",
                     "include_envelope": true,
                     "exclude_transcript": true,
+                    "lite_payload": true,
+                    "audio_as_url": true,
                     "send_audio": true
                 }
             },
@@ -47456,6 +47962,12 @@ fn update_agent_request_round_trips_through_serde() {
                     "is_enabled": true
                 },
                 "prompt_injection": {
+                    "is_enabled": true
+                },
+                "synthetic_voice": {
+                    "is_enabled": true
+                },
+                "human_voice": {
                     "is_enabled": true
                 },
                 "content": {
@@ -47872,7 +48384,8 @@ fn get_test_suite_invocation_response_model_round_trips_through_serde() {
                                     "convai_asr_provider": "value",
                                     "convai_tts_model": "value",
                                     "convai_tts_cascade": "value",
-                                    "voice_id": "value"
+                                    "voice_id": "value",
+                                    "language": "value"
                                 },
                                 "rag_retrieval_info": {
                                     "chunks": [
@@ -48033,7 +48546,8 @@ fn get_test_suite_invocation_response_model_round_trips_through_serde() {
                                 "convai_asr_provider": "value",
                                 "convai_tts_model": "value",
                                 "convai_tts_cascade": "value",
-                                "voice_id": "value"
+                                "voice_id": "value",
+                                "language": "value"
                             },
                             "rag_retrieval_info": {
                                 "chunks": [
@@ -48216,7 +48730,8 @@ fn get_test_suite_invocation_response_model_round_trips_through_serde() {
                             "convai_asr_provider": "value",
                             "convai_tts_model": "value",
                             "convai_tts_cascade": "value",
-                            "voice_id": "value"
+                            "voice_id": "value",
+                            "language": "value"
                         },
                         "rag_retrieval_info": {
                             "chunks": [
@@ -48596,7 +49111,8 @@ fn unit_test_run_response_model_round_trips_through_serde() {
                             "convai_asr_provider": "value",
                             "convai_tts_model": "value",
                             "convai_tts_cascade": "value",
-                            "voice_id": "value"
+                            "voice_id": "value",
+                            "language": "value"
                         },
                         "rag_retrieval_info": {
                             "chunks": [
@@ -48757,7 +49273,8 @@ fn unit_test_run_response_model_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -48940,7 +49457,8 @@ fn unit_test_run_response_model_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -49267,7 +49785,8 @@ fn test_info_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -49428,7 +49947,8 @@ fn test_info_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -49623,7 +50143,8 @@ fn response_unit_test_model_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -49784,7 +50305,8 @@ fn response_unit_test_model_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -49977,7 +50499,8 @@ fn test_from_conversation_metadata_output_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -50149,7 +50672,8 @@ fn conversation_history_transcript_common_model_output_round_trips_through_serde
             "convai_asr_provider": "value",
             "convai_tts_model": "value",
             "convai_tts_cascade": "value",
-            "voice_id": "value"
+            "voice_id": "value",
+            "language": "value"
         },
         "rag_retrieval_info": {
             "chunks": [
@@ -50397,7 +50921,8 @@ fn tool_call_unit_test_model_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -50558,7 +51083,8 @@ fn tool_call_unit_test_model_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -50937,7 +51463,8 @@ fn simulation_test_model_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -51098,7 +51625,8 @@ fn simulation_test_model_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -51394,7 +51922,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "expressive_mode": true,
@@ -51410,6 +51939,7 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                     "speed": 1.2,
                     "similarity_boost": 0.5,
                     "clone_strength": 0.5,
+                    "gain_db": 9.99,
                     "text_normalisation_type": "system_prompt",
                     "pronunciation_dictionary_locators": [
                         {
@@ -51487,13 +52017,15 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                         "stability": 0.5,
                                         "speed": 1.2,
                                         "similarity_boost": 0.5,
-                                        "clone_strength": 0.5
+                                        "clone_strength": 0.5,
+                                        "gain_db": 9.99
                                     }
                                 ],
                                 "stability": 9.99,
                                 "speed": 9.99,
                                 "similarity_boost": 9.99,
                                 "clone_strength": 9.99,
+                                "gain_db": 9.99,
                                 "pronunciation_dictionary_locators": [
                                     {
                                         "pronunciation_dictionary_id": "value",
@@ -51588,7 +52120,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -51620,7 +52153,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -51633,7 +52167,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                             "execution_mode": "immediate",
                             "timeout_secs": 123,
                             "description": "value"
-                        }
+                        },
+                        "pre_tool_speech": "force"
                     },
                     "prompt": {
                         "prompt": "value",
@@ -51896,7 +52431,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                 "enabled_strategies": [
                                     "cat"
                                 ]
-                            }
+                            },
+                            "include_source_urls": true
                         },
                         "timezone": "value",
                         "backup_llm_config": {
@@ -51945,7 +52481,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -51963,7 +52500,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -51994,7 +52532,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -52026,7 +52565,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -52053,7 +52593,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -52085,7 +52626,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -52409,7 +52951,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -52463,6 +53006,7 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                             "speed": true,
                             "similarity_boost": true,
                             "clone_strength": true,
+                            "gain_db": true,
                             "pronunciation_dictionary_locators": true
                         },
                         "conversation": {
@@ -52504,6 +53048,8 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                         "transcript_format": "json",
                         "include_envelope": true,
                         "exclude_transcript": true,
+                        "lite_payload": true,
+                        "audio_as_url": true,
                         "send_audio": true
                     }
                 },
@@ -52522,6 +53068,12 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                         "is_enabled": true
                     },
                     "prompt_injection": {
+                        "is_enabled": true
+                    },
+                    "synthetic_voice": {
+                        "is_enabled": true
+                    },
+                    "human_voice": {
                         "is_enabled": true
                     },
                     "content": {
@@ -52795,7 +53347,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "expressive_mode": true,
@@ -52811,6 +53364,7 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                 "speed": 1.2,
                 "similarity_boost": 0.5,
                 "clone_strength": 0.5,
+                "gain_db": 9.99,
                 "text_normalisation_type": "system_prompt",
                 "pronunciation_dictionary_locators": [
                     {
@@ -52888,13 +53442,15 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -52989,7 +53545,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -53021,7 +53578,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -53034,7 +53592,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                         "execution_mode": "immediate",
                         "timeout_secs": 123,
                         "description": "value"
-                    }
+                    },
+                    "pre_tool_speech": "force"
                 },
                 "prompt": {
                     "prompt": "value",
@@ -53297,7 +53856,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                             "enabled_strategies": [
                                 "cat"
                             ]
-                        }
+                        },
+                        "include_source_urls": true
                     },
                     "timezone": "value",
                     "backup_llm_config": {
@@ -53346,7 +53906,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -53364,7 +53925,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -53395,7 +53957,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -53427,7 +53990,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -53454,7 +54018,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -53486,7 +54051,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -53810,7 +54376,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -53864,6 +54431,7 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                         "speed": true,
                         "similarity_boost": true,
                         "clone_strength": true,
+                        "gain_db": true,
                         "pronunciation_dictionary_locators": true
                     },
                     "conversation": {
@@ -53905,6 +54473,8 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                     "transcript_format": "json",
                     "include_envelope": true,
                     "exclude_transcript": true,
+                    "lite_payload": true,
+                    "audio_as_url": true,
                     "send_audio": true
                 }
             },
@@ -53923,6 +54493,12 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                     "is_enabled": true
                 },
                 "prompt_injection": {
+                    "is_enabled": true
+                },
+                "synthetic_voice": {
+                    "is_enabled": true
+                },
+                "human_voice": {
                     "is_enabled": true
                 },
                 "content": {
@@ -56587,7 +57163,8 @@ fn tests_create_request_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -56748,7 +57325,8 @@ fn tests_create_request_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -56945,7 +57523,8 @@ fn create_response_unit_test_request_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -57106,7 +57685,8 @@ fn create_response_unit_test_request_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -57301,7 +57881,8 @@ fn test_from_conversation_metadata_input_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -57473,7 +58054,8 @@ fn conversation_history_transcript_common_model_input_round_trips_through_serde(
             "convai_asr_provider": "value",
             "convai_tts_model": "value",
             "convai_tts_cascade": "value",
-            "voice_id": "value"
+            "voice_id": "value",
+            "language": "value"
         },
         "rag_retrieval_info": {
             "chunks": [
@@ -58207,7 +58789,8 @@ fn create_tool_call_unit_test_request_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -58368,7 +58951,8 @@ fn create_tool_call_unit_test_request_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -58613,7 +59197,8 @@ fn create_simulation_test_request_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -58774,7 +59359,8 @@ fn create_simulation_test_request_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -59045,7 +59631,8 @@ fn response_get_agent_response_test_by_id_v1_convai_agent_testing_test_id_get_ro
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -59206,7 +59793,8 @@ fn response_get_agent_response_test_by_id_v1_convai_agent_testing_test_id_get_ro
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -59411,7 +59999,8 @@ fn get_response_unit_test_response_model_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -59572,7 +60161,8 @@ fn get_response_unit_test_response_model_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -59776,7 +60366,8 @@ fn get_tool_call_unit_test_response_model_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -59937,7 +60528,8 @@ fn get_tool_call_unit_test_response_model_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -60153,7 +60745,8 @@ fn get_simulation_test_response_model_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -60314,7 +60907,8 @@ fn get_simulation_test_response_model_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -60539,7 +61133,8 @@ fn response_update_agent_response_test_v1_convai_agent_testing_test_id_put_round
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -60700,7 +61295,8 @@ fn response_update_agent_response_test_v1_convai_agent_testing_test_id_put_round
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -60897,7 +61493,8 @@ fn tests_update_request_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -61058,7 +61655,8 @@ fn tests_update_request_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -61255,7 +61853,8 @@ fn update_response_unit_test_request_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -61416,7 +62015,8 @@ fn update_response_unit_test_request_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -61612,7 +62212,8 @@ fn update_tool_call_unit_test_request_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -61773,7 +62374,8 @@ fn update_tool_call_unit_test_request_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -61981,7 +62583,8 @@ fn update_simulation_test_request_round_trips_through_serde() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -62142,7 +62745,8 @@ fn update_simulation_test_request_round_trips_through_serde() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -62689,7 +63293,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "expressive_mode": true,
@@ -62705,6 +63310,7 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                     "speed": 1.2,
                     "similarity_boost": 0.5,
                     "clone_strength": 0.5,
+                    "gain_db": 9.99,
                     "text_normalisation_type": "system_prompt",
                     "pronunciation_dictionary_locators": [
                         {
@@ -62782,13 +63388,15 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                         "stability": 0.5,
                                         "speed": 1.2,
                                         "similarity_boost": 0.5,
-                                        "clone_strength": 0.5
+                                        "clone_strength": 0.5,
+                                        "gain_db": 9.99
                                     }
                                 ],
                                 "stability": 9.99,
                                 "speed": 9.99,
                                 "similarity_boost": 9.99,
                                 "clone_strength": 9.99,
+                                "gain_db": 9.99,
                                 "pronunciation_dictionary_locators": [
                                     {
                                         "pronunciation_dictionary_id": "value",
@@ -62883,7 +63491,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -62915,7 +63524,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -62928,7 +63538,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                             "execution_mode": "immediate",
                             "timeout_secs": 123,
                             "description": "value"
-                        }
+                        },
+                        "pre_tool_speech": "force"
                     },
                     "prompt": {
                         "prompt": "value",
@@ -63191,7 +63802,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                 "enabled_strategies": [
                                     "cat"
                                 ]
-                            }
+                            },
+                            "include_source_urls": true
                         },
                         "timezone": "value",
                         "backup_llm_config": {
@@ -63240,7 +63852,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -63258,7 +63871,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -63289,7 +63903,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -63321,7 +63936,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -63348,7 +63964,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -63380,7 +63997,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -63704,7 +64322,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -63758,6 +64377,7 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                             "speed": true,
                             "similarity_boost": true,
                             "clone_strength": true,
+                            "gain_db": true,
                             "pronunciation_dictionary_locators": true
                         },
                         "conversation": {
@@ -63799,6 +64419,8 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                         "transcript_format": "json",
                         "include_envelope": true,
                         "exclude_transcript": true,
+                        "lite_payload": true,
+                        "audio_as_url": true,
                         "send_audio": true
                     }
                 },
@@ -63817,6 +64439,12 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                         "is_enabled": true
                     },
                     "prompt_injection": {
+                        "is_enabled": true
+                    },
+                    "synthetic_voice": {
+                        "is_enabled": true
+                    },
+                    "human_voice": {
                         "is_enabled": true
                     },
                     "content": {
@@ -67030,7 +67658,8 @@ fn tools_response_model_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -67048,7 +67677,8 @@ fn tools_response_model_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -67078,7 +67708,8 @@ fn tools_response_model_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -67110,7 +67741,8 @@ fn tools_response_model_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -67136,7 +67768,8 @@ fn tools_response_model_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -67168,7 +67801,8 @@ fn tools_response_model_round_trips_through_serde() {
                                 "is_system_provided": true,
                                 "dynamic_variable": "value",
                                 "allowed_values": {
-                                    "dynamic_variable": "value"
+                                    "dynamic_variable": "value",
+                                    "skip_if_missing": true
                                 },
                                 "allowed_values_dynamic_variable": "value",
                                 "constant_value": "value",
@@ -67283,7 +67917,8 @@ fn tool_response_model_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -67301,7 +67936,8 @@ fn tool_response_model_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -67331,7 +67967,8 @@ fn tool_response_model_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -67363,7 +68000,8 @@ fn tool_response_model_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -67389,7 +68027,8 @@ fn tool_response_model_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -67421,7 +68060,8 @@ fn tool_response_model_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -67530,7 +68170,8 @@ fn tool_response_model_tool_config_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -67548,7 +68189,8 @@ fn tool_response_model_tool_config_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -67578,7 +68220,8 @@ fn tool_response_model_tool_config_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -67610,7 +68253,8 @@ fn tool_response_model_tool_config_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -67636,7 +68280,8 @@ fn tool_response_model_tool_config_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -67668,7 +68313,8 @@ fn tool_response_model_tool_config_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -67767,7 +68413,8 @@ fn tool_request_model_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -67785,7 +68432,8 @@ fn tool_request_model_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -67816,7 +68464,8 @@ fn tool_request_model_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -67848,7 +68497,8 @@ fn tool_request_model_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -67875,7 +68525,8 @@ fn tool_request_model_round_trips_through_serde() {
                             "is_system_provided": true,
                             "dynamic_variable": "value",
                             "allowed_values": {
-                                "dynamic_variable": "value"
+                                "dynamic_variable": "value",
+                                "skip_if_missing": true
                             },
                             "allowed_values_dynamic_variable": "value",
                             "constant_value": "value",
@@ -67907,7 +68558,8 @@ fn tool_request_model_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -68004,7 +68656,8 @@ fn tool_request_model_tool_config_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -68022,7 +68675,8 @@ fn tool_request_model_tool_config_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -68053,7 +68707,8 @@ fn tool_request_model_tool_config_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -68085,7 +68740,8 @@ fn tool_request_model_tool_config_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -68112,7 +68768,8 @@ fn tool_request_model_tool_config_round_trips_through_serde() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -68144,7 +68801,8 @@ fn tool_request_model_tool_config_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -68739,7 +69397,8 @@ fn user_data_collection_analysis_item_output_round_trips_through_serde() {
             "is_system_provided": true,
             "dynamic_variable": "value",
             "allowed_values": {
-                "dynamic_variable": "value"
+                "dynamic_variable": "value",
+                "skip_if_missing": true
             },
             "allowed_values_dynamic_variable": "value",
             "constant_value": "value",
@@ -68768,7 +69427,8 @@ fn data_collection_value_schema_round_trips_through_serde() {
         "is_system_provided": true,
         "dynamic_variable": "value",
         "allowed_values": {
-            "dynamic_variable": "value"
+            "dynamic_variable": "value",
+            "skip_if_missing": true
         },
         "allowed_values_dynamic_variable": "value",
         "constant_value": "value",
@@ -68849,7 +69509,8 @@ fn user_data_collection_analysis_item_input_round_trips_through_serde() {
             "is_system_provided": true,
             "dynamic_variable": "value",
             "allowed_values": {
-                "dynamic_variable": "value"
+                "dynamic_variable": "value",
+                "skip_if_missing": true
             },
             "allowed_values_dynamic_variable": "value",
             "constant_value": "value",
@@ -69733,13 +70394,15 @@ fn body_submit_a_batch_call_request_v1_convai_batch_calling_submit_post_round_tr
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -69870,13 +70533,15 @@ fn outbound_call_recipient_round_trips_through_serde() {
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -70084,13 +70749,15 @@ fn batch_call_detailed_response_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -70223,13 +70890,15 @@ fn outbound_call_recipient_response_model_round_trips_through_serde() {
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -70352,13 +71021,15 @@ fn conversation_initiation_client_data_internal_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "stability": 9.99,
                 "speed": 9.99,
                 "similarity_boost": 9.99,
                 "clone_strength": 9.99,
+                "gain_db": 9.99,
                 "pronunciation_dictionary_locators": [
                     {
                         "pronunciation_dictionary_id": "value",
@@ -70524,13 +71195,15 @@ fn body_handle_an_outbound_call_via_sip_trunk_v1_convai_sip_trunk_outbound_call_
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -72284,7 +72957,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "expressive_mode": true,
@@ -72300,6 +72974,7 @@ fn merge_preview_response_model_round_trips_through_serde() {
                 "speed": 1.2,
                 "similarity_boost": 0.5,
                 "clone_strength": 0.5,
+                "gain_db": 9.99,
                 "text_normalisation_type": "system_prompt",
                 "pronunciation_dictionary_locators": [
                     {
@@ -72377,13 +73052,15 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -72478,7 +73155,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -72510,7 +73188,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                     "is_system_provided": true,
                                     "dynamic_variable": "value",
                                     "allowed_values": {
-                                        "dynamic_variable": "value"
+                                        "dynamic_variable": "value",
+                                        "skip_if_missing": true
                                     },
                                     "allowed_values_dynamic_variable": "value",
                                     "constant_value": "value",
@@ -72523,7 +73202,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                         "execution_mode": "immediate",
                         "timeout_secs": 123,
                         "description": "value"
-                    }
+                    },
+                    "pre_tool_speech": "force"
                 },
                 "prompt": {
                     "prompt": "value",
@@ -72786,7 +73466,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                             "enabled_strategies": [
                                 "cat"
                             ]
-                        }
+                        },
+                        "include_source_urls": true
                     },
                     "timezone": "value",
                     "backup_llm_config": {
@@ -72835,7 +73516,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -72853,7 +73535,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -72884,7 +73567,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -72916,7 +73600,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -72943,7 +73628,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -72975,7 +73661,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -73303,7 +73990,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                     "is_system_provided": true,
                     "dynamic_variable": "value",
                     "allowed_values": {
-                        "dynamic_variable": "value"
+                        "dynamic_variable": "value",
+                        "skip_if_missing": true
                     },
                     "allowed_values_dynamic_variable": "value",
                     "constant_value": "value",
@@ -73357,6 +74045,7 @@ fn merge_preview_response_model_round_trips_through_serde() {
                         "speed": true,
                         "similarity_boost": true,
                         "clone_strength": true,
+                        "gain_db": true,
                         "pronunciation_dictionary_locators": true
                     },
                     "conversation": {
@@ -73398,6 +74087,8 @@ fn merge_preview_response_model_round_trips_through_serde() {
                     "transcript_format": "json",
                     "include_envelope": true,
                     "exclude_transcript": true,
+                    "lite_payload": true,
+                    "audio_as_url": true,
                     "send_audio": true
                 }
             },
@@ -73416,6 +74107,12 @@ fn merge_preview_response_model_round_trips_through_serde() {
                     "is_enabled": true
                 },
                 "prompt_injection": {
+                    "is_enabled": true
+                },
+                "synthetic_voice": {
+                    "is_enabled": true
+                },
+                "human_voice": {
                     "is_enabled": true
                 },
                 "content": {
@@ -76175,13 +76872,15 @@ fn submit_campaign_request_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -76360,13 +77059,15 @@ fn submit_campaign_recipient_round_trips_through_serde() {
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -77027,13 +77728,15 @@ fn add_leads_request_round_trips_through_serde() {
                                     "stability": 0.5,
                                     "speed": 1.2,
                                     "similarity_boost": 0.5,
-                                    "clone_strength": 0.5
+                                    "clone_strength": 0.5,
+                                    "gain_db": 9.99
                                 }
                             ],
                             "stability": 9.99,
                             "speed": 9.99,
                             "similarity_boost": 9.99,
                             "clone_strength": 9.99,
+                            "gain_db": 9.99,
                             "pronunciation_dictionary_locators": [
                                 {
                                     "pronunciation_dictionary_id": "value",
@@ -77422,7 +78125,8 @@ fn speech_engine_response_round_trips_through_serde() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -77438,6 +78142,7 @@ fn speech_engine_response_round_trips_through_serde() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -77539,6 +78244,18 @@ fn speech_engine_response_round_trips_through_serde() {
         "auth": {
             "enable_auth": true
         },
+        "upstream_auth": {
+            "issuer": "value",
+            "keys": [
+                {
+                    "kid": "value",
+                    "kty": "AKP",
+                    "alg": "ML-DSA-44",
+                    "use": "sig",
+                    "pub": "value"
+                }
+            ]
+        },
         "language": "value",
         "cascade_timeout_seconds": 9.99,
         "tags": [
@@ -77620,7 +78337,8 @@ fn tts_conversational_config_output_round_trips_through_serde() {
                 "stability": 0.5,
                 "speed": 1.2,
                 "similarity_boost": 0.5,
-                "clone_strength": 0.5
+                "clone_strength": 0.5,
+                "gain_db": 9.99
             }
         ],
         "expressive_mode": true,
@@ -77636,6 +78354,7 @@ fn tts_conversational_config_output_round_trips_through_serde() {
         "speed": 1.2,
         "similarity_boost": 0.5,
         "clone_strength": 0.5,
+        "gain_db": 9.99,
         "text_normalisation_type": "system_prompt",
         "pronunciation_dictionary_locators": [
             {
@@ -77753,6 +78472,51 @@ fn speech_engine_auth_config_round_trips_through_serde() {
 }
 
 #[test]
+fn speech_engine_upstream_auth_config_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "issuer": "value",
+        "keys": [
+            {
+                "kid": "value",
+                "kty": "AKP",
+                "alg": "ML-DSA-44",
+                "use": "sig",
+                "pub": "value"
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: SpeechEngineUpstreamAuthConfig =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn speech_engine_public_jwk_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "kid": "value",
+        "kty": "AKP",
+        "alg": "ML-DSA-44",
+        "use": "sig",
+        "pub": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: SpeechEnginePublicJwk =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn speech_engine_conversation_initiation_client_data_config_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -77820,7 +78584,8 @@ fn create_speech_engine_request_round_trips_through_serde() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -77836,6 +78601,7 @@ fn create_speech_engine_request_round_trips_through_serde() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -77989,7 +78755,8 @@ fn update_speech_engine_request_round_trips_through_serde() {
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "expressive_mode": true,
@@ -78005,6 +78772,7 @@ fn update_speech_engine_request_round_trips_through_serde() {
             "speed": 1.2,
             "similarity_boost": 0.5,
             "clone_strength": 0.5,
+            "gain_db": 9.99,
             "text_normalisation_type": "system_prompt",
             "pronunciation_dictionary_locators": [
                 {
@@ -79862,6 +80630,54 @@ fn ticket_deleted_event_response_author_round_trips_through_serde() {
 }
 
 #[test]
+fn ticket_archived_event_response_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "id": "value",
+        "visibility": "public",
+        "author": {
+            "id": "value",
+            "first_name": "value",
+            "last_name": "value",
+            "full_name": "value",
+            "email": "value",
+            "type": "requester"
+        },
+        "created_at_unix_secs": 123,
+        "type": "ticket_archived"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: TicketArchivedEventResponse =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn ticket_archived_event_response_author_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "id": "value",
+        "first_name": "value",
+        "last_name": "value",
+        "full_name": "value",
+        "email": "value",
+        "type": "requester"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: TicketArchivedEventResponseAuthor =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn ticket_assignee_changed_event_response_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -80649,6 +81465,7 @@ fn create_ticket_message_request_author_round_trips_through_serde() {
 fn update_ticket_request_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
+        "archived": true,
         "subject": "value",
         "status": "open",
         "priority": "low",
@@ -81734,6 +82551,7 @@ fn body_compose_music_v1_music_post_round_trips_through_serde() {
         "seed": 123,
         "force_instrumental": true,
         "finetune_id": "value",
+        "finetune_strength": 0.5,
         "respect_sections_durations": true,
         "store_for_inpainting": true,
         "sign_with_c2pa": true
@@ -82111,6 +82929,7 @@ fn body_compose_music_with_a_detailed_response_v1_music_detailed_post_round_trip
         "seed": 123,
         "force_instrumental": true,
         "finetune_id": "value",
+        "finetune_strength": 0.5,
         "respect_sections_durations": true,
         "store_for_inpainting": true,
         "with_timestamps": true,
@@ -82224,6 +83043,7 @@ fn body_stream_composed_music_with_a_detailed_response_v1_music_detailed_stream_
         "seed": 123,
         "force_instrumental": true,
         "finetune_id": "value",
+        "finetune_strength": 0.5,
         "store_for_inpainting": true,
         "with_timestamps": true,
         "with_waveform_visual": true
@@ -82334,6 +83154,7 @@ fn body_stream_composed_music_v1_music_stream_post_round_trips_through_serde() {
         "seed": 123,
         "force_instrumental": true,
         "finetune_id": "value",
+        "finetune_strength": 0.5,
         "store_for_inpainting": true
     }"#,
     )
@@ -85792,6 +86613,174 @@ fn metronome_usage_column_filter_values_item_round_trips_through_serde() {
 }
 
 #[test]
+fn reseller_workspaces_usage_response_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "start_unix": 123,
+        "end_unix": 123,
+        "workspaces": [
+            {
+                "channels": [
+                    {
+                        "channel": "phone",
+                        "quantity": 9.99
+                    }
+                ],
+                "llm_tokens": [
+                    {
+                        "charge_type": "llm_input_tokens",
+                        "quantity": 9.99
+                    }
+                ],
+                "workspace_id": "value",
+                "business_name": "value",
+                "phone_numbers": [
+                    "value"
+                ],
+                "receptionists": [
+                    {
+                        "channels": [
+                            {
+                                "channel": "phone",
+                                "quantity": 9.99
+                            }
+                        ],
+                        "llm_tokens": [
+                            {
+                                "charge_type": "llm_input_tokens",
+                                "quantity": 9.99
+                            }
+                        ],
+                        "agent_id": "value"
+                    }
+                ]
+            }
+        ],
+        "next_cursor": "value",
+        "has_more": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerWorkspacesUsageResponse =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_workspace_usage_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "channels": [
+            {
+                "channel": "phone",
+                "quantity": 9.99
+            }
+        ],
+        "llm_tokens": [
+            {
+                "charge_type": "llm_input_tokens",
+                "quantity": 9.99
+            }
+        ],
+        "workspace_id": "value",
+        "business_name": "value",
+        "phone_numbers": [
+            "value"
+        ],
+        "receptionists": [
+            {
+                "channels": [
+                    {
+                        "channel": "phone",
+                        "quantity": 9.99
+                    }
+                ],
+                "llm_tokens": [
+                    {
+                        "charge_type": "llm_input_tokens",
+                        "quantity": 9.99
+                    }
+                ],
+                "agent_id": "value"
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerWorkspaceUsage =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_channel_usage_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "channel": "phone",
+        "quantity": 9.99
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerChannelUsage =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_llm_token_usage_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "charge_type": "llm_input_tokens",
+        "quantity": 9.99
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerLlmTokenUsage =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_receptionist_usage_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "channels": [
+            {
+                "channel": "phone",
+                "quantity": 9.99
+            }
+        ],
+        "llm_tokens": [
+            {
+                "charge_type": "llm_input_tokens",
+                "quantity": 9.99
+            }
+        ],
+        "agent_id": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerReceptionistUsage =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn body_list_api_requests_v1_workspace_analytics_requests_post_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -87455,6 +88444,248 @@ fn add_url_request_round_trips_through_serde() {
 }
 
 #[test]
+fn reception_reseller_workspaces_billing_periods_response_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "workspaces": [
+            {
+                "workspace_id": "value",
+                "business_name": "value",
+                "periods": [
+                    {
+                        "billing_cycle_id": "value",
+                        "billing_period": "monthly_period",
+                        "start_unix": 123,
+                        "end_unix": 123,
+                        "closed_by": "new_subscription",
+                        "tier": {
+                            "tier_id": "value",
+                            "tier_name": "value",
+                            "credits": 9.99,
+                            "channel_pools": [
+                                {
+                                    "channels": [
+                                        "phone"
+                                    ],
+                                    "included_units": 9.99
+                                }
+                            ]
+                        },
+                        "counters": {
+                            "credits_used": 9.99,
+                            "overage_credits": 9.99,
+                            "channel_pools": [
+                                {
+                                    "channels": [
+                                        "phone"
+                                    ],
+                                    "units_used": 9.99
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        ],
+        "next_cursor": "value",
+        "has_more": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionResellerWorkspacesBillingPeriodsResponse =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_reseller_workspace_billing_periods_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "workspace_id": "value",
+        "business_name": "value",
+        "periods": [
+            {
+                "billing_cycle_id": "value",
+                "billing_period": "monthly_period",
+                "start_unix": 123,
+                "end_unix": 123,
+                "closed_by": "new_subscription",
+                "tier": {
+                    "tier_id": "value",
+                    "tier_name": "value",
+                    "credits": 9.99,
+                    "channel_pools": [
+                        {
+                            "channels": [
+                                "phone"
+                            ],
+                            "included_units": 9.99
+                        }
+                    ]
+                },
+                "counters": {
+                    "credits_used": 9.99,
+                    "overage_credits": 9.99,
+                    "channel_pools": [
+                        {
+                            "channels": [
+                                "phone"
+                            ],
+                            "units_used": 9.99
+                        }
+                    ]
+                }
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionResellerWorkspaceBillingPeriods =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_reseller_billing_period_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "billing_cycle_id": "value",
+        "billing_period": "monthly_period",
+        "start_unix": 123,
+        "end_unix": 123,
+        "closed_by": "new_subscription",
+        "tier": {
+            "tier_id": "value",
+            "tier_name": "value",
+            "credits": 9.99,
+            "channel_pools": [
+                {
+                    "channels": [
+                        "phone"
+                    ],
+                    "included_units": 9.99
+                }
+            ]
+        },
+        "counters": {
+            "credits_used": 9.99,
+            "overage_credits": 9.99,
+            "channel_pools": [
+                {
+                    "channels": [
+                        "phone"
+                    ],
+                    "units_used": 9.99
+                }
+            ]
+        }
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionResellerBillingPeriod =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_period_tier_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "tier_id": "value",
+        "tier_name": "value",
+        "credits": 9.99,
+        "channel_pools": [
+            {
+                "channels": [
+                    "phone"
+                ],
+                "included_units": 9.99
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerPeriodTier =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_channel_pool_allowance_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "channels": [
+            "phone"
+        ],
+        "included_units": 9.99
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerChannelPoolAllowance =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_period_counters_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "credits_used": 9.99,
+        "overage_credits": 9.99,
+        "channel_pools": [
+            {
+                "channels": [
+                    "phone"
+                ],
+                "units_used": 9.99
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerPeriodCounters =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_channel_pool_counter_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "channels": [
+            "phone"
+        ],
+        "units_used": 9.99
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerChannelPoolCounter =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn reseller_workspaces_response_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -87630,6 +88861,7 @@ fn reception_provision_reseller_workspace_request_round_trips_through_serde() {
         "vertical": "salon_barbershop",
         "business_country": "value",
         "language": "value",
+        "template_id": "value",
         "charge_customer": true,
         "subscription": {
             "tier_id": "value",
@@ -87703,6 +88935,23 @@ fn update_reseller_workspace_request_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: UpdateResellerWorkspaceRequest =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_workspace_soft_delete_response_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "workspace_id": "value",
+        "is_deleted": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerWorkspaceSoftDeleteResponse =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -87842,6 +89091,15 @@ fn reseller_tier_response_round_trips_through_serde() {
             "monthly_price_usd": 9.99,
             "annual_price_usd": 9.99,
             "included_minutes_per_month": 9.99,
+            "channel_pools": [
+                {
+                    "channels": [
+                        "phone"
+                    ],
+                    "included_units": 9.99,
+                    "overage_price_per_unit_usd": 9.99
+                }
+            ],
             "overage_price_per_minute_usd": 9.99,
             "max_phone_numbers": 123,
             "concurrent_calls": 123,
@@ -87868,6 +89126,15 @@ fn reseller_tier_economics_round_trips_through_serde() {
         "monthly_price_usd": 9.99,
         "annual_price_usd": 9.99,
         "included_minutes_per_month": 9.99,
+        "channel_pools": [
+            {
+                "channels": [
+                    "phone"
+                ],
+                "included_units": 9.99,
+                "overage_price_per_unit_usd": 9.99
+            }
+        ],
         "overage_price_per_minute_usd": 9.99,
         "max_phone_numbers": 123,
         "concurrent_calls": 123,
@@ -87879,6 +89146,26 @@ fn reseller_tier_economics_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: ResellerTierEconomics =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn channel_pool_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "channels": [
+            "phone"
+        ],
+        "included_units": 9.99,
+        "overage_price_per_unit_usd": 9.99
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ChannelPool =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -89403,14 +90690,32 @@ fn final_multi_round_trips_through_serde() {
 fn send_upstream_message_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
-        "type": "agent_response",
-        "event_id": 123,
-        "content": "value",
-        "is_final": true
+        "type": "init_ack",
+        "auth_scheme": "ml-dsa-44",
+        "sdk_name": "value",
+        "sdk_version": "value"
     }"#,
     )
     .expect("fixture is valid JSON");
     let decoded: SendUpstreamMessage =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn init_ack_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "auth_scheme": "ml-dsa-44",
+        "sdk_name": "value",
+        "sdk_version": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: InitAck =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -89596,7 +90901,7 @@ fn input_audio_chunk_round_trips_through_serde() {
 fn update_keyterms_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
-        "message_type": "value",
+        "message_type": "update_keyterms",
         "keyterms": [
             "value"
         ]
@@ -89620,6 +90925,7 @@ fn receive_transcription_round_trips_through_serde() {
         "config": {
             "sample_rate": 123,
             "num_channels": 123,
+            "use_multi_channel": true,
             "audio_format": "pcm_8000",
             "language_code": "value",
             "secondary_languages": [
@@ -89670,6 +90976,7 @@ fn session_started_round_trips_through_serde() {
         "config": {
             "sample_rate": 123,
             "num_channels": 123,
+            "use_multi_channel": true,
             "audio_format": "pcm_8000",
             "language_code": "value",
             "secondary_languages": [
@@ -89717,6 +91024,7 @@ fn session_started_config_round_trips_through_serde() {
         r#"{
         "sample_rate": 123,
         "num_channels": 123,
+        "use_multi_channel": true,
         "audio_format": "pcm_8000",
         "language_code": "value",
         "secondary_languages": [
@@ -91351,7 +92659,8 @@ fn translate_status_round_trips_through_serde() {
 fn translate_partial_transcript_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
-        "text": "value"
+        "text": "value",
+        "language_code": "value"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -91367,7 +92676,8 @@ fn translate_partial_transcript_round_trips_through_serde() {
 fn translate_final_transcript_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
-        "text": "value"
+        "text": "value",
+        "language_code": "value"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -91977,7 +93287,8 @@ fn subtitling_status_round_trips_through_serde() {
 fn subtitling_partial_transcript_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
-        "text": "value"
+        "text": "value",
+        "language_code": "value"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -91993,7 +93304,8 @@ fn subtitling_partial_transcript_round_trips_through_serde() {
 fn subtitling_final_transcript_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
-        "text": "value"
+        "text": "value",
+        "language_code": "value"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -92485,13 +93797,15 @@ fn conversation_initiation_client_data_round_trips_through_serde() {
                         "stability": 0.5,
                         "speed": 1.2,
                         "similarity_boost": 0.5,
-                        "clone_strength": 0.5
+                        "clone_strength": 0.5,
+                        "gain_db": 9.99
                     }
                 ],
                 "stability": 9.99,
                 "speed": 9.99,
                 "similarity_boost": 9.99,
                 "clone_strength": 9.99,
+                "gain_db": 9.99,
                 "pronunciation_dictionary_locators": [
                     {
                         "pronunciation_dictionary_id": "value",
@@ -92589,13 +93903,15 @@ fn conversation_initiation_client_data_conversation_config_override_round_trips_
                     "stability": 0.5,
                     "speed": 1.2,
                     "similarity_boost": 0.5,
-                    "clone_strength": 0.5
+                    "clone_strength": 0.5,
+                    "gain_db": 9.99
                 }
             ],
             "stability": 9.99,
             "speed": 9.99,
             "similarity_boost": 9.99,
             "clone_strength": 9.99,
+            "gain_db": 9.99,
             "pronunciation_dictionary_locators": [
                 {
                     "pronunciation_dictionary_id": "value",
@@ -92718,13 +94034,15 @@ fn tts_round_trips_through_serde() {
                 "stability": 0.5,
                 "speed": 1.2,
                 "similarity_boost": 0.5,
-                "clone_strength": 0.5
+                "clone_strength": 0.5,
+                "gain_db": 9.99
             }
         ],
         "stability": 9.99,
         "speed": 9.99,
         "similarity_boost": 9.99,
         "clone_strength": 9.99,
+        "gain_db": 9.99,
         "pronunciation_dictionary_locators": [
             {
                 "pronunciation_dictionary_id": "value",
@@ -92754,7 +94072,8 @@ fn supported_voices_item_round_trips_through_serde() {
         "stability": 0.5,
         "speed": 1.2,
         "similarity_boost": 0.5,
-        "clone_strength": 0.5
+        "clone_strength": 0.5,
+        "gain_db": 9.99
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -94894,6 +96213,103 @@ fn body_text_to_dialogue_full_with_timestamps_apply_text_normalization_variants_
     let decoded: BodyTextToDialogueFullWithTimestampsApplyTextNormalization =
         serde_json::from_value(unrecognized.clone())
             .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn speech_to_speech_request_voice_changer_mode_variants_round_trip_through_serde() {
+    let cases: Vec<(SpeechToSpeechRequestVoiceChangerMode, serde_json::Value)> = vec![
+        (
+            SpeechToSpeechRequestVoiceChangerMode::Speech,
+            serde_json::from_str::<serde_json::Value>(r#""speech""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            SpeechToSpeechRequestVoiceChangerMode::Singing,
+            serde_json::from_str::<serde_json::Value>(r#""singing""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: SpeechToSpeechRequestVoiceChangerMode =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: SpeechToSpeechRequestVoiceChangerMode =
+        serde_json::from_value(unrecognized.clone())
+            .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn speech_to_speech_request_target_accent_variants_round_trip_through_serde() {
+    let cases: Vec<(SpeechToSpeechRequestTargetAccent, serde_json::Value)> = vec![
+        (
+            SpeechToSpeechRequestTargetAccent::American,
+            serde_json::from_str::<serde_json::Value>(r#""american""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            SpeechToSpeechRequestTargetAccent::British,
+            serde_json::from_str::<serde_json::Value>(r#""british""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            SpeechToSpeechRequestTargetAccent::Australian,
+            serde_json::from_str::<serde_json::Value>(r#""australian""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            SpeechToSpeechRequestTargetAccent::Canadian,
+            serde_json::from_str::<serde_json::Value>(r#""canadian""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            SpeechToSpeechRequestTargetAccent::Indian,
+            serde_json::from_str::<serde_json::Value>(r#""indian""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            SpeechToSpeechRequestTargetAccent::Nigerian,
+            serde_json::from_str::<serde_json::Value>(r#""nigerian""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            SpeechToSpeechRequestTargetAccent::Scottish,
+            serde_json::from_str::<serde_json::Value>(r#""scottish""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            SpeechToSpeechRequestTargetAccent::SouthAfrican,
+            serde_json::from_str::<serde_json::Value>(r#""south_african""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: SpeechToSpeechRequestTargetAccent =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: SpeechToSpeechRequestTargetAccent = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
     assert_eq!(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),
         unrecognized,
@@ -99467,6 +100883,36 @@ fn audit_activity_name_variants_round_trip_through_serde() {
                 .expect("fixture is valid JSON"),
         ),
         (
+            AuditActivityName::ElevenAiAccountCreated,
+            serde_json::from_str::<serde_json::Value>(r#""ElevenAI Account Created""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            AuditActivityName::ElevenAiMeetingAccessUpdated,
+            serde_json::from_str::<serde_json::Value>(r#""ElevenAI Meeting Access Updated""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            AuditActivityName::ElevenAiMeetingAutoShared,
+            serde_json::from_str::<serde_json::Value>(r#""ElevenAI Meeting Auto Shared""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            AuditActivityName::ElevenAiMeetingPublished,
+            serde_json::from_str::<serde_json::Value>(r#""ElevenAI Meeting Published""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            AuditActivityName::ElevenAiMeetingShareLinkRotated,
+            serde_json::from_str::<serde_json::Value>(r#""ElevenAI Meeting Share Link Rotated""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            AuditActivityName::ElevenAiMeetingUnpublished,
+            serde_json::from_str::<serde_json::Value>(r#""ElevenAI Meeting Unpublished""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
             AuditActivityName::EncryptionKeyDeleted,
             serde_json::from_str::<serde_json::Value>(r#""Encryption Key Deleted""#)
                 .expect("fixture is valid JSON"),
@@ -102227,6 +103673,16 @@ fn guardrail_type_variants_round_trip_through_serde() {
                 .expect("fixture is valid JSON"),
         ),
         (
+            GuardrailType::SyntheticVoice,
+            serde_json::from_str::<serde_json::Value>(r#""synthetic_voice""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            GuardrailType::HumanVoice,
+            serde_json::from_str::<serde_json::Value>(r#""human_voice""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
             GuardrailType::Guardrail,
             serde_json::from_str::<serde_json::Value>(r#""guardrail""#)
                 .expect("fixture is valid JSON"),
@@ -103345,6 +104801,137 @@ fn agent_definition_source_variants_round_trip_through_serde() {
 }
 
 #[test]
+fn post_call_webhook_delivery_status_variants_round_trip_through_serde() {
+    let cases: Vec<(PostCallWebhookDeliveryStatus, serde_json::Value)> = vec![
+        (
+            PostCallWebhookDeliveryStatus::Delivered,
+            serde_json::from_str::<serde_json::Value>(r#""delivered""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryStatus::Retrying,
+            serde_json::from_str::<serde_json::Value>(r#""retrying""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryStatus::Failed,
+            serde_json::from_str::<serde_json::Value>(r#""failed""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryStatus::Skipped,
+            serde_json::from_str::<serde_json::Value>(r#""skipped""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: PostCallWebhookDeliveryStatus =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: PostCallWebhookDeliveryStatus = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn post_call_webhook_delivery_reason_variants_round_trip_through_serde() {
+    let cases: Vec<(PostCallWebhookDeliveryReason, serde_json::Value)> = vec![
+        (
+            PostCallWebhookDeliveryReason::NotConfigured,
+            serde_json::from_str::<serde_json::Value>(r#""not_configured""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::WebhookDisabled,
+            serde_json::from_str::<serde_json::Value>(r#""webhook_disabled""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::WebhookAutoDisabled,
+            serde_json::from_str::<serde_json::Value>(r#""webhook_auto_disabled""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::WebhookNotFound,
+            serde_json::from_str::<serde_json::Value>(r#""webhook_not_found""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::ConfigurationError,
+            serde_json::from_str::<serde_json::Value>(r#""configuration_error""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::RedactionFailed,
+            serde_json::from_str::<serde_json::Value>(r#""redaction_failed""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::PersistentSession,
+            serde_json::from_str::<serde_json::Value>(r#""persistent_session""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::NoAudio,
+            serde_json::from_str::<serde_json::Value>(r#""no_audio""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::InternalError,
+            serde_json::from_str::<serde_json::Value>(r#""internal_error""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::Timeout,
+            serde_json::from_str::<serde_json::Value>(r#""timeout""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::ConnectionError,
+            serde_json::from_str::<serde_json::Value>(r#""connection_error""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::HttpError,
+            serde_json::from_str::<serde_json::Value>(r#""http_error""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PostCallWebhookDeliveryReason::RetryQueueFull,
+            serde_json::from_str::<serde_json::Value>(r#""retry_queue_full""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: PostCallWebhookDeliveryReason =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: PostCallWebhookDeliveryReason = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
 fn criteria_scoring_mode_variants_round_trip_through_serde() {
     let cases: Vec<(CriteriaScoringMode, serde_json::Value)> = vec![
         (
@@ -103912,6 +105499,31 @@ fn knowledge_base_tool_status_variants_round_trip_through_serde() {
 
     let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
     let decoded: KnowledgeBaseToolStatus = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn knowledge_base_document_entry_type_variants_round_trip_through_serde() {
+    let cases: Vec<(KnowledgeBaseDocumentEntryType, serde_json::Value)> = vec![(
+        KnowledgeBaseDocumentEntryType::Document,
+        serde_json::from_str::<serde_json::Value>(r#""document""#).expect("fixture is valid JSON"),
+    )];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: KnowledgeBaseDocumentEntryType =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: KnowledgeBaseDocumentEntryType = serde_json::from_value(unrecognized.clone())
         .expect("an unrecognized value should fall through to the catch-all variant");
     assert_eq!(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),
@@ -104760,31 +106372,6 @@ fn twilio_answered_by_variants_round_trip_through_serde() {
 
     let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
     let decoded: TwilioAnsweredBy = serde_json::from_value(unrecognized.clone())
-        .expect("an unrecognized value should fall through to the catch-all variant");
-    assert_eq!(
-        serde_json::to_value(&decoded).expect("catch-all should serialize"),
-        unrecognized,
-    );
-}
-
-#[test]
-fn whats_app_template_document_param_type_variants_round_trip_through_serde() {
-    let cases: Vec<(WhatsAppTemplateDocumentParamType, serde_json::Value)> = vec![(
-        WhatsAppTemplateDocumentParamType::Document,
-        serde_json::from_str::<serde_json::Value>(r#""document""#).expect("fixture is valid JSON"),
-    )];
-    for (variant, wire) in cases {
-        assert_eq!(
-            serde_json::to_value(&variant).expect("variant should serialize"),
-            wire,
-        );
-        let decoded: WhatsAppTemplateDocumentParamType =
-            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
-        assert_eq!(decoded, variant);
-    }
-
-    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
-    let decoded: WhatsAppTemplateDocumentParamType = serde_json::from_value(unrecognized.clone())
         .expect("an unrecognized value should fall through to the catch-all variant");
     assert_eq!(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),
@@ -105649,6 +107236,37 @@ fn self_subagent_execution_mode_variants_round_trip_through_serde() {
 
     let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
     let decoded: SelfSubagentExecutionMode = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn pre_tool_speech_variants_round_trip_through_serde() {
+    let cases: Vec<(PreToolSpeech, serde_json::Value)> = vec![
+        (
+            PreToolSpeech::Force,
+            serde_json::from_str::<serde_json::Value>(r#""force""#).expect("fixture is valid JSON"),
+        ),
+        (
+            PreToolSpeech::Off,
+            serde_json::from_str::<serde_json::Value>(r#""off""#).expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: PreToolSpeech =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: PreToolSpeech = serde_json::from_value(unrecognized.clone())
         .expect("an unrecognized value should fall through to the catch-all variant");
     assert_eq!(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),
@@ -111358,6 +112976,81 @@ fn attention_status_variants_round_trip_through_serde() {
 }
 
 #[test]
+fn kty_variants_round_trip_through_serde() {
+    let cases: Vec<(Kty, serde_json::Value)> = vec![(
+        Kty::Akp,
+        serde_json::from_str::<serde_json::Value>(r#""AKP""#).expect("fixture is valid JSON"),
+    )];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: Kty =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: Kty = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn alg_variants_round_trip_through_serde() {
+    let cases: Vec<(Alg, serde_json::Value)> = vec![(
+        Alg::MlDsa44,
+        serde_json::from_str::<serde_json::Value>(r#""ML-DSA-44""#).expect("fixture is valid JSON"),
+    )];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: Alg =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: Alg = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn use__variants_round_trip_through_serde() {
+    let cases: Vec<(Use_, serde_json::Value)> = vec![(
+        Use_::Sig,
+        serde_json::from_str::<serde_json::Value>(r#""sig""#).expect("fixture is valid JSON"),
+    )];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: Use_ =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: Use_ = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
 fn environment_variable_response_type_variants_round_trip_through_serde() {
     let cases: Vec<(EnvironmentVariableResponseType, serde_json::Value)> = vec![
         (
@@ -111721,6 +113414,32 @@ fn ticket_deleted_event_response_type_variants_round_trip_through_serde() {
 }
 
 #[test]
+fn ticket_archived_event_response_type_variants_round_trip_through_serde() {
+    let cases: Vec<(TicketArchivedEventResponseType, serde_json::Value)> = vec![(
+        TicketArchivedEventResponseType::TicketArchived,
+        serde_json::from_str::<serde_json::Value>(r#""ticket_archived""#)
+            .expect("fixture is valid JSON"),
+    )];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: TicketArchivedEventResponseType =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: TicketArchivedEventResponseType = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
 fn ticket_assignee_changed_event_response_type_variants_round_trip_through_serde() {
     let cases: Vec<(TicketAssigneeChangedEventResponseType, serde_json::Value)> = vec![(
         TicketAssigneeChangedEventResponseType::AssigneeChanged,
@@ -111937,6 +113656,23 @@ fn ticket_tag_ids_changed_event_response_type_variants_round_trip_through_serde(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),
         unrecognized,
     );
+}
+
+#[test]
+fn archived_variants_round_trip_through_serde() {
+    let cases: Vec<(Archived, serde_json::Value)> = vec![(
+        Archived::True_,
+        serde_json::from_str::<serde_json::Value>(r#"true"#).expect("fixture is valid JSON"),
+    )];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: Archived =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
 }
 
 #[test]
@@ -114571,6 +116307,91 @@ fn metronome_usage_column_filter_operation_variants_round_trip_through_serde() {
 }
 
 #[test]
+fn usage_channel_variants_round_trip_through_serde() {
+    let cases: Vec<(UsageChannel, serde_json::Value)> = vec![
+        (
+            UsageChannel::Phone,
+            serde_json::from_str::<serde_json::Value>(r#""phone""#).expect("fixture is valid JSON"),
+        ),
+        (
+            UsageChannel::WebVoice,
+            serde_json::from_str::<serde_json::Value>(r#""web_voice""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            UsageChannel::HumanFirst,
+            serde_json::from_str::<serde_json::Value>(r#""human_first""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            UsageChannel::ChatMessage,
+            serde_json::from_str::<serde_json::Value>(r#""chat_message""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: UsageChannel =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: UsageChannel = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn llm_charge_type_variants_round_trip_through_serde() {
+    let cases: Vec<(LlmChargeType, serde_json::Value)> = vec![
+        (
+            LlmChargeType::LlmInputTokens,
+            serde_json::from_str::<serde_json::Value>(r#""llm_input_tokens""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LlmChargeType::LlmOutputTokens,
+            serde_json::from_str::<serde_json::Value>(r#""llm_output_tokens""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LlmChargeType::LlmInputCacheReadTokens,
+            serde_json::from_str::<serde_json::Value>(r#""llm_input_cache_read_tokens""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LlmChargeType::LlmInputCacheWriteTokens,
+            serde_json::from_str::<serde_json::Value>(r#""llm_input_cache_write_tokens""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: LlmChargeType =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: LlmChargeType = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
 fn body_list_api_requests_v1_workspace_analytics_requests_post_sort_variants_round_trip_through_serde(
 ) {
     let cases: Vec<(
@@ -115475,6 +117296,62 @@ fn ingest_failure_variants_round_trip_through_serde() {
 }
 
 #[test]
+fn reception_grant_reason_variants_round_trip_through_serde() {
+    let cases: Vec<(ReceptionGrantReason, serde_json::Value)> = vec![
+        (
+            ReceptionGrantReason::NewSubscription,
+            serde_json::from_str::<serde_json::Value>(r#""new_subscription""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionGrantReason::Renewal,
+            serde_json::from_str::<serde_json::Value>(r#""renewal""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionGrantReason::TierChange,
+            serde_json::from_str::<serde_json::Value>(r#""tier_change""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionGrantReason::AnnualRefresh,
+            serde_json::from_str::<serde_json::Value>(r#""annual_refresh""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionGrantReason::Trial,
+            serde_json::from_str::<serde_json::Value>(r#""trial""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionGrantReason::Admin,
+            serde_json::from_str::<serde_json::Value>(r#""admin""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionGrantReason::SubscriptionEnded,
+            serde_json::from_str::<serde_json::Value>(r#""subscription_ended""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: ReceptionGrantReason =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: ReceptionGrantReason = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
 fn reseller_workspace_sort_variants_round_trip_through_serde() {
     let cases: Vec<(ResellerWorkspaceSort, serde_json::Value)> = vec![
         (
@@ -116164,6 +118041,42 @@ fn text_to_dialogue_multi_context_realtime_apply_text_normalization_variants_rou
 }
 
 #[test]
+fn auth_scheme_variants_round_trip_through_serde() {
+    let cases: Vec<(AuthScheme, serde_json::Value)> = vec![
+        (
+            AuthScheme::MlDsa44,
+            serde_json::from_str::<serde_json::Value>(r#""ml-dsa-44""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            AuthScheme::Hs256,
+            serde_json::from_str::<serde_json::Value>(r#""hs256""#).expect("fixture is valid JSON"),
+        ),
+        (
+            AuthScheme::None,
+            serde_json::from_str::<serde_json::Value>(r#""none""#).expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: AuthScheme =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: AuthScheme = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
 fn speech_to_text_realtime_model_id_variants_round_trip_through_serde() {
     let cases: Vec<(SpeechToTextRealtimeModelId, serde_json::Value)> = vec![
         (
@@ -116266,6 +118179,32 @@ fn speech_to_text_realtime_entity_redaction_mode_variants_round_trip_through_ser
     let decoded: SpeechToTextRealtimeEntityRedactionMode =
         serde_json::from_value(unrecognized.clone())
             .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn update_keyterms_message_type_variants_round_trip_through_serde() {
+    let cases: Vec<(UpdateKeytermsMessageType, serde_json::Value)> = vec![(
+        UpdateKeytermsMessageType::UpdateKeyterms,
+        serde_json::from_str::<serde_json::Value>(r#""update_keyterms""#)
+            .expect("fixture is valid JSON"),
+    )];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: UpdateKeytermsMessageType =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: UpdateKeytermsMessageType = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
     assert_eq!(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),
         unrecognized,

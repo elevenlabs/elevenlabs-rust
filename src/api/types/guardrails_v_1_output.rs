@@ -8,6 +8,12 @@ pub struct GuardrailsV1Output {
     pub focus: Option<FocusGuardrail>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub prompt_injection: Option<PromptInjectionGuardrail>,
+    /// Flags caller audio as synthetic. There is no configurable trigger action.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub synthetic_voice: Option<SyntheticVoiceGuardrail>,
+    /// Flags caller audio as human. There is no configurable trigger action.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub human_voice: Option<HumanVoiceGuardrail>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub content: Option<ContentGuardrailOutput>,
     /// Container for custom guardrails, matching ModerationGuardrail pattern
@@ -27,6 +33,8 @@ pub struct GuardrailsV1OutputBuilder {
     version: Option<GuardrailsV1InputVersion>,
     focus: Option<FocusGuardrail>,
     prompt_injection: Option<PromptInjectionGuardrail>,
+    synthetic_voice: Option<SyntheticVoiceGuardrail>,
+    human_voice: Option<HumanVoiceGuardrail>,
     content: Option<ContentGuardrailOutput>,
     custom: Option<CustomGuardrailOutput>,
 }
@@ -47,6 +55,16 @@ impl GuardrailsV1OutputBuilder {
         self
     }
 
+    pub fn synthetic_voice(mut self, value: SyntheticVoiceGuardrail) -> Self {
+        self.synthetic_voice = Some(value);
+        self
+    }
+
+    pub fn human_voice(mut self, value: HumanVoiceGuardrail) -> Self {
+        self.human_voice = Some(value);
+        self
+    }
+
     pub fn content(mut self, value: ContentGuardrailOutput) -> Self {
         self.content = Some(value);
         self
@@ -63,6 +81,8 @@ impl GuardrailsV1OutputBuilder {
             version: self.version,
             focus: self.focus,
             prompt_injection: self.prompt_injection,
+            synthetic_voice: self.synthetic_voice,
+            human_voice: self.human_voice,
             content: self.content,
             custom: self.custom,
         })

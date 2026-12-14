@@ -154,6 +154,7 @@ pub struct ConfigManager {
     locations: RwLock<ClientConfig>,
     business_profile: RwLock<ClientConfig>,
     knowledge_sources: RwLock<ClientConfig>,
+    billing_periods: RwLock<ClientConfig>,
     workspaces: RwLock<ClientConfig>,
     team: RwLock<ClientConfig>,
     subscriptions: RwLock<ClientConfig>,
@@ -321,6 +322,7 @@ impl ConfigManager {
             locations: RwLock::new(config.clone()),
             business_profile: RwLock::new(config.clone()),
             knowledge_sources: RwLock::new(config.clone()),
+            billing_periods: RwLock::new(config.clone()),
             workspaces: RwLock::new(config.clone()),
             team: RwLock::new(config.clone()),
             subscriptions: RwLock::new(config.clone()),
@@ -914,6 +916,10 @@ impl ConfigManager {
         read_or_recover(&self.knowledge_sources).clone()
     }
 
+    pub fn get_billing_periods_config(&self) -> ClientConfig {
+        read_or_recover(&self.billing_periods).clone()
+    }
+
     pub fn get_workspaces_config(&self) -> ClientConfig {
         read_or_recover(&self.workspaces).clone()
     }
@@ -1131,6 +1137,7 @@ impl ConfigManager {
         write_or_recover(&self.locations).base_url = val.clone();
         write_or_recover(&self.business_profile).base_url = val.clone();
         write_or_recover(&self.knowledge_sources).base_url = val.clone();
+        write_or_recover(&self.billing_periods).base_url = val.clone();
         write_or_recover(&self.workspaces).base_url = val.clone();
         write_or_recover(&self.team).base_url = val.clone();
         write_or_recover(&self.subscriptions).base_url = val.clone();
@@ -1297,6 +1304,7 @@ impl ConfigManager {
         write_or_recover(&self.locations).timeout = val.clone();
         write_or_recover(&self.business_profile).timeout = val.clone();
         write_or_recover(&self.knowledge_sources).timeout = val.clone();
+        write_or_recover(&self.billing_periods).timeout = val.clone();
         write_or_recover(&self.workspaces).timeout = val.clone();
         write_or_recover(&self.team).timeout = val.clone();
         write_or_recover(&self.subscriptions).timeout = val.clone();
@@ -1463,6 +1471,7 @@ impl ConfigManager {
         write_or_recover(&self.locations).api_key = val.clone();
         write_or_recover(&self.business_profile).api_key = val.clone();
         write_or_recover(&self.knowledge_sources).api_key = val.clone();
+        write_or_recover(&self.billing_periods).api_key = val.clone();
         write_or_recover(&self.workspaces).api_key = val.clone();
         write_or_recover(&self.team).api_key = val.clone();
         write_or_recover(&self.subscriptions).api_key = val.clone();
@@ -3198,6 +3207,18 @@ impl ConfigManager {
 
     pub(crate) fn set_knowledge_sources_api_key(&self, api_key: impl Into<String>) {
         write_or_recover(&self.knowledge_sources).api_key = Some(api_key.into());
+    }
+
+    pub(crate) fn set_billing_periods_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.billing_periods).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_billing_periods_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.billing_periods).timeout = timeout;
+    }
+
+    pub(crate) fn set_billing_periods_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.billing_periods).api_key = Some(api_key.into());
     }
 
     pub(crate) fn set_workspaces_base_url(&self, base_url: impl Into<String>) {

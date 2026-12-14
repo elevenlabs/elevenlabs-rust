@@ -3,7 +3,7 @@ pub use crate::prelude::*;
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub struct WhatsAppTemplateDocumentParam {
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub r#type: Option<WhatsAppTemplateDocumentParamType>,
+    pub r#type: Option<KnowledgeBaseDocumentEntryType>,
     pub document: WhatsAppTemplateDocumentParamDetails,
 }
 
@@ -16,12 +16,12 @@ impl WhatsAppTemplateDocumentParam {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct WhatsAppTemplateDocumentParamBuilder {
-    r#type: Option<WhatsAppTemplateDocumentParamType>,
+    r#type: Option<KnowledgeBaseDocumentEntryType>,
     document: Option<WhatsAppTemplateDocumentParamDetails>,
 }
 
 impl WhatsAppTemplateDocumentParamBuilder {
-    pub fn r#type(mut self, value: WhatsAppTemplateDocumentParamType) -> Self {
+    pub fn r#type(mut self, value: KnowledgeBaseDocumentEntryType) -> Self {
         self.r#type = Some(value);
         self
     }

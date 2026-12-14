@@ -106,7 +106,8 @@ async fn create_sends_the_real_wire_request() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -267,7 +268,8 @@ async fn create_sends_the_real_wire_request() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -522,7 +524,8 @@ async fn create_surfaces_the_declared_422() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -683,7 +686,8 @@ async fn create_surfaces_the_declared_422() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -1039,7 +1043,8 @@ async fn get_sends_the_real_wire_request() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -1200,7 +1205,8 @@ async fn get_sends_the_real_wire_request() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -1494,7 +1500,8 @@ async fn update_sends_the_real_wire_request() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -1655,7 +1662,8 @@ async fn update_sends_the_real_wire_request() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -1842,7 +1850,8 @@ async fn update_sends_the_real_wire_request() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -2003,7 +2012,8 @@ async fn update_sends_the_real_wire_request() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [
@@ -2258,7 +2268,8 @@ async fn update_surfaces_the_declared_422() {
                         "convai_asr_provider": "value",
                         "convai_tts_model": "value",
                         "convai_tts_cascade": "value",
-                        "voice_id": "value"
+                        "voice_id": "value",
+                        "language": "value"
                     },
                     "rag_retrieval_info": {
                         "chunks": [
@@ -2419,7 +2430,8 @@ async fn update_surfaces_the_declared_422() {
                     "convai_asr_provider": "value",
                     "convai_tts_model": "value",
                     "convai_tts_cascade": "value",
-                    "voice_id": "value"
+                    "voice_id": "value",
+                    "language": "value"
                 },
                 "rag_retrieval_info": {
                     "chunks": [

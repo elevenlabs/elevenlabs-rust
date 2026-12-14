@@ -41,15 +41,15 @@ impl CaptchaClient {
     ///
     /// # Returns
     ///
-    /// Successful Response
+    /// The captcha image for PVC voice verification.
     pub async fn get(
         &self,
         voice_id: &str,
         options: Option<RequestOptions>,
-    ) -> Result<(), crate::error::ApiError> {
+    ) -> Result<crate::core::ByteStream, crate::error::ApiError> {
         let url = format!("/v1/voices/pvc/{}/captcha", voice_id);
 
-        let mut request = self.http_client.get(url);
+        let mut request = self.http_client.stream_request(reqwest::Method::GET, url);
         if let Some(opts) = &options {
             for (key, value) in &opts.additional_headers {
                 request = request.header(key.as_str(), value.as_str());
@@ -96,8 +96,8 @@ impl CaptchaClient {
             ));
         }
 
-        let _ = response;
-        Ok(())
+        let result = crate::core::ByteStream::new(response);
+        Ok(result)
     }
 
     /// Verify Pvc Voice Captcha

@@ -25,6 +25,9 @@ pub struct SpeechEngineResponse {
     pub call_limits: AgentCallLimits,
     #[serde(default)]
     pub auth: SpeechEngineAuthConfig,
+    /// Public verification metadata for authenticating inbound Speech Engine connections from ElevenLabs.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub upstream_auth: Option<SpeechEngineUpstreamAuthConfig>,
     /// ISO language code used by the speech engine (e.g. 'en')
     #[serde(default)]
     pub language: String,
@@ -63,6 +66,7 @@ pub struct SpeechEngineResponseBuilder {
     privacy: Option<PrivacyConfigOutput>,
     call_limits: Option<AgentCallLimits>,
     auth: Option<SpeechEngineAuthConfig>,
+    upstream_auth: Option<SpeechEngineUpstreamAuthConfig>,
     language: Option<String>,
     cascade_timeout_seconds: Option<f64>,
     tags: Option<Vec<String>>,
@@ -124,6 +128,11 @@ impl SpeechEngineResponseBuilder {
 
     pub fn auth(mut self, value: SpeechEngineAuthConfig) -> Self {
         self.auth = Some(value);
+        self
+    }
+
+    pub fn upstream_auth(mut self, value: SpeechEngineUpstreamAuthConfig) -> Self {
+        self.upstream_auth = Some(value);
         self
     }
 
@@ -198,6 +207,7 @@ impl SpeechEngineResponseBuilder {
                 .call_limits
                 .ok_or_else(|| BuildError::missing_field("call_limits"))?,
             auth: self.auth.ok_or_else(|| BuildError::missing_field("auth"))?,
+            upstream_auth: self.upstream_auth,
             language: self
                 .language
                 .ok_or_else(|| BuildError::missing_field("language"))?,

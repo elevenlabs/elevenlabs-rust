@@ -1,10 +1,73 @@
 pub use crate::prelude::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq, Hash)]
 #[serde(untagged)]
 pub enum SendAudioChunk {
     InputAudioChunk(InputAudioChunk),
     UpdateKeyterms(UpdateKeyterms),
+}
+
+impl<'de> serde::Deserialize<'de> for SendAudioChunk {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = <serde_json::Value as serde::Deserialize>::deserialize(deserializer)?;
+        let matching_keys = |keys: &[&str]| {
+            value
+                .as_object()
+                .map(|object| {
+                    object
+                        .keys()
+                        .filter(|key| keys.contains(&key.as_str()))
+                        .count()
+                })
+                .unwrap_or(0)
+        };
+
+        let mut matched_literal = false;
+
+        if value
+            .get("message_type")
+            .and_then(serde_json::Value::as_str)
+            == Some("update_keyterms")
+        {
+            matched_literal = true;
+            if let Ok(parsed) = serde_json::from_value::<UpdateKeyterms>(value.clone()) {
+                let best = matching_keys(&["message_type", "keyterms"]);
+                let mut chosen = None;
+                let score = matching_keys(&[
+                    "message_type",
+                    "audio_base_64",
+                    "commit",
+                    "previous_text",
+                    "keyterm_library",
+                ]);
+                if score > best {
+                    if let Ok(alternative) =
+                        serde_json::from_value::<InputAudioChunk>(value.clone())
+                    {
+                        chosen = Some(Self::InputAudioChunk(alternative));
+                    }
+                }
+                return Ok(chosen.unwrap_or(Self::UpdateKeyterms(parsed)));
+            }
+        }
+
+        if !matched_literal {
+            if let Ok(parsed) = serde_json::from_value::<InputAudioChunk>(value.clone()) {
+                return Ok(Self::InputAudioChunk(parsed));
+            }
+
+            if let Ok(parsed) = serde_json::from_value::<UpdateKeyterms>(value.clone()) {
+                return Ok(Self::UpdateKeyterms(parsed));
+            }
+        }
+
+        Err(serde::de::Error::custom(
+            "data did not match any variant of untagged enum SendAudioChunk",
+        ))
+    }
 }
 
 impl SendAudioChunk {

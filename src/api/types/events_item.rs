@@ -7,6 +7,7 @@ pub enum EventsItem {
     TicketMessageEventResponse(TicketMessageEventResponse),
     TicketCreatedEventResponse(TicketCreatedEventResponse),
     TicketDeletedEventResponse(TicketDeletedEventResponse),
+    TicketArchivedEventResponse(TicketArchivedEventResponse),
     TicketAssigneeChangedEventResponse(TicketAssigneeChangedEventResponse),
     TicketSecondaryAssigneeChangedEventResponse(TicketSecondaryAssigneeChangedEventResponse),
     TicketSubscribersChangedEventResponse(TicketSubscribersChangedEventResponse),
@@ -52,6 +53,14 @@ impl<'de> serde::Deserialize<'de> for EventsItem {
             if let Ok(parsed) = serde_json::from_value::<TicketDeletedEventResponse>(value.clone())
             {
                 return Ok(Self::TicketDeletedEventResponse(parsed));
+            }
+        }
+
+        if value.get("type").and_then(serde_json::Value::as_str) == Some("ticket_archived") {
+            matched_literal = true;
+            if let Ok(parsed) = serde_json::from_value::<TicketArchivedEventResponse>(value.clone())
+            {
+                return Ok(Self::TicketArchivedEventResponse(parsed));
             }
         }
 
@@ -147,6 +156,11 @@ impl<'de> serde::Deserialize<'de> for EventsItem {
             if let Ok(parsed) = serde_json::from_value::<TicketDeletedEventResponse>(value.clone())
             {
                 return Ok(Self::TicketDeletedEventResponse(parsed));
+            }
+
+            if let Ok(parsed) = serde_json::from_value::<TicketArchivedEventResponse>(value.clone())
+            {
+                return Ok(Self::TicketArchivedEventResponse(parsed));
             }
 
             if let Ok(parsed) =
@@ -257,6 +271,24 @@ impl EventsItem {
     pub fn into_ticket_deleted_event_response(self) -> Option<TicketDeletedEventResponse> {
         match self {
             Self::TicketDeletedEventResponse(value) => Some(value),
+            _ => None,
+        }
+    }
+
+    pub fn is_ticket_archived_event_response(&self) -> bool {
+        matches!(self, Self::TicketArchivedEventResponse(_))
+    }
+
+    pub fn as_ticket_archived_event_response(&self) -> Option<&TicketArchivedEventResponse> {
+        match self {
+            Self::TicketArchivedEventResponse(value) => Some(value),
+            _ => None,
+        }
+    }
+
+    pub fn into_ticket_archived_event_response(self) -> Option<TicketArchivedEventResponse> {
+        match self {
+            Self::TicketArchivedEventResponse(value) => Some(value),
             _ => None,
         }
     }
@@ -470,6 +502,11 @@ impl fmt::Display for EventsItem {
                 serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))
             ),
             Self::TicketDeletedEventResponse(value) => write!(
+                f,
+                "{}",
+                serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))
+            ),
+            Self::TicketArchivedEventResponse(value) => write!(
                 f,
                 "{}",
                 serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))
