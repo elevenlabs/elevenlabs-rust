@@ -52,13 +52,15 @@ async fn outbound_call_sends_the_real_wire_request() {
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",
@@ -236,13 +238,15 @@ async fn outbound_call_surfaces_the_declared_422() {
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "stability": 9.99,
                     "speed": 9.99,
                     "similarity_boost": 9.99,
                     "clone_strength": 9.99,
+                    "gain_db": 9.99,
                     "pronunciation_dictionary_locators": [
                         {
                             "pronunciation_dictionary_id": "value",

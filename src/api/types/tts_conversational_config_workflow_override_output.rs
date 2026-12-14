@@ -43,6 +43,11 @@ pub struct TtsConversationalConfigWorkflowOverrideOutput {
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::float::option")]
     pub clone_strength: Option<f64>,
+    /// The gain in dB for generated speech
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::float::option")]
+    pub gain_db: Option<f64>,
     /// Method for converting numbers to words before converting text to speech. If set to SYSTEM_PROMPT, the system prompt will be updated to include normalization instructions. If set to ELEVENLABS, the text will be normalized after generation, incurring slight additional latency.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub text_normalisation_type: Option<TextNormalisationType>,
@@ -78,6 +83,7 @@ pub struct TtsConversationalConfigWorkflowOverrideOutputBuilder {
     speed: Option<f64>,
     similarity_boost: Option<f64>,
     clone_strength: Option<f64>,
+    gain_db: Option<f64>,
     text_normalisation_type: Option<TextNormalisationType>,
     pronunciation_dictionary_locators: Option<Vec<PydanticPronunciationDictionaryVersionLocator>>,
     enable_phoneme_tags: Option<bool>,
@@ -140,6 +146,11 @@ impl TtsConversationalConfigWorkflowOverrideOutputBuilder {
         self
     }
 
+    pub fn gain_db(mut self, value: f64) -> Self {
+        self.gain_db = Some(value);
+        self
+    }
+
     pub fn text_normalisation_type(mut self, value: TextNormalisationType) -> Self {
         self.text_normalisation_type = Some(value);
         self
@@ -177,6 +188,7 @@ impl TtsConversationalConfigWorkflowOverrideOutputBuilder {
             speed: self.speed,
             similarity_boost: self.similarity_boost,
             clone_strength: self.clone_strength,
+            gain_db: self.gain_db,
             text_normalisation_type: self.text_normalisation_type,
             pronunciation_dictionary_locators: self.pronunciation_dictionary_locators,
             enable_phoneme_tags: self.enable_phoneme_tags,

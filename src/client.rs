@@ -22,6 +22,7 @@ use crate::api::AuthConnectionsClient;
 use crate::api::AvatarClient;
 use crate::api::BatchCallsClient;
 use crate::api::BillingClient;
+use crate::api::BillingPeriodsClient;
 use crate::api::BranchesClient;
 use crate::api::BulkOperationsClient;
 use crate::api::BusinessProfileClient;
@@ -309,6 +310,7 @@ pub struct ApiClient {
     pub locations: LocationsClient,
     pub business_profile: BusinessProfileClient,
     pub knowledge_sources: KnowledgeSourcesClient,
+    pub billing_periods: BillingPeriodsClient,
     pub workspaces: WorkspacesClient,
     pub team: TeamClient,
     pub subscriptions: SubscriptionsClient,
@@ -522,6 +524,8 @@ impl ApiClient {
             BusinessProfileClient::with_shared(http_client.clone(), config_manager.clone());
         let knowledge_sources =
             KnowledgeSourcesClient::with_shared(http_client.clone(), config_manager.clone());
+        let billing_periods =
+            BillingPeriodsClient::with_shared(http_client.clone(), config_manager.clone());
         let workspaces = WorkspacesClient::with_shared(http_client.clone(), config_manager.clone());
         let team = TeamClient::with_shared(http_client.clone(), config_manager.clone());
         let subscriptions =
@@ -690,6 +694,7 @@ impl ApiClient {
             locations,
             business_profile,
             knowledge_sources,
+            billing_periods,
             workspaces,
             team,
             subscriptions,
