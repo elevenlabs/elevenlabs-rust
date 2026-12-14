@@ -32,6 +32,11 @@ pub struct Tts {
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::float::option")]
     pub clone_strength: Option<f64>,
+    /// The gain in dB for generated speech
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::float::option")]
+    pub gain_db: Option<f64>,
     /// The pronunciation dictionary locators
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pronunciation_dictionary_locators: Option<Vec<TtsPronunciationDictionaryLocatorsItem>>,
@@ -53,6 +58,7 @@ pub struct TtsBuilder {
     speed: Option<f64>,
     similarity_boost: Option<f64>,
     clone_strength: Option<f64>,
+    gain_db: Option<f64>,
     pronunciation_dictionary_locators: Option<Vec<TtsPronunciationDictionaryLocatorsItem>>,
 }
 
@@ -92,6 +98,11 @@ impl TtsBuilder {
         self
     }
 
+    pub fn gain_db(mut self, value: f64) -> Self {
+        self.gain_db = Some(value);
+        self
+    }
+
     pub fn pronunciation_dictionary_locators(
         mut self,
         value: Vec<TtsPronunciationDictionaryLocatorsItem>,
@@ -110,6 +121,7 @@ impl TtsBuilder {
             speed: self.speed,
             similarity_boost: self.similarity_boost,
             clone_strength: self.clone_strength,
+            gain_db: self.gain_db,
             pronunciation_dictionary_locators: self.pronunciation_dictionary_locators,
         })
     }

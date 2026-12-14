@@ -4,6 +4,12 @@ pub use crate::prelude::*;
 #[serde(tag = "type")]
 #[non_exhaustive]
 pub enum SendUpstreamMessage {
+    #[serde(rename = "init_ack")]
+    InitAck {
+        #[serde(flatten)]
+        data: InitAck,
+    },
+
     #[serde(rename = "agent_response")]
     AgentResponse {
         #[serde(flatten)]
@@ -24,6 +30,24 @@ pub enum SendUpstreamMessage {
 }
 
 impl SendUpstreamMessage {
+    pub fn is_init_ack(&self) -> bool {
+        matches!(self, Self::InitAck { .. })
+    }
+
+    pub fn as_init_ack(&self) -> Option<&InitAck> {
+        match self {
+            Self::InitAck { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_init_ack(self) -> Option<InitAck> {
+        match self {
+            Self::InitAck { data } => Some(data),
+            _ => None,
+        }
+    }
+
     pub fn is_agent_response(&self) -> bool {
         matches!(self, Self::AgentResponse { .. })
     }

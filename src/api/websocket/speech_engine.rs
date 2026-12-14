@@ -67,12 +67,17 @@ impl SpeechEngineClient {
     pub async fn upstream(
         url: &str,
         api_key: Option<&str>,
+        x_eleven_labs_speech_engine_signature: &str,
         x_eleven_labs_speech_engine_authorization: &str,
     ) -> Result<Self, crate::error::ApiError> {
         let mut ws_options = crate::core::websocket::WebSocketOptions::default();
         if let Some(value) = api_key {
             ws_options.set_header("xi-api-key", value);
         }
+        ws_options.set_header(
+            "X-ElevenLabs-Speech-Engine-Signature",
+            x_eleven_labs_speech_engine_signature,
+        );
         ws_options.set_header(
             "X-ElevenLabs-Speech-Engine-Authorization",
             x_eleven_labs_speech_engine_authorization,
@@ -179,9 +184,11 @@ impl SpeechEngineConnector {
     /// Opens the `speech-engine_upstream` channel.
     pub async fn upstream(
         &self,
+        x_eleven_labs_speech_engine_signature: &str,
         x_eleven_labs_speech_engine_authorization: &str,
     ) -> Result<SpeechEngineClient, crate::error::ApiError> {
         self.upstream_with_options(
+            x_eleven_labs_speech_engine_signature,
             x_eleven_labs_speech_engine_authorization,
             crate::core::websocket::WebSocketOptions::default(),
         )
@@ -195,10 +202,15 @@ impl SpeechEngineConnector {
     /// root client, so a later `set_base_url` reaches it.
     pub async fn upstream_with_options(
         &self,
+        x_eleven_labs_speech_engine_signature: &str,
         x_eleven_labs_speech_engine_authorization: &str,
         ws_options: crate::core::websocket::WebSocketOptions,
     ) -> Result<SpeechEngineClient, crate::error::ApiError> {
         let mut ws_options = ws_options;
+        ws_options.set_header(
+            "X-ElevenLabs-Speech-Engine-Signature",
+            x_eleven_labs_speech_engine_signature,
+        );
         ws_options.set_header(
             "X-ElevenLabs-Speech-Engine-Authorization",
             x_eleven_labs_speech_engine_authorization,

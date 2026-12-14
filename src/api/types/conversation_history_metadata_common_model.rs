@@ -70,6 +70,9 @@ pub struct ConversationHistoryMetadataCommonModel {
     pub agent_last_updated_from: Option<AgentDefinitionSource>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub voice_rewards: Option<Vec<ConversationVoiceRewardModel>>,
+    /// Delivery status of each post-call webhook event the conversation's webhook settings send. Unset until the conversation's post-call webhooks run, and for conversations from before this field was added.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub post_call_webhooks: Option<std::collections::HashMap<String, PostCallWebhookDelivery>>,
     /// Total fiat cost of the conversation in USD, i.e. the sum of the LLM price and the non-LLM platform price (the fiat analogue of ``cost``). ``None`` when neither is set (e.g. conversations that predate fiat cost tracking).
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
@@ -115,6 +118,7 @@ pub struct ConversationHistoryMetadataCommonModelBuilder {
     agent_created_from: Option<AgentDefinitionSource>,
     agent_last_updated_from: Option<AgentDefinitionSource>,
     voice_rewards: Option<Vec<ConversationVoiceRewardModel>>,
+    post_call_webhooks: Option<std::collections::HashMap<String, PostCallWebhookDelivery>>,
     cost_fiat: Option<f64>,
 }
 
@@ -267,6 +271,14 @@ impl ConversationHistoryMetadataCommonModelBuilder {
         self
     }
 
+    pub fn post_call_webhooks(
+        mut self,
+        value: std::collections::HashMap<String, PostCallWebhookDelivery>,
+    ) -> Self {
+        self.post_call_webhooks = Some(value);
+        self
+    }
+
     pub fn cost_fiat(mut self, value: f64) -> Self {
         self.cost_fiat = Some(value);
         self
@@ -311,6 +323,7 @@ impl ConversationHistoryMetadataCommonModelBuilder {
             agent_created_from: self.agent_created_from,
             agent_last_updated_from: self.agent_last_updated_from,
             voice_rewards: self.voice_rewards,
+            post_call_webhooks: self.post_call_webhooks,
             cost_fiat: self.cost_fiat,
         })
     }

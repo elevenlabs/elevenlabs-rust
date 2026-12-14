@@ -11,11 +11,14 @@ pub struct ResellerTierEconomics {
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::float::option")]
     pub annual_price_usd: Option<f64>,
-    /// Phone minutes included each month. A web minute draws half a minute, a chat message a tenth.
+    /// Phone minutes included each month. A web minute draws half a minute, a chat message a tenth. 0 when channel_pools is set.
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::float")]
     pub included_minutes_per_month: f64,
-    /// Charged per minute past the included ones. Null for the trial.
+    /// Monthly allowances per channel, in place of the included minutes, counted in minutes or messages, each with its overage price or none for a hard cap. Empty when the tier has included minutes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub channel_pools: Option<Vec<ChannelPool>>,
+    /// Charged per minute past the included ones. Null for the trial and when channel_pools is set.
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::float::option")]
     pub overage_price_per_minute_usd: Option<f64>,
@@ -57,6 +60,7 @@ pub struct ResellerTierEconomicsBuilder {
     monthly_price_usd: Option<f64>,
     annual_price_usd: Option<f64>,
     included_minutes_per_month: Option<f64>,
+    channel_pools: Option<Vec<ChannelPool>>,
     overage_price_per_minute_usd: Option<f64>,
     max_phone_numbers: Option<i64>,
     concurrent_calls: Option<i64>,
@@ -79,6 +83,11 @@ impl ResellerTierEconomicsBuilder {
 
     pub fn included_minutes_per_month(mut self, value: f64) -> Self {
         self.included_minutes_per_month = Some(value);
+        self
+    }
+
+    pub fn channel_pools(mut self, value: Vec<ChannelPool>) -> Self {
+        self.channel_pools = Some(value);
         self
     }
 
@@ -136,6 +145,7 @@ impl ResellerTierEconomicsBuilder {
             included_minutes_per_month: self
                 .included_minutes_per_month
                 .ok_or_else(|| BuildError::missing_field("included_minutes_per_month"))?,
+            channel_pools: self.channel_pools,
             overage_price_per_minute_usd: self.overage_price_per_minute_usd,
             max_phone_numbers: self
                 .max_phone_numbers

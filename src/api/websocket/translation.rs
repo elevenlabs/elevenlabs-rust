@@ -11,6 +11,7 @@ pub struct TranslationConnectOptions {
     pub stt_model_id: Option<crate::api::types::TranslationRealtimeSttModelId>,
     pub apply_text_normalization:
         Option<crate::api::types::BodyTextToDialogueFullWithTimestampsApplyTextNormalization>,
+    pub pronunciation_dictionary_locators: Vec<String>,
     pub eagerness: Option<crate::api::types::TranslationRealtimeEagerness>,
     pub client_session_id: Option<String>,
     pub enable_logging: Option<bool>,
@@ -150,6 +151,12 @@ impl TranslationClient {
                     serialized.trim_matches('"').to_string(),
                 ));
             }
+        }
+        for value in &options.pronunciation_dictionary_locators {
+            ws_options.query_params.push((
+                "pronunciation_dictionary_locators".to_string(),
+                value.clone(),
+            ));
         }
         if let Some(value) = &options.eagerness {
             if let Ok(serialized) = serde_json::to_string(value) {
@@ -347,6 +354,12 @@ impl TranslationConnector {
                     serialized.trim_matches('"').to_string(),
                 ));
             }
+        }
+        for value in &options.pronunciation_dictionary_locators {
+            ws_options.query_params.push((
+                "pronunciation_dictionary_locators".to_string(),
+                value.clone(),
+            ));
         }
         if let Some(value) = &options.eagerness {
             if let Ok(serialized) = serde_json::to_string(value) {

@@ -199,4 +199,178 @@ impl UsageClient {
                 })?;
         Ok(result)
     }
+
+    /// List Reseller Workspaces Usage
+    ///
+    /// Usage per channel over the window for each workspace attributed to the caller's reseller, with cursor-based pagination; a workspace with no usage has empty totals. On an enterprise contract usage counts by when it was recorded, the same windows ElevenLabs bills from; otherwise by when the conversation started
+    ///
+    /// # Arguments
+    ///
+    /// * `request` - Query parameters for this request
+    /// * `options` - Per-call overrides
+    ///
+    /// # Returns
+    ///
+    /// Successful Response
+    pub async fn list(
+        &self,
+        request: &UsageListQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<ResellerWorkspacesUsageResponse, crate::error::ApiError> {
+        let start_unix = request.start_unix.clone();
+        let end_unix = request.end_unix.clone();
+        let cursor = request.cursor.clone();
+        let page_size = request.page_size.clone();
+        let url = "/v1/reception/reseller/workspaces/usage";
+
+        let mut request = self.http_client.get(url);
+        request = request.query(&[("start_unix", &start_unix.to_string())]);
+        request = request.query(&[("end_unix", &end_unix.to_string())]);
+        if let Some(val) = &cursor {
+            request = request.query(&[("cursor", &val.to_string())]);
+        }
+        if let Some(val) = &page_size {
+            request = request.query(&[("page_size", &val.to_string())]);
+        }
+        if let Some(opts) = &options {
+            for (key, value) in &opts.additional_headers {
+                request = request.header(key.as_str(), value.as_str());
+            }
+            for (key, value) in &opts.additional_query_params {
+                request = request.query(&[(key.as_str(), value.as_str())]);
+            }
+            if let Some(timeout_seconds) = opts.timeout_seconds {
+                request = request.timeout(std::time::Duration::from_secs(timeout_seconds));
+            }
+        }
+        let config = self.config.get_usage_config();
+        let config = match &options {
+            Some(opts) if opts.token.is_some() || opts.api_key.is_some() => {
+                let mut overridden = config.clone();
+                if let Some(api_key) = &opts.api_key {
+                    overridden.api_key = Some(api_key.clone());
+                }
+                overridden
+            }
+            _ => config,
+        };
+        for (key, value) in &config.custom_headers {
+            request = request.header(key.as_str(), value.as_str());
+        }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
+        request = crate::core::auth::apply_auth(&config, request, true);
+
+        let response = self
+            .http_client
+            .send_with_retry(request, options.as_ref())
+            .await?;
+
+        if !response.status().is_success() {
+            let status = response.status().as_u16();
+            let body = response.text().await.unwrap_or_default();
+            return Err(crate::error::ApiError::from_response(
+                status,
+                Some(body.as_str()),
+            ));
+        }
+
+        let status = response.status().as_u16();
+        let result: ResellerWorkspacesUsageResponse =
+            response
+                .json()
+                .await
+                .map_err(|err| crate::error::ApiError::DecodeError {
+                    status,
+                    message: format!("{err}"),
+                })?;
+        Ok(result)
+    }
+
+    /// Get Reseller Workspace Usage
+    ///
+    /// Usage per channel for one workspace over the window
+    ///
+    /// # Arguments
+    ///
+    /// * `workspace_id` - ID of the customer workspace. Returned when you provision one; list them with `GET /v1/reception/reseller/workspaces`.
+    /// * `request` - Query parameters for this request
+    /// * `options` - Per-call overrides
+    ///
+    /// # Returns
+    ///
+    /// Successful Response
+    pub async fn get(
+        &self,
+        workspace_id: &str,
+        request: &UsageGetQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<ResellerWorkspaceUsage, crate::error::ApiError> {
+        let start_unix = request.start_unix.clone();
+        let end_unix = request.end_unix.clone();
+        let url = format!("/v1/reception/reseller/workspaces/{}/usage", workspace_id);
+
+        let mut request = self.http_client.get(url);
+        request = request.query(&[("start_unix", &start_unix.to_string())]);
+        request = request.query(&[("end_unix", &end_unix.to_string())]);
+        if let Some(opts) = &options {
+            for (key, value) in &opts.additional_headers {
+                request = request.header(key.as_str(), value.as_str());
+            }
+            for (key, value) in &opts.additional_query_params {
+                request = request.query(&[(key.as_str(), value.as_str())]);
+            }
+            if let Some(timeout_seconds) = opts.timeout_seconds {
+                request = request.timeout(std::time::Duration::from_secs(timeout_seconds));
+            }
+        }
+        let config = self.config.get_usage_config();
+        let config = match &options {
+            Some(opts) if opts.token.is_some() || opts.api_key.is_some() => {
+                let mut overridden = config.clone();
+                if let Some(api_key) = &opts.api_key {
+                    overridden.api_key = Some(api_key.clone());
+                }
+                overridden
+            }
+            _ => config,
+        };
+        for (key, value) in &config.custom_headers {
+            request = request.header(key.as_str(), value.as_str());
+        }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
+        request = crate::core::auth::apply_auth(&config, request, true);
+
+        let response = self
+            .http_client
+            .send_with_retry(request, options.as_ref())
+            .await?;
+
+        if !response.status().is_success() {
+            let status = response.status().as_u16();
+            let body = response.text().await.unwrap_or_default();
+            return Err(crate::error::ApiError::from_response(
+                status,
+                Some(body.as_str()),
+            ));
+        }
+
+        let status = response.status().as_u16();
+        let result: ResellerWorkspaceUsage =
+            response
+                .json()
+                .await
+                .map_err(|err| crate::error::ApiError::DecodeError {
+                    status,
+                    message: format!("{err}"),
+                })?;
+        Ok(result)
+    }
 }

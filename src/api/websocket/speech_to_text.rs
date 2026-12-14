@@ -5,6 +5,7 @@ pub struct SpeechToTextConnectOptions {
     pub token: Option<String>,
     pub audio_format: Option<String>,
     pub num_channels: Option<i64>,
+    pub use_multi_channel: Option<bool>,
     pub language_code: Option<String>,
     pub secondary_languages: Vec<String>,
     pub commit_strategy: Option<crate::api::types::SpeechToTextRealtimeCommitStrategy>,
@@ -125,6 +126,11 @@ impl SpeechToTextClient {
             ws_options
                 .query_params
                 .push(("num_channels".to_string(), value.to_string()));
+        }
+        if let Some(value) = options.use_multi_channel {
+            ws_options
+                .query_params
+                .push(("use_multi_channel".to_string(), value.to_string()));
         }
         if let Some(value) = &options.language_code {
             ws_options
@@ -384,6 +390,11 @@ impl SpeechToTextConnector {
             ws_options
                 .query_params
                 .push(("num_channels".to_string(), value.to_string()));
+        }
+        if let Some(value) = options.use_multi_channel {
+            ws_options
+                .query_params
+                .push(("use_multi_channel".to_string(), value.to_string()));
         }
         if let Some(value) = &options.language_code {
             ws_options

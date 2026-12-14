@@ -327,6 +327,8 @@ async fn get_2_sends_the_real_wire_request() {
             "transcript_format": "json",
             "include_envelope": true,
             "exclude_transcript": true,
+            "lite_payload": true,
+            "audio_as_url": true,
             "send_audio": true
         },
         "can_use_mcp_servers": true,
@@ -452,6 +454,8 @@ async fn update_2_sends_the_real_wire_request() {
             "transcript_format": "json",
             "include_envelope": true,
             "exclude_transcript": true,
+            "lite_payload": true,
+            "audio_as_url": true,
             "send_audio": true
         },
         "can_use_mcp_servers": true,
@@ -480,6 +484,8 @@ async fn update_2_sends_the_real_wire_request() {
             "transcript_format": "json",
             "include_envelope": true,
             "exclude_transcript": true,
+            "lite_payload": true,
+            "audio_as_url": true,
             "send_audio": true
         },
         "can_use_mcp_servers": true,
@@ -576,6 +582,8 @@ async fn update_2_surfaces_the_declared_422() {
             "transcript_format": "json",
             "include_envelope": true,
             "exclude_transcript": true,
+            "lite_payload": true,
+            "audio_as_url": true,
             "send_audio": true
         },
         "can_use_mcp_servers": true,

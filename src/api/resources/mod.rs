@@ -284,6 +284,8 @@ pub mod business_profile;
 pub use business_profile::BusinessProfileClient;
 pub mod knowledge_sources;
 pub use knowledge_sources::KnowledgeSourcesClient;
+pub mod billing_periods;
+pub use billing_periods::BillingPeriodsClient;
 pub mod workspaces;
 pub use workspaces::WorkspacesClient;
 pub mod team;

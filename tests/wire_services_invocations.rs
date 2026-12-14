@@ -132,7 +132,8 @@ async fn get_sends_the_real_wire_request() {
                                     "convai_asr_provider": "value",
                                     "convai_tts_model": "value",
                                     "convai_tts_cascade": "value",
-                                    "voice_id": "value"
+                                    "voice_id": "value",
+                                    "language": "value"
                                 },
                                 "rag_retrieval_info": {
                                     "chunks": [
@@ -293,7 +294,8 @@ async fn get_sends_the_real_wire_request() {
                                 "convai_asr_provider": "value",
                                 "convai_tts_model": "value",
                                 "convai_tts_cascade": "value",
-                                "voice_id": "value"
+                                "voice_id": "value",
+                                "language": "value"
                             },
                             "rag_retrieval_info": {
                                 "chunks": [
@@ -476,7 +478,8 @@ async fn get_sends_the_real_wire_request() {
                             "convai_asr_provider": "value",
                             "convai_tts_model": "value",
                             "convai_tts_cascade": "value",
-                            "voice_id": "value"
+                            "voice_id": "value",
+                            "language": "value"
                         },
                         "rag_retrieval_info": {
                             "chunks": [
@@ -927,7 +930,8 @@ async fn update_sends_the_real_wire_request() {
                                     "convai_asr_provider": "value",
                                     "convai_tts_model": "value",
                                     "convai_tts_cascade": "value",
-                                    "voice_id": "value"
+                                    "voice_id": "value",
+                                    "language": "value"
                                 },
                                 "rag_retrieval_info": {
                                     "chunks": [
@@ -1088,7 +1092,8 @@ async fn update_sends_the_real_wire_request() {
                                 "convai_asr_provider": "value",
                                 "convai_tts_model": "value",
                                 "convai_tts_cascade": "value",
-                                "voice_id": "value"
+                                "voice_id": "value",
+                                "language": "value"
                             },
                             "rag_retrieval_info": {
                                 "chunks": [
@@ -1271,7 +1276,8 @@ async fn update_sends_the_real_wire_request() {
                             "convai_asr_provider": "value",
                             "convai_tts_model": "value",
                             "convai_tts_cascade": "value",
-                            "voice_id": "value"
+                            "voice_id": "value",
+                            "language": "value"
                         },
                         "rag_retrieval_info": {
                             "chunks": [
@@ -1774,7 +1780,8 @@ async fn resubmit_sends_the_real_wire_request() {
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "expressive_mode": true,
@@ -1790,6 +1797,7 @@ async fn resubmit_sends_the_real_wire_request() {
                     "speed": 1.2,
                     "similarity_boost": 0.5,
                     "clone_strength": 0.5,
+                    "gain_db": 9.99,
                     "text_normalisation_type": "system_prompt",
                     "pronunciation_dictionary_locators": [
                         {
@@ -1867,13 +1875,15 @@ async fn resubmit_sends_the_real_wire_request() {
                                         "stability": 0.5,
                                         "speed": 1.2,
                                         "similarity_boost": 0.5,
-                                        "clone_strength": 0.5
+                                        "clone_strength": 0.5,
+                                        "gain_db": 9.99
                                     }
                                 ],
                                 "stability": 9.99,
                                 "speed": 9.99,
                                 "similarity_boost": 9.99,
                                 "clone_strength": 9.99,
+                                "gain_db": 9.99,
                                 "pronunciation_dictionary_locators": [
                                     {
                                         "pronunciation_dictionary_id": "value",
@@ -1968,7 +1978,8 @@ async fn resubmit_sends_the_real_wire_request() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -2000,7 +2011,8 @@ async fn resubmit_sends_the_real_wire_request() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -2013,7 +2025,8 @@ async fn resubmit_sends_the_real_wire_request() {
                             "execution_mode": "immediate",
                             "timeout_secs": 123,
                             "description": "value"
-                        }
+                        },
+                        "pre_tool_speech": "force"
                     },
                     "prompt": {
                         "prompt": "value",
@@ -2276,7 +2289,8 @@ async fn resubmit_sends_the_real_wire_request() {
                                 "enabled_strategies": [
                                     "cat"
                                 ]
-                            }
+                            },
+                            "include_source_urls": true
                         },
                         "timezone": "value",
                         "backup_llm_config": {
@@ -2325,7 +2339,8 @@ async fn resubmit_sends_the_real_wire_request() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -2343,7 +2358,8 @@ async fn resubmit_sends_the_real_wire_request() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -2374,7 +2390,8 @@ async fn resubmit_sends_the_real_wire_request() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -2406,7 +2423,8 @@ async fn resubmit_sends_the_real_wire_request() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -2433,7 +2451,8 @@ async fn resubmit_sends_the_real_wire_request() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -2465,7 +2484,8 @@ async fn resubmit_sends_the_real_wire_request() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -2789,7 +2809,8 @@ async fn resubmit_sends_the_real_wire_request() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -2843,6 +2864,7 @@ async fn resubmit_sends_the_real_wire_request() {
                             "speed": true,
                             "similarity_boost": true,
                             "clone_strength": true,
+                            "gain_db": true,
                             "pronunciation_dictionary_locators": true
                         },
                         "conversation": {
@@ -2884,6 +2906,8 @@ async fn resubmit_sends_the_real_wire_request() {
                         "transcript_format": "json",
                         "include_envelope": true,
                         "exclude_transcript": true,
+                        "lite_payload": true,
+                        "audio_as_url": true,
                         "send_audio": true
                     }
                 },
@@ -2902,6 +2926,12 @@ async fn resubmit_sends_the_real_wire_request() {
                         "is_enabled": true
                     },
                     "prompt_injection": {
+                        "is_enabled": true
+                    },
+                    "synthetic_voice": {
+                        "is_enabled": true
+                    },
+                    "human_voice": {
                         "is_enabled": true
                     },
                     "content": {
@@ -3219,7 +3249,8 @@ async fn resubmit_surfaces_the_declared_422() {
                             "stability": 0.5,
                             "speed": 1.2,
                             "similarity_boost": 0.5,
-                            "clone_strength": 0.5
+                            "clone_strength": 0.5,
+                            "gain_db": 9.99
                         }
                     ],
                     "expressive_mode": true,
@@ -3235,6 +3266,7 @@ async fn resubmit_surfaces_the_declared_422() {
                     "speed": 1.2,
                     "similarity_boost": 0.5,
                     "clone_strength": 0.5,
+                    "gain_db": 9.99,
                     "text_normalisation_type": "system_prompt",
                     "pronunciation_dictionary_locators": [
                         {
@@ -3312,13 +3344,15 @@ async fn resubmit_surfaces_the_declared_422() {
                                         "stability": 0.5,
                                         "speed": 1.2,
                                         "similarity_boost": 0.5,
-                                        "clone_strength": 0.5
+                                        "clone_strength": 0.5,
+                                        "gain_db": 9.99
                                     }
                                 ],
                                 "stability": 9.99,
                                 "speed": 9.99,
                                 "similarity_boost": 9.99,
                                 "clone_strength": 9.99,
+                                "gain_db": 9.99,
                                 "pronunciation_dictionary_locators": [
                                     {
                                         "pronunciation_dictionary_id": "value",
@@ -3413,7 +3447,8 @@ async fn resubmit_surfaces_the_declared_422() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -3445,7 +3480,8 @@ async fn resubmit_surfaces_the_declared_422() {
                                         "is_system_provided": true,
                                         "dynamic_variable": "value",
                                         "allowed_values": {
-                                            "dynamic_variable": "value"
+                                            "dynamic_variable": "value",
+                                            "skip_if_missing": true
                                         },
                                         "allowed_values_dynamic_variable": "value",
                                         "constant_value": "value",
@@ -3458,7 +3494,8 @@ async fn resubmit_surfaces_the_declared_422() {
                             "execution_mode": "immediate",
                             "timeout_secs": 123,
                             "description": "value"
-                        }
+                        },
+                        "pre_tool_speech": "force"
                     },
                     "prompt": {
                         "prompt": "value",
@@ -3721,7 +3758,8 @@ async fn resubmit_surfaces_the_declared_422() {
                                 "enabled_strategies": [
                                     "cat"
                                 ]
-                            }
+                            },
+                            "include_source_urls": true
                         },
                         "timezone": "value",
                         "backup_llm_config": {
@@ -3770,7 +3808,8 @@ async fn resubmit_surfaces_the_declared_422() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -3788,7 +3827,8 @@ async fn resubmit_surfaces_the_declared_422() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -3819,7 +3859,8 @@ async fn resubmit_surfaces_the_declared_422() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -3851,7 +3892,8 @@ async fn resubmit_surfaces_the_declared_422() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -3878,7 +3920,8 @@ async fn resubmit_surfaces_the_declared_422() {
                                                 "is_system_provided": true,
                                                 "dynamic_variable": "value",
                                                 "allowed_values": {
-                                                    "dynamic_variable": "value"
+                                                    "dynamic_variable": "value",
+                                                    "skip_if_missing": true
                                                 },
                                                 "allowed_values_dynamic_variable": "value",
                                                 "constant_value": "value",
@@ -3910,7 +3953,8 @@ async fn resubmit_surfaces_the_declared_422() {
                                             "is_system_provided": true,
                                             "dynamic_variable": "value",
                                             "allowed_values": {
-                                                "dynamic_variable": "value"
+                                                "dynamic_variable": "value",
+                                                "skip_if_missing": true
                                             },
                                             "allowed_values_dynamic_variable": "value",
                                             "constant_value": "value",
@@ -4234,7 +4278,8 @@ async fn resubmit_surfaces_the_declared_422() {
                         "is_system_provided": true,
                         "dynamic_variable": "value",
                         "allowed_values": {
-                            "dynamic_variable": "value"
+                            "dynamic_variable": "value",
+                            "skip_if_missing": true
                         },
                         "allowed_values_dynamic_variable": "value",
                         "constant_value": "value",
@@ -4288,6 +4333,7 @@ async fn resubmit_surfaces_the_declared_422() {
                             "speed": true,
                             "similarity_boost": true,
                             "clone_strength": true,
+                            "gain_db": true,
                             "pronunciation_dictionary_locators": true
                         },
                         "conversation": {
@@ -4329,6 +4375,8 @@ async fn resubmit_surfaces_the_declared_422() {
                         "transcript_format": "json",
                         "include_envelope": true,
                         "exclude_transcript": true,
+                        "lite_payload": true,
+                        "audio_as_url": true,
                         "send_audio": true
                     }
                 },
@@ -4347,6 +4395,12 @@ async fn resubmit_surfaces_the_declared_422() {
                         "is_enabled": true
                     },
                     "prompt_injection": {
+                        "is_enabled": true
+                    },
+                    "synthetic_voice": {
+                        "is_enabled": true
+                    },
+                    "human_voice": {
                         "is_enabled": true
                     },
                     "content": {
