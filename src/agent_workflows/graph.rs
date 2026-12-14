@@ -221,6 +221,17 @@ pub struct AppliedOptions {
     pub rest: Vec<(String, Value)>,
 }
 
+/// A loaded tool id left as it was because a different tool already stood under its name's
+/// placeholder.
+#[derive(Clone)]
+pub struct ToolClash {
+    pub node_id: String,
+    pub placeholder: String,
+    pub tool_id: String,
+    /// The tool `tool_id` stands for. The same tool under the placeholder is no clash.
+    pub tool: Tool,
+}
+
 #[derive(Clone)]
 pub struct WorkflowGraph {
     pub nodes: HashMap<String, WireMap>,
@@ -233,6 +244,9 @@ pub struct WorkflowGraph {
     pub prevent_subagent_loops: Option<bool>,
     /// `Tool` objects referenced by nodes, by placeholder, in the order they were first used.
     pub tool_refs: Vec<(String, Tool)>,
+    /// Loaded tool ids left as they were because a different tool already stood under their
+    /// name's placeholder. Checked when the workflow is built.
+    pub tool_clashes: Vec<ToolClash>,
     uid_counter: u64,
 }
 
@@ -247,6 +261,7 @@ impl WorkflowGraph {
             loaded_order: HashMap::new(),
             prevent_subagent_loops: None,
             tool_refs: Vec::new(),
+            tool_clashes: Vec::new(),
             uid_counter: 0,
         }
     }
@@ -312,6 +327,14 @@ impl WorkflowGraph {
             ids.push(key);
         }
         ids
+    }
+
+    /// Removes a node. A new node that reuses the id starts without the removed node's clashes.
+    pub fn remove_node(&mut self, id: &str) {
+        if self.nodes.remove(id).is_some() {
+            self.node_order.retain(|n| n != id);
+        }
+        self.tool_clashes.retain(|clash| clash.node_id != id);
     }
 
     fn uses_placeholder(&self, key: &str, except_node_id: &str) -> bool {
@@ -511,6 +534,7 @@ impl WorkflowGraph {
         self.issues.clear();
         self.loaded_order.clear();
         self.tool_refs.clear();
+        self.tool_clashes.clear();
         self.prevent_subagent_loops = workflow
             .get("prevent_subagent_loops")
             .and_then(|v| v.as_bool());
