@@ -175,6 +175,12 @@ async fn run_sends_the_real_wire_request() {
                     "conversation_type": "initial"
                 }
             },
+            "campaign": {
+                "campaign_id": "value",
+                "campaign_lead_id": "value",
+                "cold_attempt": 123,
+                "conversation_type": "initial"
+            },
             "termination_reason": "value",
             "error": {
                 "code": 123,
@@ -1030,6 +1036,12 @@ async fn run_evaluation_sends_the_real_wire_request() {
                     "cold_attempt": 123,
                     "conversation_type": "initial"
                 }
+            },
+            "campaign": {
+                "campaign_id": "value",
+                "campaign_lead_id": "value",
+                "cold_attempt": 123,
+                "conversation_type": "initial"
             },
             "termination_reason": "value",
             "error": {

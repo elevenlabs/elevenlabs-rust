@@ -9,6 +9,9 @@ pub struct GetDependentAgentsQueryRequest {
     /// How many documents to return at maximum. Can not exceed 100, defaults to 30.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub page_size: Option<i64>,
+    /// Whether to also return the branches that reference this tool. Set this to false for a faster response if you only need the agents.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_branches: Option<bool>,
 }
 
 impl GetDependentAgentsQueryRequest {
@@ -22,6 +25,7 @@ impl GetDependentAgentsQueryRequest {
 pub struct GetDependentAgentsQueryRequestBuilder {
     cursor: Option<String>,
     page_size: Option<i64>,
+    include_branches: Option<bool>,
 }
 
 impl GetDependentAgentsQueryRequestBuilder {
@@ -35,11 +39,17 @@ impl GetDependentAgentsQueryRequestBuilder {
         self
     }
 
+    pub fn include_branches(mut self, value: bool) -> Self {
+        self.include_branches = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`GetDependentAgentsQueryRequest`].
     pub fn build(self) -> Result<GetDependentAgentsQueryRequest, BuildError> {
         Ok(GetDependentAgentsQueryRequest {
             cursor: self.cursor,
             page_size: self.page_size,
+            include_branches: self.include_branches,
         })
     }
 }

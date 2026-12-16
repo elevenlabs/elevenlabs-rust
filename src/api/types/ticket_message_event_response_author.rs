@@ -22,6 +22,12 @@ pub enum TicketMessageEventResponseAuthor {
         data: TicketEventRequesterAuthorResponse,
     },
 
+    #[serde(rename = "third_party")]
+    ThirdParty {
+        #[serde(flatten)]
+        data: TicketEventThirdPartyAuthorResponse,
+    },
+
     /// Catch-all variant for unrecognized discriminant values.
     /// If the server sends a discriminant not recognized by the current SDK
     /// version, the raw payload is captured here so callers can still inspect it.
@@ -80,6 +86,24 @@ impl TicketMessageEventResponseAuthor {
     pub fn into_requester(self) -> Option<TicketEventRequesterAuthorResponse> {
         match self {
             Self::Requester { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_third_party(&self) -> bool {
+        matches!(self, Self::ThirdParty { .. })
+    }
+
+    pub fn as_third_party(&self) -> Option<&TicketEventThirdPartyAuthorResponse> {
+        match self {
+            Self::ThirdParty { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_third_party(self) -> Option<TicketEventThirdPartyAuthorResponse> {
+        match self {
+            Self::ThirdParty { data } => Some(data),
             _ => None,
         }
     }

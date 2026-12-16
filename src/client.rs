@@ -189,8 +189,8 @@ pub struct ApiClient {
     pub pronunciation_dictionaries: PronunciationDictionariesClient,
     pub projects: ProjectsClient,
     pub content: ContentClient,
-    pub snapshots: SnapshotsClient,
     pub chapters: ChaptersClient,
+    pub snapshots: SnapshotsClient,
     pub audio_native: AudioNativeClient,
     pub project: ProjectClient,
     pub language: LanguageClient,
@@ -367,8 +367,8 @@ impl ApiClient {
         );
         let projects = ProjectsClient::with_shared(http_client.clone(), config_manager.clone());
         let content = ContentClient::with_shared(http_client.clone(), config_manager.clone());
-        let snapshots = SnapshotsClient::with_shared(http_client.clone(), config_manager.clone());
         let chapters = ChaptersClient::with_shared(http_client.clone(), config_manager.clone());
+        let snapshots = SnapshotsClient::with_shared(http_client.clone(), config_manager.clone());
         let audio_native =
             AudioNativeClient::with_shared(http_client.clone(), config_manager.clone());
         let project = ProjectClient::with_shared(http_client.clone(), config_manager.clone());
@@ -573,8 +573,8 @@ impl ApiClient {
             pronunciation_dictionaries,
             projects,
             content,
-            snapshots,
             chapters,
+            snapshots,
             audio_native,
             project,
             language,

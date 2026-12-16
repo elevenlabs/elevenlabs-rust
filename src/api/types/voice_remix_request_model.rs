@@ -40,6 +40,9 @@ pub struct VoiceRemixRequestModel {
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::float::option")]
     pub prompt_strength: Option<f64>,
+    /// Model to use for the remix. Possible values: eleven_ttv_v3, eleven_ttv_v4.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub model_id: Option<VoiceRemixRequestModelModelId>,
 }
 
 impl VoiceRemixRequestModel {
@@ -61,6 +64,7 @@ pub struct VoiceRemixRequestModelBuilder {
     remixing_session_id: Option<String>,
     remixing_session_iteration_id: Option<String>,
     prompt_strength: Option<f64>,
+    model_id: Option<VoiceRemixRequestModelModelId>,
 }
 
 impl VoiceRemixRequestModelBuilder {
@@ -114,6 +118,11 @@ impl VoiceRemixRequestModelBuilder {
         self
     }
 
+    pub fn model_id(mut self, value: VoiceRemixRequestModelModelId) -> Self {
+        self.model_id = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`VoiceRemixRequestModel`].
     /// This method will fail if any of the following fields are not set:
     /// - [`voice_description`](VoiceRemixRequestModelBuilder::voice_description)
@@ -131,6 +140,7 @@ impl VoiceRemixRequestModelBuilder {
             remixing_session_id: self.remixing_session_id,
             remixing_session_iteration_id: self.remixing_session_iteration_id,
             prompt_strength: self.prompt_strength,
+            model_id: self.model_id,
         })
     }
 }

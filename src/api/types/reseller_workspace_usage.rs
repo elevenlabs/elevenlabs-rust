@@ -10,6 +10,9 @@ pub struct ResellerWorkspaceUsage {
     pub workspace_id: String,
     #[serde(default)]
     pub business_name: String,
+    /// Your own key-value pairs for the workspace.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metadata: Option<std::collections::HashMap<String, String>>,
     /// Numbers assigned to the business's receptionists now.
     #[serde(default)]
     pub phone_numbers: Vec<String>,
@@ -31,6 +34,7 @@ pub struct ResellerWorkspaceUsageBuilder {
     llm_tokens: Option<Vec<ResellerLlmTokenUsage>>,
     workspace_id: Option<String>,
     business_name: Option<String>,
+    metadata: Option<std::collections::HashMap<String, String>>,
     phone_numbers: Option<Vec<String>>,
     receptionists: Option<Vec<ResellerReceptionistUsage>>,
 }
@@ -53,6 +57,11 @@ impl ResellerWorkspaceUsageBuilder {
 
     pub fn business_name(mut self, value: impl Into<String>) -> Self {
         self.business_name = Some(value.into());
+        self
+    }
+
+    pub fn metadata(mut self, value: std::collections::HashMap<String, String>) -> Self {
+        self.metadata = Some(value);
         self
     }
 
@@ -88,6 +97,7 @@ impl ResellerWorkspaceUsageBuilder {
             business_name: self
                 .business_name
                 .ok_or_else(|| BuildError::missing_field("business_name"))?,
+            metadata: self.metadata,
             phone_numbers: self
                 .phone_numbers
                 .ok_or_else(|| BuildError::missing_field("phone_numbers"))?,

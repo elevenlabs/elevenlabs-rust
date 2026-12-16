@@ -7,6 +7,7 @@ pub enum CampaignConversationType {
     Retry,
     Callback,
     Redirect,
+    Inbound,
     /// This variant is used for forward compatibility.
     /// If the server sends a value not recognized by the current SDK version,
     /// it will be captured here with the raw string value.
@@ -19,6 +20,7 @@ impl Serialize for CampaignConversationType {
             Self::Retry => serializer.serialize_str("retry"),
             Self::Callback => serializer.serialize_str("callback"),
             Self::Redirect => serializer.serialize_str("redirect"),
+            Self::Inbound => serializer.serialize_str("inbound"),
             Self::__Unknown(val) => serializer.serialize_str(val),
         }
     }
@@ -32,6 +34,7 @@ impl<'de> Deserialize<'de> for CampaignConversationType {
             "retry" => Ok(Self::Retry),
             "callback" => Ok(Self::Callback),
             "redirect" => Ok(Self::Redirect),
+            "inbound" => Ok(Self::Inbound),
             _ => Ok(Self::__Unknown(value)),
         }
     }
@@ -44,6 +47,7 @@ impl fmt::Display for CampaignConversationType {
             Self::Retry => write!(f, "retry"),
             Self::Callback => write!(f, "callback"),
             Self::Redirect => write!(f, "redirect"),
+            Self::Inbound => write!(f, "inbound"),
             Self::__Unknown(val) => write!(f, "{}", val),
         }
     }

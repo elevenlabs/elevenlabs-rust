@@ -4,6 +4,9 @@ pub use crate::prelude::*;
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub enum DubbingLiveMaxLagS {
     #[default]
+    Num7,
+    Num8,
+    Num9,
     Num10,
     Num12,
     Num15,
@@ -16,6 +19,9 @@ pub enum DubbingLiveMaxLagS {
 impl Serialize for DubbingLiveMaxLagS {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         match self {
+            Self::Num7 => serializer.serialize_i64(7),
+            Self::Num8 => serializer.serialize_i64(8),
+            Self::Num9 => serializer.serialize_i64(9),
             Self::Num10 => serializer.serialize_i64(10),
             Self::Num12 => serializer.serialize_i64(12),
             Self::Num15 => serializer.serialize_i64(15),
@@ -30,6 +36,15 @@ impl Serialize for DubbingLiveMaxLagS {
 impl<'de> Deserialize<'de> for DubbingLiveMaxLagS {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
+        if value == 7 {
+            return Ok(Self::Num7);
+        }
+        if value == 8 {
+            return Ok(Self::Num8);
+        }
+        if value == 9 {
+            return Ok(Self::Num9);
+        }
         if value == 10 {
             return Ok(Self::Num10);
         }
@@ -60,6 +75,9 @@ impl<'de> Deserialize<'de> for DubbingLiveMaxLagS {
 impl fmt::Display for DubbingLiveMaxLagS {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::Num7 => write!(f, "7"),
+            Self::Num8 => write!(f, "8"),
+            Self::Num9 => write!(f, "9"),
             Self::Num10 => write!(f, "10"),
             Self::Num12 => write!(f, "12"),
             Self::Num15 => write!(f, "15"),
