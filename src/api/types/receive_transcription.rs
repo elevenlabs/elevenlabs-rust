@@ -5,6 +5,8 @@ pub use crate::prelude::*;
 pub enum ReceiveTranscription {
     SessionStarted(SessionStarted),
     PartialTranscript(PartialTranscript),
+    EagerEndOfTurn(EagerEndOfTurn),
+    TurnResumed(TurnResumed),
     CommittedTranscript(CommittedTranscript),
     DiarizedTranscript(DiarizedTranscript),
     SpeakersMerged(SpeakersMerged),
@@ -100,6 +102,51 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
                     }
                 }
                 return Ok(chosen.unwrap_or(Self::PartialTranscript(parsed)));
+            }
+        }
+
+        if value
+            .get("message_type")
+            .and_then(serde_json::Value::as_str)
+            == Some("eager_end_of_turn")
+        {
+            matched_literal = true;
+            if let Ok(parsed) = serde_json::from_value::<EagerEndOfTurn>(value.clone()) {
+                let best =
+                    matching_keys(&["message_type", "channel_index", "text", "turn_probability"]);
+                let mut chosen = None;
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
+                if score > best {
+                    if let Ok(alternative) =
+                        serde_json::from_value::<EditedTranscript>(value.clone())
+                    {
+                        chosen = Some(Self::EditedTranscript(alternative));
+                    }
+                }
+                return Ok(chosen.unwrap_or(Self::EagerEndOfTurn(parsed)));
+            }
+        }
+
+        if value
+            .get("message_type")
+            .and_then(serde_json::Value::as_str)
+            == Some("turn_resumed")
+        {
+            matched_literal = true;
+            if let Ok(parsed) = serde_json::from_value::<TurnResumed>(value.clone()) {
+                let best = matching_keys(&["message_type", "channel_index", "text"]);
+                let mut chosen = None;
+                let score =
+                    matching_keys(&["message_type", "channel_index", "text", "edited_text"]);
+                if score > best {
+                    if let Ok(alternative) =
+                        serde_json::from_value::<EditedTranscript>(value.clone())
+                    {
+                        chosen = Some(Self::EditedTranscript(alternative));
+                    }
+                }
+                return Ok(chosen.unwrap_or(Self::TurnResumed(parsed)));
             }
         }
 
@@ -671,6 +718,14 @@ impl<'de> serde::Deserialize<'de> for ReceiveTranscription {
                 return Ok(Self::PartialTranscript(parsed));
             }
 
+            if let Ok(parsed) = serde_json::from_value::<EagerEndOfTurn>(value.clone()) {
+                return Ok(Self::EagerEndOfTurn(parsed));
+            }
+
+            if let Ok(parsed) = serde_json::from_value::<TurnResumed>(value.clone()) {
+                return Ok(Self::TurnResumed(parsed));
+            }
+
             if let Ok(parsed) = serde_json::from_value::<CommittedTranscript>(value.clone()) {
                 return Ok(Self::CommittedTranscript(parsed));
             }
@@ -823,6 +878,42 @@ impl ReceiveTranscription {
     pub fn into_partial_transcript(self) -> Option<PartialTranscript> {
         match self {
             Self::PartialTranscript(value) => Some(value),
+            _ => None,
+        }
+    }
+
+    pub fn is_eager_end_of_turn(&self) -> bool {
+        matches!(self, Self::EagerEndOfTurn(_))
+    }
+
+    pub fn as_eager_end_of_turn(&self) -> Option<&EagerEndOfTurn> {
+        match self {
+            Self::EagerEndOfTurn(value) => Some(value),
+            _ => None,
+        }
+    }
+
+    pub fn into_eager_end_of_turn(self) -> Option<EagerEndOfTurn> {
+        match self {
+            Self::EagerEndOfTurn(value) => Some(value),
+            _ => None,
+        }
+    }
+
+    pub fn is_turn_resumed(&self) -> bool {
+        matches!(self, Self::TurnResumed(_))
+    }
+
+    pub fn as_turn_resumed(&self) -> Option<&TurnResumed> {
+        match self {
+            Self::TurnResumed(value) => Some(value),
+            _ => None,
+        }
+    }
+
+    pub fn into_turn_resumed(self) -> Option<TurnResumed> {
+        match self {
+            Self::TurnResumed(value) => Some(value),
             _ => None,
         }
     }
@@ -1299,6 +1390,16 @@ impl fmt::Display for ReceiveTranscription {
                 serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))
             ),
             Self::PartialTranscript(value) => write!(
+                f,
+                "{}",
+                serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))
+            ),
+            Self::EagerEndOfTurn(value) => write!(
+                f,
+                "{}",
+                serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))
+            ),
+            Self::TurnResumed(value) => write!(
                 f,
                 "{}",
                 serde_json::to_string(value).unwrap_or_else(|_| format!("{:?}", value))

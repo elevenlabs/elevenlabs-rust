@@ -8,7 +8,7 @@ pub struct TicketListItemResponse {
     pub subject: String,
     pub status: TicketStatus,
     pub priority: Option<TicketPriority>,
-    pub requester: TicketRequesterResponse,
+    pub requester: Option<TicketRequesterResponse>,
     pub assignee: Option<TicketListItemResponseAssignee>,
     pub secondary_assignee: Option<TicketListItemResponseSecondaryAssignee>,
     #[serde(default)]
@@ -122,7 +122,6 @@ impl TicketListItemResponseBuilder {
     /// - [`id`](TicketListItemResponseBuilder::id)
     /// - [`subject`](TicketListItemResponseBuilder::subject)
     /// - [`status`](TicketListItemResponseBuilder::status)
-    /// - [`requester`](TicketListItemResponseBuilder::requester)
     /// - [`subscribers`](TicketListItemResponseBuilder::subscribers)
     /// - [`tag_ids`](TicketListItemResponseBuilder::tag_ids)
     /// - [`created_at_unix_secs`](TicketListItemResponseBuilder::created_at_unix_secs)
@@ -137,9 +136,7 @@ impl TicketListItemResponseBuilder {
                 .status
                 .ok_or_else(|| BuildError::missing_field("status"))?,
             priority: self.priority,
-            requester: self
-                .requester
-                .ok_or_else(|| BuildError::missing_field("requester"))?,
+            requester: self.requester,
             assignee: self.assignee,
             secondary_assignee: self.secondary_assignee,
             subscribers: self

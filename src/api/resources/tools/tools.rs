@@ -508,6 +508,7 @@ impl ToolsClient {
     ) -> Result<GetToolDependentAgentsResponseModel, crate::error::ApiError> {
         let cursor = request.cursor.clone();
         let page_size = request.page_size.clone();
+        let include_branches = request.include_branches.clone();
         let url = format!("/v1/convai/tools/{}/dependent-agents", tool_id);
 
         let mut request = self.http_client.get(url);
@@ -516,6 +517,9 @@ impl ToolsClient {
         }
         if let Some(val) = &page_size {
             request = request.query(&[("page_size", &val.to_string())]);
+        }
+        if let Some(val) = &include_branches {
+            request = request.query(&[("include_branches", &val.to_string())]);
         }
         if let Some(opts) = &options {
             for (key, value) in &opts.additional_headers {

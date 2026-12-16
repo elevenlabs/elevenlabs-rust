@@ -27,6 +27,14 @@ pub struct SessionStartedConfig {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::float::option")]
+    pub end_of_turn_threshold: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::float::option")]
+    pub eager_end_of_turn_threshold: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::float::option")]
     pub vad_threshold: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
@@ -84,6 +92,8 @@ pub struct SessionStartedConfigBuilder {
     timestamps_granularity: Option<ConfigTimestampsGranularity>,
     vad_commit_strategy: Option<bool>,
     vad_silence_threshold_secs: Option<f64>,
+    end_of_turn_threshold: Option<f64>,
+    eager_end_of_turn_threshold: Option<f64>,
     vad_threshold: Option<f64>,
     min_speech_duration_ms: Option<i64>,
     min_silence_duration_ms: Option<i64>,
@@ -144,6 +154,16 @@ impl SessionStartedConfigBuilder {
 
     pub fn vad_silence_threshold_secs(mut self, value: f64) -> Self {
         self.vad_silence_threshold_secs = Some(value);
+        self
+    }
+
+    pub fn end_of_turn_threshold(mut self, value: f64) -> Self {
+        self.end_of_turn_threshold = Some(value);
+        self
+    }
+
+    pub fn eager_end_of_turn_threshold(mut self, value: f64) -> Self {
+        self.eager_end_of_turn_threshold = Some(value);
         self
     }
 
@@ -241,6 +261,8 @@ impl SessionStartedConfigBuilder {
             timestamps_granularity: self.timestamps_granularity,
             vad_commit_strategy: self.vad_commit_strategy,
             vad_silence_threshold_secs: self.vad_silence_threshold_secs,
+            end_of_turn_threshold: self.end_of_turn_threshold,
+            eager_end_of_turn_threshold: self.eager_end_of_turn_threshold,
             vad_threshold: self.vad_threshold,
             min_speech_duration_ms: self.min_speech_duration_ms,
             min_silence_duration_ms: self.min_silence_duration_ms,

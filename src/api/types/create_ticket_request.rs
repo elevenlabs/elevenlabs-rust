@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct CreateTicketRequest {
-    pub requester: Requester,
+    pub requester: Option<Requester>,
     pub author: CreateTicketRequestAuthor,
     #[serde(default)]
     pub subject: String,
@@ -98,14 +98,11 @@ impl CreateTicketRequestBuilder {
 
     /// Consumes the builder and constructs a [`CreateTicketRequest`].
     /// This method will fail if any of the following fields are not set:
-    /// - [`requester`](CreateTicketRequestBuilder::requester)
     /// - [`author`](CreateTicketRequestBuilder::author)
     /// - [`subject`](CreateTicketRequestBuilder::subject)
     pub fn build(self) -> Result<CreateTicketRequest, BuildError> {
         Ok(CreateTicketRequest {
-            requester: self
-                .requester
-                .ok_or_else(|| BuildError::missing_field("requester"))?,
+            requester: self.requester,
             author: self
                 .author
                 .ok_or_else(|| BuildError::missing_field("author"))?,

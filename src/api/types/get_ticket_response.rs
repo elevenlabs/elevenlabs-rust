@@ -10,7 +10,7 @@ pub struct GetTicketResponse {
     pub description: Option<String>,
     pub status: TicketStatus,
     pub priority: Option<TicketPriority>,
-    pub requester: TicketRequesterResponse,
+    pub requester: Option<TicketRequesterResponse>,
     #[serde(default)]
     pub tag_ids: Vec<String>,
     pub assignee: Option<GetTicketResponseAssignee>,
@@ -138,7 +138,6 @@ impl GetTicketResponseBuilder {
     /// - [`id`](GetTicketResponseBuilder::id)
     /// - [`subject`](GetTicketResponseBuilder::subject)
     /// - [`status`](GetTicketResponseBuilder::status)
-    /// - [`requester`](GetTicketResponseBuilder::requester)
     /// - [`tag_ids`](GetTicketResponseBuilder::tag_ids)
     /// - [`subscribers`](GetTicketResponseBuilder::subscribers)
     /// - [`created_at_unix_secs`](GetTicketResponseBuilder::created_at_unix_secs)
@@ -155,9 +154,7 @@ impl GetTicketResponseBuilder {
                 .status
                 .ok_or_else(|| BuildError::missing_field("status"))?,
             priority: self.priority,
-            requester: self
-                .requester
-                .ok_or_else(|| BuildError::missing_field("requester"))?,
+            requester: self.requester,
             tag_ids: self
                 .tag_ids
                 .ok_or_else(|| BuildError::missing_field("tag_ids"))?,

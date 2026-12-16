@@ -9,6 +9,8 @@ pub struct SpeechToTextConnectOptions {
     pub language_code: Option<String>,
     pub secondary_languages: Vec<String>,
     pub commit_strategy: Option<crate::api::types::SpeechToTextRealtimeCommitStrategy>,
+    pub end_of_turn_threshold: Option<f64>,
+    pub eager_end_of_turn_threshold: Option<f64>,
     pub vad_threshold: Option<f64>,
     pub vad_silence_threshold_secs: Option<f64>,
     pub min_speech_duration_ms: Option<i64>,
@@ -149,6 +151,16 @@ impl SpeechToTextClient {
                     serialized.trim_matches('"').to_string(),
                 ));
             }
+        }
+        if let Some(value) = options.end_of_turn_threshold {
+            ws_options
+                .query_params
+                .push(("end_of_turn_threshold".to_string(), value.to_string()));
+        }
+        if let Some(value) = options.eager_end_of_turn_threshold {
+            ws_options
+                .query_params
+                .push(("eager_end_of_turn_threshold".to_string(), value.to_string()));
         }
         if let Some(value) = options.vad_threshold {
             ws_options
@@ -413,6 +425,16 @@ impl SpeechToTextConnector {
                     serialized.trim_matches('"').to_string(),
                 ));
             }
+        }
+        if let Some(value) = options.end_of_turn_threshold {
+            ws_options
+                .query_params
+                .push(("end_of_turn_threshold".to_string(), value.to_string()));
+        }
+        if let Some(value) = options.eager_end_of_turn_threshold {
+            ws_options
+                .query_params
+                .push(("eager_end_of_turn_threshold".to_string(), value.to_string()));
         }
         if let Some(value) = options.vad_threshold {
             ws_options

@@ -3895,6 +3895,7 @@ async fn main() {
                         .remixing_session_id("remixing_session_id")
                         .remixing_session_iteration_id("remixing_session_iteration_id")
                         .prompt_strength(0.4)
+                        .model_id(VoiceRemixRequestModelModelId::ElevenTtvV3)
                         .build()
                         .expect("Failed to build request"),
                 )
@@ -7940,6 +7941,528 @@ async fn main() {
 </dl>
 </details>
 
+## Chapters
+<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">convert</a>(project_id: &amp;str, chapter_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;ConvertChapterResponseModel, crate::error::ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Starts conversion of a specific chapter.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use elevenlabs_rust_sdk::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig::default();
+    let client = ApiClient::new(config).expect("Failed to build client");
+    client
+        .chapters
+        .convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM", None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**project_id:** `&str` — The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**chapter_id:** `&str` — The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**options:** `Option<RequestOptions>` — Per-call overrides
+    
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">list</a>(project_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;GetChaptersResponse, crate::error::ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns a list of a Studio project's chapters.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use elevenlabs_rust_sdk::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig::default();
+    let client = ApiClient::new(config).expect("Failed to build client");
+    client.chapters.list("21m00Tcm4TlvDq8ikWAM", None).await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**project_id:** `&str` — The ID of the Studio project.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**options:** `Option<RequestOptions>` — Per-call overrides
+    
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">create</a>(project_id: &amp;str, body: &amp;BodyCreateChapterV1StudioProjectsProjectIdChaptersPost, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;AddChapterResponseModel, crate::error::ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates a new chapter either as blank or from a URL.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use elevenlabs_rust_sdk::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig::default();
+    let client = ApiClient::new(config).expect("Failed to build client");
+    client
+        .chapters
+        .create(
+            "21m00Tcm4TlvDq8ikWAM",
+            &BodyCreateChapterV1StudioProjectsProjectIdChaptersPost::builder()
+                .name("Chapter 1")
+                .from_url("from_url")
+                .build()
+                .expect("Failed to build request"),
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**project_id:** `&str` — The ID of the Studio project.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**body:** `&BodyCreateChapterV1StudioProjectsProjectIdChaptersPost`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**options:** `Option<RequestOptions>` — Per-call overrides
+    
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">get</a>(project_id: &amp;str, chapter_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;ChapterWithContentResponseModel, crate::error::ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns information about a specific chapter.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use elevenlabs_rust_sdk::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig::default();
+    let client = ApiClient::new(config).expect("Failed to build client");
+    client
+        .chapters
+        .get("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM", None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**project_id:** `&str` — The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**chapter_id:** `&str` — The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**options:** `Option<RequestOptions>` — Per-call overrides
+    
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">update</a>(project_id: &amp;str, chapter_id: &amp;str, body: Option&lt;&amp;BodyUpdateChapterV1StudioProjectsProjectIdChaptersChapterIdPost&gt;, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;EditChapterResponseModel, crate::error::ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Updates a chapter.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use elevenlabs_rust_sdk::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig::default();
+    let client = ApiClient::new(config).expect("Failed to build client");
+    client
+        .chapters
+        .update(
+            "21m00Tcm4TlvDq8ikWAM",
+            "21m00Tcm4TlvDq8ikWAM",
+            Some(&BodyUpdateChapterV1StudioProjectsProjectIdChaptersChapterIdPost {
+                name: Some("name".to_string()),
+                content: Some(
+                    ChapterContentInputModel::builder()
+                        .blocks(vec![
+                            ChapterContentBlockInputModel::builder()
+                                .sub_type(SubType::P)
+                                .nodes(vec![
+                                    ChapterContentParagraphTtsNodeInputModel::builder()
+                                        .r#type(
+                                            ChapterContentBlockTtsNodeResponseModelType::TtsNode,
+                                        )
+                                        .text("text")
+                                        .voice_id("voice_id")
+                                        .build()
+                                        .expect("Failed to build request"),
+                                ])
+                                .block_id("block_id")
+                                .build()
+                                .expect("Failed to build request"),
+                        ])
+                        .build()
+                        .expect("Failed to build request"),
+                ),
+                ..Default::default()
+            }),
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**project_id:** `&str` — The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**chapter_id:** `&str` — The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**body:** `Option<&BodyUpdateChapterV1StudioProjectsProjectIdChaptersChapterIdPost>`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**options:** `Option<RequestOptions>` — Per-call overrides
+    
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">delete</a>(project_id: &amp;str, chapter_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;DeleteChapterResponseModel, crate::error::ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deletes a chapter.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use elevenlabs_rust_sdk::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig::default();
+    let client = ApiClient::new(config).expect("Failed to build client");
+    client
+        .chapters
+        .delete("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM", None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**project_id:** `&str` — The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**chapter_id:** `&str` — The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**options:** `Option<RequestOptions>` — Per-call overrides
+    
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Snapshots
 <details><summary><code>client.snapshots.<a href="/src/api/resources/snapshots/snapshots.rs">list</a>(project_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;ProjectSnapshotsResponse, crate::error::ApiError&gt;</code></summary>
 <dl>
@@ -8485,7 +9008,7 @@ async fn main() {
             "21m00Tcm4TlvDq8ikWAM",
             "21m00Tcm4TlvDq8ikWAM",
             Some(&AudioV1StudioProjectsProjectIdChaptersChapterIdSnapshotsChapterSnapshotIdStreamPost {
-                convert_to_mpeg: Some(false),
+                convert_to_mpeg: Some(true),
                 ..Default::default()
             }),
             None,
@@ -8531,528 +9054,6 @@ async fn main() {
 <dd>
 
 **body:** `Option<&AudioV1StudioProjectsProjectIdChaptersChapterIdSnapshotsChapterSnapshotIdStreamPost>`
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**options:** `Option<RequestOptions>` — Per-call overrides
-    
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-## Chapters
-<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">list</a>(project_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;GetChaptersResponse, crate::error::ApiError&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Returns a list of a Studio project's chapters.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```rust
-use elevenlabs_rust_sdk::prelude::*;
-
-#[tokio::main]
-async fn main() {
-    let config = ClientConfig::default();
-    let client = ApiClient::new(config).expect("Failed to build client");
-    client.chapters.list("21m00Tcm4TlvDq8ikWAM", None).await;
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**project_id:** `&str` — The ID of the Studio project.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**options:** `Option<RequestOptions>` — Per-call overrides
-    
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">create</a>(project_id: &amp;str, body: &amp;BodyCreateChapterV1StudioProjectsProjectIdChaptersPost, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;AddChapterResponseModel, crate::error::ApiError&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Creates a new chapter either as blank or from a URL.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```rust
-use elevenlabs_rust_sdk::prelude::*;
-
-#[tokio::main]
-async fn main() {
-    let config = ClientConfig::default();
-    let client = ApiClient::new(config).expect("Failed to build client");
-    client
-        .chapters
-        .create(
-            "21m00Tcm4TlvDq8ikWAM",
-            &BodyCreateChapterV1StudioProjectsProjectIdChaptersPost::builder()
-                .name("Chapter 1")
-                .from_url("from_url")
-                .build()
-                .expect("Failed to build request"),
-            None,
-        )
-        .await;
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**project_id:** `&str` — The ID of the Studio project.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**body:** `&BodyCreateChapterV1StudioProjectsProjectIdChaptersPost`
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**options:** `Option<RequestOptions>` — Per-call overrides
-    
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">get</a>(project_id: &amp;str, chapter_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;ChapterWithContentResponseModel, crate::error::ApiError&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Returns information about a specific chapter.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```rust
-use elevenlabs_rust_sdk::prelude::*;
-
-#[tokio::main]
-async fn main() {
-    let config = ClientConfig::default();
-    let client = ApiClient::new(config).expect("Failed to build client");
-    client
-        .chapters
-        .get("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM", None)
-        .await;
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**project_id:** `&str` — The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**chapter_id:** `&str` — The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**options:** `Option<RequestOptions>` — Per-call overrides
-    
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">update</a>(project_id: &amp;str, chapter_id: &amp;str, body: Option&lt;&amp;BodyUpdateChapterV1StudioProjectsProjectIdChaptersChapterIdPost&gt;, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;EditChapterResponseModel, crate::error::ApiError&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Updates a chapter.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```rust
-use elevenlabs_rust_sdk::prelude::*;
-
-#[tokio::main]
-async fn main() {
-    let config = ClientConfig::default();
-    let client = ApiClient::new(config).expect("Failed to build client");
-    client
-        .chapters
-        .update(
-            "21m00Tcm4TlvDq8ikWAM",
-            "21m00Tcm4TlvDq8ikWAM",
-            Some(&BodyUpdateChapterV1StudioProjectsProjectIdChaptersChapterIdPost {
-                name: Some("name".to_string()),
-                content: Some(
-                    ChapterContentInputModel::builder()
-                        .blocks(vec![
-                            ChapterContentBlockInputModel::builder()
-                                .sub_type(SubType::P)
-                                .nodes(vec![
-                                    ChapterContentParagraphTtsNodeInputModel::builder()
-                                        .r#type(
-                                            ChapterContentBlockTtsNodeResponseModelType::TtsNode,
-                                        )
-                                        .text("text")
-                                        .voice_id("voice_id")
-                                        .build()
-                                        .expect("Failed to build request"),
-                                ])
-                                .block_id("block_id")
-                                .build()
-                                .expect("Failed to build request"),
-                        ])
-                        .build()
-                        .expect("Failed to build request"),
-                ),
-                ..Default::default()
-            }),
-            None,
-        )
-        .await;
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**project_id:** `&str` — The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**chapter_id:** `&str` — The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**body:** `Option<&BodyUpdateChapterV1StudioProjectsProjectIdChaptersChapterIdPost>`
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**options:** `Option<RequestOptions>` — Per-call overrides
-    
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">delete</a>(project_id: &amp;str, chapter_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;DeleteChapterResponseModel, crate::error::ApiError&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Deletes a chapter.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```rust
-use elevenlabs_rust_sdk::prelude::*;
-
-#[tokio::main]
-async fn main() {
-    let config = ClientConfig::default();
-    let client = ApiClient::new(config).expect("Failed to build client");
-    client
-        .chapters
-        .delete("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM", None)
-        .await;
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**project_id:** `&str` — The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**chapter_id:** `&str` — The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**options:** `Option<RequestOptions>` — Per-call overrides
-    
-</dd>
-</dl>
-
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.chapters.<a href="/src/api/resources/chapters/chapters.rs">convert</a>(project_id: &amp;str, chapter_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;ConvertChapterResponseModel, crate::error::ApiError&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Starts conversion of a specific chapter.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```rust
-use elevenlabs_rust_sdk::prelude::*;
-
-#[tokio::main]
-async fn main() {
-    let config = ClientConfig::default();
-    let client = ApiClient::new(config).expect("Failed to build client");
-    client
-        .chapters
-        .convert("21m00Tcm4TlvDq8ikWAM", "21m00Tcm4TlvDq8ikWAM", None)
-        .await;
-}
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**project_id:** `&str` — The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**chapter_id:** `&str` — The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
     
 </dd>
 </dl>
@@ -35215,6 +35216,7 @@ async fn main() {
             &GetDependentAgentsQueryRequest {
                 cursor: Some("cursor".to_string()),
                 page_size: Some(30),
+                include_branches: Some(true),
                 ..Default::default()
             },
             None,
@@ -35260,6 +35262,14 @@ async fn main() {
 <dd>
 
 **request.page_size:** `Option<i64>` — How many documents to return at maximum. Can not exceed 100, defaults to 30.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request.include_branches:** `Option<bool>` — Whether to also return the branches that reference this tool. Set this to false for a faster response if you only need the agents.
     
 </dd>
 </dl>
@@ -48778,6 +48788,8 @@ async fn main() {
                 .add_sfx(false)
                 .separate_tracks(true)
                 .use_audio_as_reference(false)
+                .finetune_id("finetune_id")
+                .finetune_strength(1_f64)
                 .sign_with_c_2_pa(true)
                 .build()
                 .expect("Failed to build request"),

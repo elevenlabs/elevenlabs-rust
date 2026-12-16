@@ -33,8 +33,8 @@ pub struct ConfigManager {
     pronunciation_dictionaries: RwLock<ClientConfig>,
     projects: RwLock<ClientConfig>,
     content: RwLock<ClientConfig>,
-    snapshots: RwLock<ClientConfig>,
     chapters: RwLock<ClientConfig>,
+    snapshots: RwLock<ClientConfig>,
     audio_native: RwLock<ClientConfig>,
     project: RwLock<ClientConfig>,
     language: RwLock<ClientConfig>,
@@ -201,8 +201,8 @@ impl ConfigManager {
             pronunciation_dictionaries: RwLock::new(config.clone()),
             projects: RwLock::new(config.clone()),
             content: RwLock::new(config.clone()),
-            snapshots: RwLock::new(config.clone()),
             chapters: RwLock::new(config.clone()),
+            snapshots: RwLock::new(config.clone()),
             audio_native: RwLock::new(config.clone()),
             project: RwLock::new(config.clone()),
             language: RwLock::new(config.clone()),
@@ -432,12 +432,12 @@ impl ConfigManager {
         read_or_recover(&self.content).clone()
     }
 
-    pub fn get_snapshots_config(&self) -> ClientConfig {
-        read_or_recover(&self.snapshots).clone()
-    }
-
     pub fn get_chapters_config(&self) -> ClientConfig {
         read_or_recover(&self.chapters).clone()
+    }
+
+    pub fn get_snapshots_config(&self) -> ClientConfig {
+        read_or_recover(&self.snapshots).clone()
     }
 
     pub fn get_audio_native_config(&self) -> ClientConfig {
@@ -1016,8 +1016,8 @@ impl ConfigManager {
         write_or_recover(&self.pronunciation_dictionaries).base_url = val.clone();
         write_or_recover(&self.projects).base_url = val.clone();
         write_or_recover(&self.content).base_url = val.clone();
-        write_or_recover(&self.snapshots).base_url = val.clone();
         write_or_recover(&self.chapters).base_url = val.clone();
+        write_or_recover(&self.snapshots).base_url = val.clone();
         write_or_recover(&self.audio_native).base_url = val.clone();
         write_or_recover(&self.project).base_url = val.clone();
         write_or_recover(&self.language).base_url = val.clone();
@@ -1183,8 +1183,8 @@ impl ConfigManager {
         write_or_recover(&self.pronunciation_dictionaries).timeout = val.clone();
         write_or_recover(&self.projects).timeout = val.clone();
         write_or_recover(&self.content).timeout = val.clone();
-        write_or_recover(&self.snapshots).timeout = val.clone();
         write_or_recover(&self.chapters).timeout = val.clone();
+        write_or_recover(&self.snapshots).timeout = val.clone();
         write_or_recover(&self.audio_native).timeout = val.clone();
         write_or_recover(&self.project).timeout = val.clone();
         write_or_recover(&self.language).timeout = val.clone();
@@ -1350,8 +1350,8 @@ impl ConfigManager {
         write_or_recover(&self.pronunciation_dictionaries).api_key = val.clone();
         write_or_recover(&self.projects).api_key = val.clone();
         write_or_recover(&self.content).api_key = val.clone();
-        write_or_recover(&self.snapshots).api_key = val.clone();
         write_or_recover(&self.chapters).api_key = val.clone();
+        write_or_recover(&self.snapshots).api_key = val.clone();
         write_or_recover(&self.audio_native).api_key = val.clone();
         write_or_recover(&self.project).api_key = val.clone();
         write_or_recover(&self.language).api_key = val.clone();
@@ -1757,18 +1757,6 @@ impl ConfigManager {
         write_or_recover(&self.content).api_key = Some(api_key.into());
     }
 
-    pub(crate) fn set_snapshots_base_url(&self, base_url: impl Into<String>) {
-        write_or_recover(&self.snapshots).base_url = base_url.into();
-    }
-
-    pub(crate) fn set_snapshots_timeout(&self, timeout: Duration) {
-        write_or_recover(&self.snapshots).timeout = timeout;
-    }
-
-    pub(crate) fn set_snapshots_api_key(&self, api_key: impl Into<String>) {
-        write_or_recover(&self.snapshots).api_key = Some(api_key.into());
-    }
-
     pub(crate) fn set_chapters_base_url(&self, base_url: impl Into<String>) {
         write_or_recover(&self.chapters).base_url = base_url.into();
     }
@@ -1779,6 +1767,18 @@ impl ConfigManager {
 
     pub(crate) fn set_chapters_api_key(&self, api_key: impl Into<String>) {
         write_or_recover(&self.chapters).api_key = Some(api_key.into());
+    }
+
+    pub(crate) fn set_snapshots_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.snapshots).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_snapshots_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.snapshots).timeout = timeout;
+    }
+
+    pub(crate) fn set_snapshots_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.snapshots).api_key = Some(api_key.into());
     }
 
     pub(crate) fn set_audio_native_base_url(&self, base_url: impl Into<String>) {

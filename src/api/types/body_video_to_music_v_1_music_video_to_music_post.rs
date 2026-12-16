@@ -1,6 +1,6 @@
 pub use crate::prelude::*;
 
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct BodyVideoToMusicV1MusicVideoToMusicPost {
     ///
     /// One or more video files sent via FormData array (multipart/form-data). They will be combined into one codec in order.
@@ -26,6 +26,14 @@ pub struct BodyVideoToMusicV1MusicVideoToMusicPost {
     /// When true, analyze the video's audio track and use its genres, BPM, instrumentation, mood, and arc as reference characteristics for music generation.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub use_audio_as_reference: Option<bool>,
+    /// The ID of the finetune to use for the generation
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub finetune_id: Option<String>,
+    /// How strongly the finetune influences the generation, where 1 is the strongest..
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default)]
+    #[serde(with = "crate::core::number_serializers::float::option")]
+    pub finetune_strength: Option<f64>,
     /// Whether to sign the generated song with C2PA. Applicable only for mp3 files.
     #[serde(rename = "sign_with_c2pa")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -51,6 +59,8 @@ pub struct BodyVideoToMusicV1MusicVideoToMusicPostBuilder {
     add_sfx: Option<bool>,
     separate_tracks: Option<bool>,
     use_audio_as_reference: Option<bool>,
+    finetune_id: Option<String>,
+    finetune_strength: Option<f64>,
     sign_with_c_2_pa: Option<bool>,
     videos_file_names: Option<Vec<Option<String>>>,
 }
@@ -91,6 +101,16 @@ impl BodyVideoToMusicV1MusicVideoToMusicPostBuilder {
         self
     }
 
+    pub fn finetune_id(mut self, value: impl Into<String>) -> Self {
+        self.finetune_id = Some(value.into());
+        self
+    }
+
+    pub fn finetune_strength(mut self, value: f64) -> Self {
+        self.finetune_strength = Some(value);
+        self
+    }
+
     pub fn sign_with_c_2_pa(mut self, value: bool) -> Self {
         self.sign_with_c_2_pa = Some(value);
         self
@@ -115,6 +135,8 @@ impl BodyVideoToMusicV1MusicVideoToMusicPostBuilder {
             add_sfx: self.add_sfx,
             separate_tracks: self.separate_tracks,
             use_audio_as_reference: self.use_audio_as_reference,
+            finetune_id: self.finetune_id,
+            finetune_strength: self.finetune_strength,
             sign_with_c_2_pa: self.sign_with_c_2_pa,
             videos_file_names: self.videos_file_names,
         })
@@ -157,6 +179,12 @@ impl BodyVideoToMusicV1MusicVideoToMusicPost {
         }
         if let Some(value) = self.use_audio_as_reference {
             form = form.text("use_audio_as_reference", value.to_string());
+        }
+        if let Some(value) = self.finetune_id {
+            form = form.text("finetune_id", value.to_string());
+        }
+        if let Some(value) = self.finetune_strength {
+            form = form.text("finetune_strength", value.to_string());
         }
         if let Some(value) = self.sign_with_c_2_pa {
             form = form.text("sign_with_c2pa", value.to_string());

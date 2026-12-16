@@ -3,7 +3,7 @@ pub use crate::prelude::*;
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub struct TicketEventRequesterAuthorResponse {
     #[serde(default)]
-    pub id: String,
+    pub id: Option<String>,
     #[serde(default)]
     pub first_name: Option<String>,
     #[serde(default)]
@@ -57,11 +57,9 @@ impl TicketEventRequesterAuthorResponseBuilder {
     }
 
     /// Consumes the builder and constructs a [`TicketEventRequesterAuthorResponse`].
-    /// This method will fail if any of the following fields are not set:
-    /// - [`id`](TicketEventRequesterAuthorResponseBuilder::id)
     pub fn build(self) -> Result<TicketEventRequesterAuthorResponse, BuildError> {
         Ok(TicketEventRequesterAuthorResponse {
-            id: self.id.ok_or_else(|| BuildError::missing_field("id"))?,
+            id: self.id,
             first_name: self.first_name,
             last_name: self.last_name,
             full_name: self.full_name,
