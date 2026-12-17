@@ -73,6 +73,7 @@ use crate::api::LanguageClient;
 use crate::api::LanguagesClient;
 use crate::api::LeadsClient;
 use crate::api::LinkClient;
+use crate::api::LipsyncClient;
 use crate::api::LiveCountClient;
 use crate::api::LlmClient;
 use crate::api::LlmUsageClient;
@@ -195,6 +196,7 @@ pub struct ApiClient {
     pub project: ProjectClient,
     pub language: LanguageClient,
     pub transcript: TranscriptClient,
+    pub lipsync: LipsyncClient,
     pub dubbing: DubbingClient,
     pub transcripts: TranscriptsClient,
     pub models: ModelsClient,
@@ -374,6 +376,7 @@ impl ApiClient {
         let project = ProjectClient::with_shared(http_client.clone(), config_manager.clone());
         let language = LanguageClient::with_shared(http_client.clone(), config_manager.clone());
         let transcript = TranscriptClient::with_shared(http_client.clone(), config_manager.clone());
+        let lipsync = LipsyncClient::with_shared(http_client.clone(), config_manager.clone());
         let dubbing = DubbingClient::with_shared(http_client.clone(), config_manager.clone());
         let transcripts =
             TranscriptsClient::with_shared(http_client.clone(), config_manager.clone());
@@ -579,6 +582,7 @@ impl ApiClient {
             project,
             language,
             transcript,
+            lipsync,
             dubbing,
             transcripts,
             models,

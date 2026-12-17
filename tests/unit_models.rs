@@ -9618,6 +9618,91 @@ fn dubbing_regenerate_response_round_trips_through_serde() {
 }
 
 #[test]
+fn dubbing_target_v1_dubbing_project_project_id_language_language_id_transcript_regenerate_post_round_trips_through_serde(
+) {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "segment_ids": [
+            "value"
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: DubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn lipsync_response_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "lipsync_id": "value",
+        "status": "preparing",
+        "model_id": "value",
+        "reference": "value",
+        "duration_s": 9.99,
+        "outputs": {
+            "synced_video": "value"
+        },
+        "error": {
+            "code": "value",
+            "message": "value",
+            "retryable": true
+        },
+        "created_at": "2024-01-01T00:00:00+00:00",
+        "completed_at": "2024-01-01T00:00:00+00:00",
+        "expires_at": "2024-01-01T00:00:00+00:00"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: LipsyncResponse =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn lipsync_outputs_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "synced_video": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: LipsyncOutputs =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn body_create_lipsync_job_v1_lipsync_post_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "video_url": "value",
+        "audio_url": "value",
+        "model_id": "eleven_lipsync_v1",
+        "reference": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: BodyCreateLipsyncJobV1LipsyncPost =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn dubbing_metadata_page_response_model_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -11608,6 +11693,59 @@ fn refresh_token_auth_response_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: RefreshTokenAuthResponse =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn o_auth2_password_grant_response_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "name": "value",
+        "provider": "value",
+        "token_url": "value",
+        "username": "value",
+        "credential_id": "value",
+        "scopes": [
+            "value"
+        ],
+        "id": "value",
+        "used_by": {
+            "tools": [
+                {
+                    "id": "value",
+                    "name": "value",
+                    "type": "available",
+                    "created_at_unix_secs": 123,
+                    "access_level": "admin"
+                }
+            ],
+            "mcp_servers": [
+                {
+                    "id": "value",
+                    "name": "value",
+                    "type": "available",
+                    "created_at_unix_secs": 123,
+                    "access_level": "admin"
+                }
+            ],
+            "integration_connections": [
+                {
+                    "id": "value",
+                    "name": "value"
+                }
+            ]
+        },
+        "status": "active",
+        "status_detail": "value",
+        "status_updated_at": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: OAuth2PasswordGrantResponse =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -18695,6 +18833,7 @@ fn end_procedure_tool_result_success_model_round_trips_through_serde() {
         "status": "success",
         "procedure_id": "value",
         "procedure_name": "value",
+        "completion_behavior": "continue",
         "message": "value"
     }"#,
     )
@@ -22016,6 +22155,11 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -22041,6 +22185,11 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -22066,6 +22215,11 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -22091,6 +22245,11 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -22116,6 +22275,11 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -22141,6 +22305,11 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -22166,6 +22335,11 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -22191,6 +22365,11 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -22272,6 +22451,11 @@ fn body_create_agent_v1_convai_agents_create_post_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "dynamic_variables": {
                                 "dynamic_variable_placeholders": {}
                             },
@@ -23422,6 +23606,11 @@ fn conversational_config_round_trips_through_serde() {
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -23447,6 +23636,11 @@ fn conversational_config_round_trips_through_serde() {
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -23472,6 +23666,11 @@ fn conversational_config_round_trips_through_serde() {
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -23497,6 +23696,11 @@ fn conversational_config_round_trips_through_serde() {
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -23522,6 +23726,11 @@ fn conversational_config_round_trips_through_serde() {
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -23547,6 +23756,11 @@ fn conversational_config_round_trips_through_serde() {
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -23572,6 +23786,11 @@ fn conversational_config_round_trips_through_serde() {
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -23597,6 +23816,11 @@ fn conversational_config_round_trips_through_serde() {
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -23678,6 +23902,11 @@ fn conversational_config_round_trips_through_serde() {
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "dynamic_variables": {
                             "dynamic_variable_placeholders": {}
                         },
@@ -24403,6 +24632,11 @@ fn agent_config_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -24428,6 +24662,11 @@ fn agent_config_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -24453,6 +24692,11 @@ fn agent_config_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -24478,6 +24722,11 @@ fn agent_config_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -24503,6 +24752,11 @@ fn agent_config_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -24528,6 +24782,11 @@ fn agent_config_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -24553,6 +24812,11 @@ fn agent_config_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -24578,6 +24842,11 @@ fn agent_config_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -24659,6 +24928,11 @@ fn agent_config_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "dynamic_variables": {
                         "dynamic_variable_placeholders": {}
                     },
@@ -25438,6 +25712,11 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -25463,6 +25742,11 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -25488,6 +25772,11 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -25513,6 +25802,11 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -25538,6 +25832,11 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -25563,6 +25862,11 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -25588,6 +25892,11 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -25613,6 +25922,11 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -25694,6 +26008,11 @@ fn prompt_agent_api_model_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "dynamic_variables": {
                     "dynamic_variable_placeholders": {}
                 },
@@ -25924,6 +26243,11 @@ fn built_in_tools_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -25949,6 +26273,11 @@ fn built_in_tools_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -25974,6 +26303,11 @@ fn built_in_tools_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -25999,6 +26333,11 @@ fn built_in_tools_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -26024,6 +26363,11 @@ fn built_in_tools_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -26049,6 +26393,11 @@ fn built_in_tools_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -26074,6 +26423,11 @@ fn built_in_tools_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -26099,6 +26453,11 @@ fn built_in_tools_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -26138,6 +26497,11 @@ fn system_tool_config_input_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "params": {
             "system_tool_type": "end_call"
         }
@@ -26165,6 +26529,24 @@ fn dynamic_variable_assignment_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: DynamicVariableAssignment =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn large_result_handling_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "enabled": true,
+        "max_text_result_length": 123,
+        "max_voice_result_length": 123
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: LargeResultHandling =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -27830,7 +28212,8 @@ fn end_procedure_tool_config_round_trips_through_serde() {
                 "procedure_id": "value",
                 "version_id": "value"
             }
-        }
+        },
+        "completion_behavior": "continue"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -28102,6 +28485,11 @@ fn prompt_agent_api_model_input_tools_item_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "dynamic_variables": {
             "dynamic_variable_placeholders": {}
         },
@@ -28329,6 +28717,11 @@ fn webhook_tool_config_input_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "dynamic_variables": {
             "dynamic_variable_placeholders": {}
         },
@@ -28950,6 +29343,11 @@ fn client_tool_config_input_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "parameters": {
             "property_kind": "array",
             "description": "value",
@@ -29051,6 +29449,11 @@ fn api_integration_webhook_tool_config_input_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "dynamic_variables": {
             "dynamic_variable_placeholders": {}
         },
@@ -29225,6 +29628,11 @@ fn smb_tool_config_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "human_description": "value",
         "enabled": true,
         "params": {
@@ -32778,6 +33186,11 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -32803,6 +33216,11 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -32828,6 +33246,11 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -32853,6 +33276,11 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -32878,6 +33306,11 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -32903,6 +33336,11 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -32928,6 +33366,11 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -32953,6 +33396,11 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -33034,6 +33482,11 @@ fn workflow_override_agent_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "dynamic_variables": {
                                 "dynamic_variable_placeholders": {}
                             },
@@ -33520,6 +33973,11 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -33545,6 +34003,11 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -33570,6 +34033,11 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -33595,6 +34063,11 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -33620,6 +34093,11 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -33645,6 +34123,11 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -33670,6 +34153,11 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -33695,6 +34183,11 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -33776,6 +34269,11 @@ fn conversational_config_api_model_workflow_override_input_round_trips_through_s
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "dynamic_variables": {
                             "dynamic_variable_placeholders": {}
                         },
@@ -34269,6 +34767,11 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -34294,6 +34797,11 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -34319,6 +34827,11 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -34344,6 +34857,11 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -34369,6 +34887,11 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -34394,6 +34917,11 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -34419,6 +34947,11 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -34444,6 +34977,11 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -34525,6 +35063,11 @@ fn agent_config_api_model_workflow_override_input_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "dynamic_variables": {
                         "dynamic_variable_placeholders": {}
                     },
@@ -34785,6 +35328,11 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -34810,6 +35358,11 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -34835,6 +35388,11 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -34860,6 +35418,11 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -34885,6 +35448,11 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -34910,6 +35478,11 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -34935,6 +35508,11 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -34960,6 +35538,11 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -35041,6 +35624,11 @@ fn prompt_agent_api_model_workflow_override_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "dynamic_variables": {
                     "dynamic_variable_placeholders": {}
                 },
@@ -35271,6 +35859,11 @@ fn built_in_tools_workflow_override_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -35296,6 +35889,11 @@ fn built_in_tools_workflow_override_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -35321,6 +35919,11 @@ fn built_in_tools_workflow_override_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -35346,6 +35949,11 @@ fn built_in_tools_workflow_override_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -35371,6 +35979,11 @@ fn built_in_tools_workflow_override_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -35396,6 +36009,11 @@ fn built_in_tools_workflow_override_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -35421,6 +36039,11 @@ fn built_in_tools_workflow_override_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -35446,6 +36069,11 @@ fn built_in_tools_workflow_override_input_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -35529,6 +36157,11 @@ fn prompt_agent_api_model_workflow_override_input_tools_item_round_trips_through
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "dynamic_variables": {
             "dynamic_variable_placeholders": {}
         },
@@ -36133,6 +36766,11 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -36158,6 +36796,11 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -36183,6 +36826,11 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -36208,6 +36856,11 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -36233,6 +36886,11 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -36258,6 +36916,11 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -36283,6 +36946,11 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -36308,6 +36976,11 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -36389,6 +37062,11 @@ fn workflow_say_node_model_input_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "dynamic_variables": {
                                 "dynamic_variable_placeholders": {}
                             },
@@ -37096,6 +37774,11 @@ fn get_agent_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -37121,6 +37804,11 @@ fn get_agent_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -37146,6 +37834,11 @@ fn get_agent_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -37171,6 +37864,11 @@ fn get_agent_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -37196,6 +37894,11 @@ fn get_agent_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -37221,6 +37924,11 @@ fn get_agent_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -37246,6 +37954,11 @@ fn get_agent_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -37271,6 +37984,11 @@ fn get_agent_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -37352,6 +38070,11 @@ fn get_agent_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "dynamic_variables": {
                                 "dynamic_variable_placeholders": {}
                             },
@@ -41384,6 +42107,11 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -41409,6 +42137,11 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -41434,6 +42167,11 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -41459,6 +42197,11 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -41484,6 +42227,11 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -41509,6 +42257,11 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -41534,6 +42287,11 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -41559,6 +42317,11 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -41640,6 +42403,11 @@ fn workflow_override_agent_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "dynamic_variables": {
                                 "dynamic_variable_placeholders": {}
                             },
@@ -42124,6 +42892,11 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -42149,6 +42922,11 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -42174,6 +42952,11 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -42199,6 +42982,11 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -42224,6 +43012,11 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -42249,6 +43042,11 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -42274,6 +43072,11 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -42299,6 +43102,11 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "params": {
                             "system_tool_type": "end_call"
                         }
@@ -42380,6 +43188,11 @@ fn conversational_config_api_model_workflow_override_output_round_trips_through_
                         "tool_call_sound": "typing",
                         "tool_call_sound_behavior": "auto",
                         "tool_error_handling_mode": "auto",
+                        "large_result_handling": {
+                            "enabled": true,
+                            "max_text_result_length": 123,
+                            "max_voice_result_length": 123
+                        },
                         "dynamic_variables": {
                             "dynamic_variable_placeholders": {}
                         },
@@ -42865,6 +43678,11 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -42890,6 +43708,11 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -42915,6 +43738,11 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -42940,6 +43768,11 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -42965,6 +43798,11 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -42990,6 +43828,11 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -43015,6 +43858,11 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -43040,6 +43888,11 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "params": {
                         "system_tool_type": "end_call"
                     }
@@ -43121,6 +43974,11 @@ fn agent_config_api_model_workflow_override_output_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "dynamic_variables": {
                         "dynamic_variable_placeholders": {}
                     },
@@ -43363,6 +44221,11 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -43388,6 +44251,11 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -43413,6 +44281,11 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -43438,6 +44311,11 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -43463,6 +44341,11 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -43488,6 +44371,11 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -43513,6 +44401,11 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -43538,6 +44431,11 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "params": {
                     "system_tool_type": "end_call"
                 }
@@ -43619,6 +44517,11 @@ fn prompt_agent_api_model_workflow_override_output_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "tool_error_handling_mode": "auto",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "dynamic_variables": {
                     "dynamic_variable_placeholders": {}
                 },
@@ -43847,6 +44750,11 @@ fn built_in_tools_workflow_override_output_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -43872,6 +44780,11 @@ fn built_in_tools_workflow_override_output_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -43897,6 +44810,11 @@ fn built_in_tools_workflow_override_output_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -43922,6 +44840,11 @@ fn built_in_tools_workflow_override_output_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -43947,6 +44870,11 @@ fn built_in_tools_workflow_override_output_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -43972,6 +44900,11 @@ fn built_in_tools_workflow_override_output_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -43997,6 +44930,11 @@ fn built_in_tools_workflow_override_output_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -44022,6 +44960,11 @@ fn built_in_tools_workflow_override_output_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "params": {
                 "system_tool_type": "end_call"
             }
@@ -44061,6 +45004,11 @@ fn system_tool_config_output_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "params": {
             "system_tool_type": "end_call"
         }
@@ -44385,6 +45333,11 @@ fn prompt_agent_api_model_workflow_override_output_tools_item_round_trips_throug
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "dynamic_variables": {
             "dynamic_variable_placeholders": {}
         },
@@ -44610,6 +45563,11 @@ fn webhook_tool_config_output_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "dynamic_variables": {
             "dynamic_variable_placeholders": {}
         },
@@ -45467,6 +46425,11 @@ fn client_tool_config_output_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "parameters": {
             "description": "value",
             "dynamic_variable": "value",
@@ -45567,6 +46530,11 @@ fn mcp_tool_config_output_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "integration_type": "mcp_server",
         "parameters": {
             "description": "value",
@@ -45693,6 +46661,11 @@ fn api_integration_webhook_tool_config_output_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "dynamic_variables": {
             "dynamic_variable_placeholders": {}
         },
@@ -46088,6 +47061,11 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -46113,6 +47091,11 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -46138,6 +47121,11 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -46163,6 +47151,11 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -46188,6 +47181,11 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -46213,6 +47211,11 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -46238,6 +47241,11 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -46263,6 +47271,11 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -46344,6 +47357,11 @@ fn workflow_say_node_model_output_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "dynamic_variables": {
                                 "dynamic_variable_placeholders": {}
                             },
@@ -47113,6 +48131,11 @@ fn update_agent_request_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -47138,6 +48161,11 @@ fn update_agent_request_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -47163,6 +48191,11 @@ fn update_agent_request_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -47188,6 +48221,11 @@ fn update_agent_request_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -47213,6 +48251,11 @@ fn update_agent_request_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -47238,6 +48281,11 @@ fn update_agent_request_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -47263,6 +48311,11 @@ fn update_agent_request_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -47288,6 +48341,11 @@ fn update_agent_request_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -47369,6 +48427,11 @@ fn update_agent_request_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "dynamic_variables": {
                                 "dynamic_variable_placeholders": {}
                             },
@@ -52219,6 +53282,11 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -52244,6 +53312,11 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -52269,6 +53342,11 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -52294,6 +53372,11 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -52319,6 +53402,11 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -52344,6 +53432,11 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -52369,6 +53462,11 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -52394,6 +53492,11 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -52475,6 +53578,11 @@ fn run_agent_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "dynamic_variables": {
                                     "dynamic_variable_placeholders": {}
                                 },
@@ -53644,6 +54752,11 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -53669,6 +54782,11 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -53694,6 +54812,11 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -53719,6 +54842,11 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -53744,6 +54872,11 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -53769,6 +54902,11 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -53794,6 +54932,11 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -53819,6 +54962,11 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -53900,6 +55048,11 @@ fn adhoc_agent_config_override_for_test_request_model_round_trips_through_serde(
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "dynamic_variables": {
                                 "dynamic_variable_placeholders": {}
                             },
@@ -63590,6 +64743,11 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -63615,6 +64773,11 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -63640,6 +64803,11 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -63665,6 +64833,11 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -63690,6 +64863,11 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -63715,6 +64893,11 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -63740,6 +64923,11 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -63765,6 +64953,11 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "params": {
                                     "system_tool_type": "end_call"
                                 }
@@ -63846,6 +65039,11 @@ fn resubmit_tests_request_model_round_trips_through_serde() {
                                 "tool_call_sound": "typing",
                                 "tool_call_sound_behavior": "auto",
                                 "tool_error_handling_mode": "auto",
+                                "large_result_handling": {
+                                    "enabled": true,
+                                    "max_text_result_length": 123,
+                                    "max_voice_result_length": 123
+                                },
                                 "dynamic_variables": {
                                     "dynamic_variable_placeholders": {}
                                 },
@@ -67652,6 +68850,11 @@ fn tools_response_model_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "tool_error_handling_mode": "auto",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "dynamic_variables": {
                         "dynamic_variable_placeholders": {}
                     },
@@ -67911,6 +69114,11 @@ fn tool_response_model_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "dynamic_variables": {
                 "dynamic_variable_placeholders": {}
             },
@@ -68164,6 +69372,11 @@ fn tool_response_model_tool_config_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "dynamic_variables": {
             "dynamic_variable_placeholders": {}
         },
@@ -68407,6 +69620,11 @@ fn tool_request_model_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "tool_error_handling_mode": "auto",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "dynamic_variables": {
                 "dynamic_variable_placeholders": {}
             },
@@ -68650,6 +69868,11 @@ fn tool_request_model_tool_config_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "tool_error_handling_mode": "auto",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "dynamic_variables": {
             "dynamic_variable_placeholders": {}
         },
@@ -71338,6 +72561,11 @@ fn mcp_servers_response_model_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "execution_mode": "immediate",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "response_timeout_secs": 123,
                     "tool_config_overrides": [
                         {
@@ -71349,6 +72577,11 @@ fn mcp_servers_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "execution_mode": "immediate",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "response_timeout_secs": 123,
                             "assignments": [
                                 {
@@ -71458,6 +72691,11 @@ fn mcp_server_response_model_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "execution_mode": "immediate",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "response_timeout_secs": 123,
             "tool_config_overrides": [
                 {
@@ -71469,6 +72707,11 @@ fn mcp_server_response_model_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "execution_mode": "immediate",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "response_timeout_secs": 123,
                     "assignments": [
                         {
@@ -71574,6 +72817,11 @@ fn mcp_server_config_output_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "execution_mode": "immediate",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "response_timeout_secs": 123,
         "tool_config_overrides": [
             {
@@ -71585,6 +72833,11 @@ fn mcp_server_config_output_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "execution_mode": "immediate",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "response_timeout_secs": 123,
                 "assignments": [
                     {
@@ -71747,6 +73000,11 @@ fn mcp_tool_config_override_output_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "execution_mode": "immediate",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "response_timeout_secs": 123,
         "assignments": [
             {
@@ -71894,6 +73152,11 @@ fn mcp_server_request_model_round_trips_through_serde() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "execution_mode": "immediate",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "response_timeout_secs": 123,
             "tool_config_overrides": [
                 {
@@ -71905,6 +73168,11 @@ fn mcp_server_request_model_round_trips_through_serde() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "execution_mode": "immediate",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "response_timeout_secs": 123,
                     "assignments": [
                         {
@@ -71986,6 +73254,11 @@ fn mcp_server_config_input_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "execution_mode": "immediate",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "response_timeout_secs": 123,
         "tool_config_overrides": [
             {
@@ -71997,6 +73270,11 @@ fn mcp_server_config_input_round_trips_through_serde() {
                 "tool_call_sound": "typing",
                 "tool_call_sound_behavior": "auto",
                 "execution_mode": "immediate",
+                "large_result_handling": {
+                    "enabled": true,
+                    "max_text_result_length": 123,
+                    "max_voice_result_length": 123
+                },
                 "response_timeout_secs": 123,
                 "assignments": [
                     {
@@ -72122,6 +73400,11 @@ fn mcp_tool_config_override_input_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "execution_mode": "immediate",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "response_timeout_secs": 123,
         "assignments": [
             {
@@ -72205,6 +73488,11 @@ fn mcp_server_config_update_request_model_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "execution_mode": "immediate",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "response_timeout_secs": 123,
         "request_headers": {
             "key": "value"
@@ -72300,6 +73588,11 @@ fn mcp_tool_config_override_create_request_model_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "execution_mode": "immediate",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "response_timeout_secs": 123,
         "assignments": [
             {
@@ -72383,6 +73676,11 @@ fn mcp_tool_config_override_update_request_model_round_trips_through_serde() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "execution_mode": "immediate",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "response_timeout_secs": 123,
         "assignments": [
             {
@@ -73254,6 +74552,11 @@ fn merge_preview_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -73279,6 +74582,11 @@ fn merge_preview_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -73304,6 +74612,11 @@ fn merge_preview_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -73329,6 +74642,11 @@ fn merge_preview_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -73354,6 +74672,11 @@ fn merge_preview_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -73379,6 +74702,11 @@ fn merge_preview_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -73404,6 +74732,11 @@ fn merge_preview_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -73429,6 +74762,11 @@ fn merge_preview_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "params": {
                                 "system_tool_type": "end_call"
                             }
@@ -73510,6 +74848,11 @@ fn merge_preview_response_model_round_trips_through_serde() {
                             "tool_call_sound": "typing",
                             "tool_call_sound_behavior": "auto",
                             "tool_error_handling_mode": "auto",
+                            "large_result_handling": {
+                                "enabled": true,
+                                "max_text_result_length": 123,
+                                "max_voice_result_length": 123
+                            },
                             "dynamic_variables": {
                                 "dynamic_variable_placeholders": {}
                             },
@@ -99522,6 +100865,81 @@ fn dubbing_language_response_status_variants_round_trip_through_serde() {
 }
 
 #[test]
+fn lipsync_response_status_variants_round_trip_through_serde() {
+    let cases: Vec<(LipsyncResponseStatus, serde_json::Value)> = vec![
+        (
+            LipsyncResponseStatus::Preparing,
+            serde_json::from_str::<serde_json::Value>(r#""preparing""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LipsyncResponseStatus::Queued,
+            serde_json::from_str::<serde_json::Value>(r#""queued""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LipsyncResponseStatus::Processing,
+            serde_json::from_str::<serde_json::Value>(r#""processing""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LipsyncResponseStatus::Completed,
+            serde_json::from_str::<serde_json::Value>(r#""completed""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LipsyncResponseStatus::Failed,
+            serde_json::from_str::<serde_json::Value>(r#""failed""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: LipsyncResponseStatus =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: LipsyncResponseStatus = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn body_create_lipsync_job_v1_lipsync_post_model_id_variants_round_trip_through_serde() {
+    let cases: Vec<(BodyCreateLipsyncJobV1LipsyncPostModelId, serde_json::Value)> = vec![(
+        BodyCreateLipsyncJobV1LipsyncPostModelId::ElevenLipsyncV1,
+        serde_json::from_str::<serde_json::Value>(r#""eleven_lipsync_v1""#)
+            .expect("fixture is valid JSON"),
+    )];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: BodyCreateLipsyncJobV1LipsyncPostModelId =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: BodyCreateLipsyncJobV1LipsyncPostModelId =
+        serde_json::from_value(unrecognized.clone())
+            .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
 fn list_dubbing_status_variants_round_trip_through_serde() {
     let cases: Vec<(ListDubbingStatus, serde_json::Value)> = vec![
         (
@@ -100065,6 +101483,16 @@ fn permission_type_variants_round_trip_through_serde() {
                 .expect("fixture is valid JSON"),
         ),
         (
+            PermissionType::LipsyncRead,
+            serde_json::from_str::<serde_json::Value>(r#""lipsync_read""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PermissionType::LipsyncWrite,
+            serde_json::from_str::<serde_json::Value>(r#""lipsync_write""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
             PermissionType::PronunciationDictionariesRead,
             serde_json::from_str::<serde_json::Value>(r#""pronunciation_dictionaries_read""#)
                 .expect("fixture is valid JSON"),
@@ -100216,6 +101644,11 @@ fn permission_type_variants_round_trip_through_serde() {
         (
             PermissionType::WorkspaceMembersInvite,
             serde_json::from_str::<serde_json::Value>(r#""workspace_members_invite""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PermissionType::WorkspaceMembersUpdate,
+            serde_json::from_str::<serde_json::Value>(r#""workspace_members_update""#)
                 .expect("fixture is valid JSON"),
         ),
         (
@@ -102200,6 +103633,11 @@ fn workspace_group_permission_variants_round_trip_through_serde() {
         (
             WorkspaceGroupPermission::WorkspaceMembersRemove,
             serde_json::from_str::<serde_json::Value>(r#""workspace_members_remove""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            WorkspaceGroupPermission::WorkspaceMembersUpdate,
+            serde_json::from_str::<serde_json::Value>(r#""workspace_members_update""#)
                 .expect("fixture is valid JSON"),
         ),
         (
@@ -104308,6 +105746,11 @@ fn llm_variants_round_trip_through_serde() {
                 .expect("fixture is valid JSON"),
         ),
         (
+            Llm::Qwen4_35BA3B,
+            serde_json::from_str::<serde_json::Value>(r#""qwen4-35b-a3b""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
             Llm::Nemotron35SuperVlNvfp4,
             serde_json::from_str::<serde_json::Value>(r#""nemotron-35-super-vl-nvfp4""#)
                 .expect("fixture is valid JSON"),
@@ -105745,6 +107188,39 @@ fn start_procedure_tool_error_status_variants_round_trip_through_serde() {
 
     let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
     let decoded: StartProcedureToolErrorStatus = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn end_procedure_completion_behavior_variants_round_trip_through_serde() {
+    let cases: Vec<(EndProcedureCompletionBehavior, serde_json::Value)> = vec![
+        (
+            EndProcedureCompletionBehavior::Continue_,
+            serde_json::from_str::<serde_json::Value>(r#""continue""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            EndProcedureCompletionBehavior::EndTurn,
+            serde_json::from_str::<serde_json::Value>(r#""end_turn""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: EndProcedureCompletionBehavior =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: EndProcedureCompletionBehavior = serde_json::from_value(unrecognized.clone())
         .expect("an unrecognized value should fall through to the catch-all variant");
     assert_eq!(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),
@@ -117318,6 +118794,54 @@ fn reception_agent_info_response_currency_variants_round_trip_through_serde() {
             ReceptionAgentInfoResponseCurrency::Gel,
             serde_json::from_str::<serde_json::Value>(r#""GEL""#).expect("fixture is valid JSON"),
         ),
+        (
+            ReceptionAgentInfoResponseCurrency::Uyu,
+            serde_json::from_str::<serde_json::Value>(r#""UYU""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Crc,
+            serde_json::from_str::<serde_json::Value>(r#""CRC""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Gtq,
+            serde_json::from_str::<serde_json::Value>(r#""GTQ""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Bob,
+            serde_json::from_str::<serde_json::Value>(r#""BOB""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Pyg,
+            serde_json::from_str::<serde_json::Value>(r#""PYG""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Mad,
+            serde_json::from_str::<serde_json::Value>(r#""MAD""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Jod,
+            serde_json::from_str::<serde_json::Value>(r#""JOD""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Bhd,
+            serde_json::from_str::<serde_json::Value>(r#""BHD""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Omr,
+            serde_json::from_str::<serde_json::Value>(r#""OMR""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Zmw,
+            serde_json::from_str::<serde_json::Value>(r#""ZMW""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Mkd,
+            serde_json::from_str::<serde_json::Value>(r#""MKD""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionAgentInfoResponseCurrency::Npr,
+            serde_json::from_str::<serde_json::Value>(r#""NPR""#).expect("fixture is valid JSON"),
+        ),
     ];
     for (variant, wire) in cases {
         assert_eq!(
@@ -117936,6 +119460,54 @@ fn reseller_tier_response_currency_variants_round_trip_through_serde() {
         (
             ResellerTierResponseCurrency::Gel,
             serde_json::from_str::<serde_json::Value>(r#""GEL""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Uyu,
+            serde_json::from_str::<serde_json::Value>(r#""UYU""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Crc,
+            serde_json::from_str::<serde_json::Value>(r#""CRC""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Gtq,
+            serde_json::from_str::<serde_json::Value>(r#""GTQ""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Bob,
+            serde_json::from_str::<serde_json::Value>(r#""BOB""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Pyg,
+            serde_json::from_str::<serde_json::Value>(r#""PYG""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Mad,
+            serde_json::from_str::<serde_json::Value>(r#""MAD""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Jod,
+            serde_json::from_str::<serde_json::Value>(r#""JOD""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Bhd,
+            serde_json::from_str::<serde_json::Value>(r#""BHD""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Omr,
+            serde_json::from_str::<serde_json::Value>(r#""OMR""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Zmw,
+            serde_json::from_str::<serde_json::Value>(r#""ZMW""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Mkd,
+            serde_json::from_str::<serde_json::Value>(r#""MKD""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ResellerTierResponseCurrency::Npr,
+            serde_json::from_str::<serde_json::Value>(r#""NPR""#).expect("fixture is valid JSON"),
         ),
     ];
     for (variant, wire) in cases {
@@ -120652,6 +122224,16 @@ fn prompt_llm_variants_round_trip_through_serde() {
         (
             PromptLlm::DeepseekV41Flash,
             serde_json::from_str::<serde_json::Value>(r#""deepseek-v41-flash""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PromptLlm::DeepseekV41Flash1214,
+            serde_json::from_str::<serde_json::Value>(r#""deepseek-v41-flash-1214""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PromptLlm::Qwen4_35BA3B,
+            serde_json::from_str::<serde_json::Value>(r#""qwen4-35b-a3b""#)
                 .expect("fixture is valid JSON"),
         ),
         (

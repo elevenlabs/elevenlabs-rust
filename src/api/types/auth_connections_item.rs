@@ -52,6 +52,12 @@ pub enum AuthConnectionsItem {
         data: OAuth2JwtResponse,
     },
 
+    #[serde(rename = "oauth2_password_grant")]
+    Oauth2PasswordGrant {
+        #[serde(flatten)]
+        data: OAuth2PasswordGrantResponse,
+    },
+
     #[serde(rename = "private_key_jwt")]
     PrivateKeyJwt {
         #[serde(flatten)]
@@ -238,6 +244,24 @@ impl AuthConnectionsItem {
     pub fn into_oauth2_jwt(self) -> Option<OAuth2JwtResponse> {
         match self {
             Self::Oauth2Jwt { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_oauth2_password_grant(&self) -> bool {
+        matches!(self, Self::Oauth2PasswordGrant { .. })
+    }
+
+    pub fn as_oauth2_password_grant(&self) -> Option<&OAuth2PasswordGrantResponse> {
+        match self {
+            Self::Oauth2PasswordGrant { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_oauth2_password_grant(self) -> Option<OAuth2PasswordGrantResponse> {
+        match self {
+            Self::Oauth2PasswordGrant { data } => Some(data),
             _ => None,
         }
     }

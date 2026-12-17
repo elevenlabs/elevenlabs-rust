@@ -7,7 +7,7 @@ pub struct AgentCallLimits {
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::int::option")]
     pub agent_concurrency_limit: Option<i64>,
-    /// The maximum number of conversations per day
+    /// The maximum number of conversations per day. -1 indicates that there is no maximum
     #[serde(skip_serializing_if = "Option::is_none")]
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::int::option")]

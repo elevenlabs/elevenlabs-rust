@@ -1185,8 +1185,8 @@ async fn main() {
             Some(&BodyUpdatePvcVoiceSampleV1VoicesPvcVoiceIdSamplesSampleIdPost {
                 remove_background_noise: Some(true),
                 selected_speaker_ids: Some(vec!["selected_speaker_ids".to_string()]),
-                trim_start_time: Some(3),
-                trim_end_time: Some(6),
+                trim_start_time: Some(1),
+                trim_end_time: Some(9),
                 file_name: Some("file_name".to_string()),
                 ..Default::default()
             }),
@@ -2620,9 +2620,9 @@ async fn main() {
                     ])
                     .language_code("language_code")
                     .voice_settings(ElevenFlashV2_5VoiceSettings {
-                        stability: Some(0.6),
-                        similarity_boost: Some(0.79),
-                        speed: Some(1_f64),
+                        stability: Some(0.96),
+                        similarity_boost: Some(0.19),
+                        speed: Some(0.81),
                         ..Default::default()
                     })
                     .build()
@@ -5059,15 +5059,15 @@ async fn main() {
                     include_envelope: Some(true),
                     exclude_transcript: Some(false),
                     lite_payload: Some(false),
-                    audio_as_url: Some(false),
+                    audio_as_url: Some(true),
                     ..Default::default()
                 }),
                 can_use_mcp_servers: Some(true),
                 rag_retention_period_days: Some(10),
-                conversation_embedding_retention_days: Some(201),
+                conversation_embedding_retention_days: Some(171),
                 default_livekit_stack: Some(LivekitStackType::Standard),
                 user_memory: Some(WorkspaceUserMemorySettings {
-                    retention_days: Some(231),
+                    retention_days: Some(211),
                     ..Default::default()
                 }),
                 ..Default::default()
@@ -6096,8 +6096,8 @@ async fn main() {
         .find_similar_voices(
             Some(&ListSimilarVoicesRequest {
                 audio_file: Some(vec![]),
-                similarity_threshold: Some(2.87),
-                top_k: Some(3),
+                similarity_threshold: Some(3.73),
+                top_k: Some(0),
                 ..Default::default()
             }),
             &FindSimilarVoicesQueryRequest {
@@ -6107,7 +6107,7 @@ async fn main() {
                 use_cases: Some(vec!["use_cases".to_string()]),
                 min_notice_period_days: Some(4),
                 include_custom_rates: Some(false),
-                include_live_moderated: Some(false),
+                include_live_moderated: Some(true),
                 owner_id: Some("owner_id".to_string()),
                 ..Default::default()
             },
@@ -6270,13 +6270,13 @@ async fn main() {
                 use_cases: Some(vec!["use_cases".to_string()]),
                 descriptives: Some(vec!["descriptives".to_string()]),
                 featured: Some(true),
-                min_notice_period_days: Some(6),
-                include_custom_rates: Some(true),
+                min_notice_period_days: Some(8),
+                include_custom_rates: Some(false),
                 include_live_moderated: Some(true),
                 reader_app_enabled: Some(true),
                 owner_id: Some("owner_id".to_string()),
                 sort: Some(GetSharedSort::CreatedDate),
-                page: Some(0),
+                page: Some(1),
                 ..Default::default()
             },
             None,
@@ -7184,7 +7184,7 @@ async fn main() {
                 page_size: Some(30),
                 sort: Some(ListSortParameter::CreationTimeUnix),
                 sort_direction: Some("sort_direction".to_string()),
-                include_archived: Some(false),
+                include_archived: Some(true),
                 ..Default::default()
             },
             None,
@@ -10916,7 +10916,7 @@ async fn main() {
 <dl>
 <dd>
 
-Enterprise only. Re-dub a target from its edited transcript, re-synthesizing only the edited regions (charged like a generation, less the free-regeneration allowance). Accepted asynchronously: the target returns to `processing` and sends a `dubbing_language_completed` event to the project's `webhook_ids` when the re-dub lands, carrying the new output URLs. Returns a conflict when the target has no edits to apply — nothing is dispatched and nothing is charged.
+Enterprise only. Re-dub a target from its edited transcript, re-synthesizing only the edited regions plus any segments named in `segment_ids` (charged like a generation, less the free-regeneration allowance). Name unedited segments in `segment_ids` to get a fresh take of them. Accepted asynchronously: the target returns to `processing` and sends a `dubbing_language_completed` event to the project's `webhook_ids` when the re-dub lands, carrying the new output URLs. Returns a conflict when the target has no edits to apply and no `segment_ids` are given — nothing is dispatched and nothing is charged.
 </dd>
 </dl>
 </dd>
@@ -10942,9 +10942,10 @@ async fn main() {
         .regenerate(
             "proj_1601kwkyxp0hfzvtmyxwqxx6mcy3",
             "lang_1001kwkyxp0je6ktn4knsfrasx5s",
-            Some(
-                &DubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost::default(),
-            ),
+            Some(&DubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost {
+                segment_ids: Some(vec!["0199a3f0-3e4f-7abc-8def-0123456789cd".to_string()]),
+                ..Default::default()
+            }),
             None,
         )
         .await;
@@ -10980,6 +10981,231 @@ async fn main() {
 <dd>
 
 **body:** `Option<&DubbingTargetV1DubbingProjectProjectIdLanguageLanguageIdTranscriptRegeneratePost>`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**options:** `Option<RequestOptions>` — Per-call overrides
+    
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Lipsync
+<details><summary><code>client.lipsync.<a href="/src/api/resources/lipsync/lipsync.rs">create</a>(body: Option&lt;&amp;BodyCreateLipsyncJobV1LipsyncPost&gt;, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;LipsyncResponse, crate::error::ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create a lipsync job, which re-renders the speakers' lip movements in a video to match an audio track: the video's own audio, or separately supplied audio (`audio_file` or `audio_url`) that replaces it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use elevenlabs_rust_sdk::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig::default();
+    let client = ApiClient::new(config).expect("Failed to build client");
+    client
+        .lipsync
+        .create(
+            Some(&BodyCreateLipsyncJobV1LipsyncPost {
+                video_file: Some(vec![]),
+                video_url: Some("video_url".to_string()),
+                audio_file: Some(vec![]),
+                audio_url: Some("audio_url".to_string()),
+                model_id: Some(BodyCreateLipsyncJobV1LipsyncPostModelId::ElevenLipsyncV1),
+                reference: Some("reference".to_string()),
+                ..Default::default()
+            }),
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**body:** `Option<&BodyCreateLipsyncJobV1LipsyncPost>`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**options:** `Option<RequestOptions>` — Per-call overrides
+    
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lipsync.<a href="/src/api/resources/lipsync/lipsync.rs">get</a>(lipsync_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;LipsyncResponse, crate::error::ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get a lipsync job's status. Once it is `completed`, `outputs.synced_video` holds a signed download URL for the lipsynced video; if it `failed`, `error` says why.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use elevenlabs_rust_sdk::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig::default();
+    let client = ApiClient::new(config).expect("Failed to build client");
+    client.lipsync.get("lipsync_id", None).await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**lipsync_id:** `&str` — Identifier of the lipsync job to fetch.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**options:** `Option<RequestOptions>` — Per-call overrides
+    
+</dd>
+</dl>
+
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.lipsync.<a href="/src/api/resources/lipsync/lipsync.rs">delete</a>(lipsync_id: &amp;str, options: Option&lt;RequestOptions&gt;) -&gt; Result&lt;(), crate::error::ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete a lipsync job and all of its media, including the lipsynced video. The job can no longer be fetched.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use elevenlabs_rust_sdk::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig::default();
+    let client = ApiClient::new(config).expect("Failed to build client");
+    client.lipsync.delete("lipsync_id", None).await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**lipsync_id:** `&str` — Identifier of the lipsync job to delete.
     
 </dd>
 </dl>
@@ -11216,17 +11442,17 @@ async fn main() {
                     .source_lang("auto")
                     .target_lang("target_lang")
                     .target_accent("target_accent")
-                    .num_speakers(5)
+                    .num_speakers(9)
                     .watermark(true)
                     .start_time(8)
-                    .end_time(8)
+                    .end_time(2)
                     .highest_resolution(false)
                     .drop_background_audio(false)
-                    .use_profanity_filter(false)
+                    .use_profanity_filter(true)
                     .dubbing_studio(true)
                     .disable_voice_cloning(true)
                     .mode(DubRequestMode::Automatic)
-                    .csv_fps(8.19)
+                    .csv_fps(5.72)
                     .build()
                     .expect("Failed to build request"),
             ),
@@ -12102,8 +12328,8 @@ async fn main() {
         .create(
             "agent_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             &ReceptionCreateAgentRuleRequest::builder()
-                .title(StrippedStr("aliquip".to_string()))
-                .description(StrippedStr("dolor ".to_string()))
+                .title(StrippedStr("Lorem enim lab".to_string()))
+                .description(StrippedStr("Ut Dui".to_string()))
                 .priority(RulePriority::Strict)
                 .build()
                 .expect("Failed to build request"),
@@ -12202,8 +12428,8 @@ async fn main() {
             "agent_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             "rule_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             &ReceptionUpdateAgentRuleRequest::builder()
-                .title(StrippedStr("pariatu".to_string()))
-                .description(StrippedStr("ex irure in".to_string()))
+                .title(StrippedStr("sunt minim enim".to_string()))
+                .description(StrippedStr("ut dolor".to_string()))
                 .priority(RulePriority::Strict)
                 .build()
                 .expect("Failed to build request"),
@@ -12984,8 +13210,8 @@ async fn main() {
             &AuditLogsListQueryRequest {
                 limit: Some(50),
                 cursor: Some("cursor".to_string()),
-                time_from_unix_ms: Some(0),
-                time_to_unix_ms: Some(3),
+                time_from_unix_ms: Some(2),
+                time_to_unix_ms: Some(5),
                 actor_uid: Some("actor_uid".to_string()),
                 class_name: Some(AuditClassName::AccountChange),
                 activity_name: Some(AuditActivityName::AccountSecurityChange),
@@ -13193,7 +13419,7 @@ async fn main() {
                     .token_url("token_url")
                     .scopes(vec!["scopes".to_string()])
                     .extra_params(HashMap::from([("key".to_string(), "extra_params".to_string())]))
-                    .basic_auth_in_header(true)
+                    .basic_auth_in_header(false)
                     .client_secret("client_secret")
                     .custom_headers(HashMap::from([(
                         "key".to_string(),
@@ -14071,9 +14297,9 @@ async fn main() {
         .update(
             &UpdateMemberRequest::builder()
                 .email("email")
-                .is_locked(true)
+                .is_locked(false)
                 .workspace_seat_type(SeatType::WorkspaceAdmin)
-                .allow_downgrade_to_basic_seat(false)
+                .allow_downgrade_to_basic_seat(true)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -14223,7 +14449,7 @@ async fn main() {
         .update_usage_limit(
             "user_id",
             &UpdateMemberUsageLimitRequestModel::builder()
-                .usage_limit(1)
+                .usage_limit(4)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -14644,7 +14870,7 @@ async fn main() {
                 .emails(vec!["emails".to_string()])
                 .seat_type(SeatType::WorkspaceAdmin)
                 .group_ids(vec!["group_ids".to_string()])
-                .usage_limit(7)
+                .usage_limit(5)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -15511,7 +15737,7 @@ async fn main() {
             &BodyUpdateWorkspaceWebhookV1WorkspaceWebhooksWebhookIdPatch::builder()
                 .is_disabled(true)
                 .name("My Callback Webhook")
-                .retry_enabled(true)
+                .retry_enabled(false)
                 .request_headers(HashMap::from([(
                     "key".to_string(),
                     "request_headers".to_string(),
@@ -15854,19 +16080,19 @@ async fn main() {
                 .numbers_format(NumbersFormat::Digits)
                 .transcript_edit("transcript_edit")
                 .tag_audio_events(true)
-                .num_speakers(16)
+                .num_speakers(22)
                 .timestamps_granularity(
                     BodySpeechToTextV1SpeechToTextPostTimestampsGranularity::None,
                 )
-                .diarize(true)
-                .diarization_threshold(0.24)
+                .diarize(false)
+                .diarization_threshold(0.15)
                 .additional_formats(AdditionalFormats(vec![ExportOptions::Docx {
                     data: DocxExportOptions::builder()
                         .include_speakers(true)
                         .include_timestamps(true)
-                        .segment_on_silence_longer_than_s(9.32)
-                        .max_segment_duration_s(7.99)
-                        .max_segment_chars(0)
+                        .segment_on_silence_longer_than_s(3.53)
+                        .max_segment_duration_s(5.41)
+                        .max_segment_chars(9)
                         .build()
                         .expect("Failed to build request"),
                 }]))
@@ -15874,14 +16100,14 @@ async fn main() {
                 .source_url("source_url")
                 .webhook(true)
                 .webhook_id("webhook_id")
-                .temperature(1.26)
-                .seed(886860369)
-                .use_multi_channel(false)
+                .temperature(1.77)
+                .seed(280106362)
+                .use_multi_channel(true)
                 .multichannel_output_style(MultichannelOutputStyle::Separate)
                 .no_verbatim(false)
-                .use_speaker_library(true)
+                .use_speaker_library(false)
                 .detect_speaker_roles(true)
-                .infer_speaker_names(false)
+                .infer_speaker_names(true)
                 .entity_redaction_mode("enumerated_entity_type")
                 .keyterms(vec!["keyterms".to_string()])
                 .build()
@@ -15993,7 +16219,7 @@ async fn main() {
         .create(
             &SingleUseTokenType::RealtimeScribe,
             &CreateQueryRequest {
-                max_session_duration_seconds: Some(9),
+                max_session_duration_seconds: Some(6),
                 ..Default::default()
             },
             None,
@@ -16171,7 +16397,7 @@ async fn main() {
         .get_signed_url(
             &GetSignedUrlQueryRequest::builder()
                 .agent_id("agent_3701k3ttaq12ewp8b7qv5rfyszkz")
-                .include_conversation_id(false)
+                .include_conversation_id(true)
                 .branch_id("branch_id")
                 .version_id("version_id")
                 .environment("environment")
@@ -16307,7 +16533,7 @@ async fn main() {
                 .branch_id("branch_id")
                 .version_id("version_id")
                 .environment("environment")
-                .debug_events_request(false)
+                .debug_events_request(true)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -16440,13 +16666,13 @@ async fn main() {
                 visited_agent_branch_ids: Some(vec!["visited_agent_branch_ids".to_string()]),
                 triggered_procedure_ids: Some(vec!["triggered_procedure_ids".to_string()]),
                 call_successful: Some(EvaluationResultFilter::Success),
-                call_start_before_unix: Some(0),
-                call_start_after_unix: Some(7),
-                call_duration_min_secs: Some(4),
-                call_duration_max_secs: Some(2),
-                rating_max: Some(5),
+                call_start_before_unix: Some(3),
+                call_start_after_unix: Some(3),
+                call_duration_min_secs: Some(3),
+                call_duration_max_secs: Some(3),
+                rating_max: Some(2),
                 rating_min: Some(5),
-                has_feedback_comment: Some(true),
+                has_feedback_comment: Some(false),
                 user_id: Some("user_id".to_string()),
                 evaluation_params: Some(vec!["evaluation_params".to_string()]),
                 data_collection_params: Some(vec!["data_collection_params".to_string()]),
@@ -16469,7 +16695,7 @@ async fn main() {
                 summary_mode: Some(ListSummaryMode::Exclude),
                 search: Some("search".to_string()),
                 conversation_initiation_source: Some(ConversationInitiationSource::Unknown),
-                text_only: Some(true),
+                text_only: Some(false),
                 conversation_product_type: Some(ConversationProduct::Agents),
                 branch_id: Some("branch_id".to_string()),
                 version_id: Some("version_id".to_string()),
@@ -17729,7 +17955,10 @@ use elevenlabs_rust_sdk::prelude::*;
 async fn main() {
     let config = ClientConfig::default();
     let client = ApiClient::new(config).expect("Failed to build client");
-    client.conversations.get_turn("conversation_id", "6", None).await;
+    client
+        .conversations
+        .get_turn("conversation_id", "239259", None)
+        .await;
 }
 ```
 </dd>
@@ -17812,7 +18041,7 @@ async fn main() {
         .stop_turn(
             "conversation_id",
             Some(&Some(StopConversationTurnRequest {
-                turn_id: Some("189321573".to_string()),
+                turn_id: Some("957".to_string()),
                 ..Default::default()
             })),
             None,
@@ -17900,7 +18129,7 @@ async fn main() {
         .conversations
         .stream_turn_events(
             "conversation_id",
-            "6729533",
+            "852",
             Some("Last-Event-ID".to_string()),
             None,
         )
@@ -18032,19 +18261,19 @@ async fn main() {
                                     .language("language")
                                     .model_family(TtsModelFamily::Turbo)
                                     .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                                    .stability(0.37)
-                                    .speed(0.87)
-                                    .similarity_boost(0.54)
-                                    .clone_strength(0.56)
-                                    .gain_db(-1.21)
+                                    .stability(0.56)
+                                    .speed(0.83)
+                                    .similarity_boost(0.04)
+                                    .clone_strength(0.3)
+                                    .gain_db(-0.03)
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            stability: Some(5.13),
-                            speed: Some(6.45),
-                            similarity_boost: Some(7.91),
-                            clone_strength: Some(4.36),
-                            gain_db: Some(7.93),
+                            stability: Some(7.29),
+                            speed: Some(5.75),
+                            similarity_boost: Some(5.08),
+                            clone_strength: Some(6.94),
+                            gain_db: Some(8.83),
                             pronunciation_dictionary_locators: Some(vec![
                                 PydanticPronunciationDictionaryVersionLocator::builder()
                                     .pronunciation_dictionary_id("pronunciation_dictionary_id")
@@ -18056,7 +18285,7 @@ async fn main() {
                         }),
                         conversation: Some(ConversationConfigOverride {
                             text_only: Some(true),
-                            max_duration_seconds: Some(3),
+                            max_duration_seconds: Some(2),
                             ..Default::default()
                         }),
                         agent: Some(AgentConfigOverrideInput {
@@ -18070,7 +18299,7 @@ async fn main() {
                                 llm: Some(Llm::Gpt4OMini),
                                 reasoning_effort: Some(LlmReasoningEffort::None),
                                 tool_ids: Some(vec!["tool_ids".to_string()]),
-                                tool_ids_strict: Some(true),
+                                tool_ids_strict: Some(false),
                                 native_mcp_server_ids: Some(vec![
                                     "native_mcp_server_ids".to_string(),
                                 ]),
@@ -18225,19 +18454,19 @@ async fn main() {
                                     .language("language")
                                     .model_family(TtsModelFamily::Turbo)
                                     .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                                    .stability(0.37)
-                                    .speed(0.87)
-                                    .similarity_boost(0.54)
-                                    .clone_strength(0.56)
-                                    .gain_db(-1.21)
+                                    .stability(0.56)
+                                    .speed(0.83)
+                                    .similarity_boost(0.04)
+                                    .clone_strength(0.3)
+                                    .gain_db(-0.03)
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            stability: Some(5.13),
-                            speed: Some(6.45),
-                            similarity_boost: Some(7.91),
-                            clone_strength: Some(4.36),
-                            gain_db: Some(7.93),
+                            stability: Some(7.29),
+                            speed: Some(5.75),
+                            similarity_boost: Some(5.08),
+                            clone_strength: Some(6.94),
+                            gain_db: Some(8.83),
                             pronunciation_dictionary_locators: Some(vec![
                                 PydanticPronunciationDictionaryVersionLocator::builder()
                                     .pronunciation_dictionary_id("pronunciation_dictionary_id")
@@ -18249,7 +18478,7 @@ async fn main() {
                         }),
                         conversation: Some(ConversationConfigOverride {
                             text_only: Some(true),
-                            max_duration_seconds: Some(3),
+                            max_duration_seconds: Some(2),
                             ..Default::default()
                         }),
                         agent: Some(AgentConfigOverrideInput {
@@ -18263,7 +18492,7 @@ async fn main() {
                                 llm: Some(Llm::Gpt4OMini),
                                 reasoning_effort: Some(LlmReasoningEffort::None),
                                 tool_ids: Some(vec!["tool_ids".to_string()]),
-                                tool_ids_strict: Some(true),
+                                tool_ids_strict: Some(false),
                                 native_mcp_server_ids: Some(vec![
                                     "native_mcp_server_ids".to_string(),
                                 ]),
@@ -18401,19 +18630,19 @@ async fn main() {
                                     .language("language")
                                     .model_family(TtsModelFamily::Turbo)
                                     .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                                    .stability(0.37)
-                                    .speed(0.87)
-                                    .similarity_boost(0.54)
-                                    .clone_strength(0.56)
-                                    .gain_db(-1.21)
+                                    .stability(0.56)
+                                    .speed(0.83)
+                                    .similarity_boost(0.04)
+                                    .clone_strength(0.3)
+                                    .gain_db(-0.03)
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            stability: Some(5.13),
-                            speed: Some(6.45),
-                            similarity_boost: Some(7.91),
-                            clone_strength: Some(4.36),
-                            gain_db: Some(7.93),
+                            stability: Some(7.29),
+                            speed: Some(5.75),
+                            similarity_boost: Some(5.08),
+                            clone_strength: Some(6.94),
+                            gain_db: Some(8.83),
                             pronunciation_dictionary_locators: Some(vec![
                                 PydanticPronunciationDictionaryVersionLocator::builder()
                                     .pronunciation_dictionary_id("pronunciation_dictionary_id")
@@ -18425,7 +18654,7 @@ async fn main() {
                         }),
                         conversation: Some(ConversationConfigOverride {
                             text_only: Some(true),
-                            max_duration_seconds: Some(3),
+                            max_duration_seconds: Some(2),
                             ..Default::default()
                         }),
                         agent: Some(AgentConfigOverrideInput {
@@ -18439,7 +18668,7 @@ async fn main() {
                                 llm: Some(Llm::Gpt4OMini),
                                 reasoning_effort: Some(LlmReasoningEffort::None),
                                 tool_ids: Some(vec!["tool_ids".to_string()]),
-                                tool_ids_strict: Some(true),
+                                tool_ids_strict: Some(false),
                                 native_mcp_server_ids: Some(vec![
                                     "native_mcp_server_ids".to_string(),
                                 ]),
@@ -18599,19 +18828,19 @@ async fn main() {
                                     .language("language")
                                     .model_family(TtsModelFamily::Turbo)
                                     .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                                    .stability(0.37)
-                                    .speed(0.87)
-                                    .similarity_boost(0.54)
-                                    .clone_strength(0.56)
-                                    .gain_db(-1.21)
+                                    .stability(0.56)
+                                    .speed(0.83)
+                                    .similarity_boost(0.04)
+                                    .clone_strength(0.3)
+                                    .gain_db(-0.03)
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            stability: Some(5.13),
-                            speed: Some(6.45),
-                            similarity_boost: Some(7.91),
-                            clone_strength: Some(4.36),
-                            gain_db: Some(7.93),
+                            stability: Some(7.29),
+                            speed: Some(5.75),
+                            similarity_boost: Some(5.08),
+                            clone_strength: Some(6.94),
+                            gain_db: Some(8.83),
                             pronunciation_dictionary_locators: Some(vec![
                                 PydanticPronunciationDictionaryVersionLocator::builder()
                                     .pronunciation_dictionary_id("pronunciation_dictionary_id")
@@ -18623,7 +18852,7 @@ async fn main() {
                         }),
                         conversation: Some(ConversationConfigOverride {
                             text_only: Some(true),
-                            max_duration_seconds: Some(3),
+                            max_duration_seconds: Some(2),
                             ..Default::default()
                         }),
                         agent: Some(AgentConfigOverrideInput {
@@ -18637,7 +18866,7 @@ async fn main() {
                                 llm: Some(Llm::Gpt4OMini),
                                 reasoning_effort: Some(LlmReasoningEffort::None),
                                 tool_ids: Some(vec!["tool_ids".to_string()]),
-                                tool_ids_strict: Some(true),
+                                tool_ids_strict: Some(false),
                                 native_mcp_server_ids: Some(vec![
                                     "native_mcp_server_ids".to_string(),
                                 ]),
@@ -18789,19 +19018,19 @@ async fn main() {
                                     .language("language")
                                     .model_family(TtsModelFamily::Turbo)
                                     .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                                    .stability(0.37)
-                                    .speed(0.87)
-                                    .similarity_boost(0.54)
-                                    .clone_strength(0.56)
-                                    .gain_db(-1.21)
+                                    .stability(0.56)
+                                    .speed(0.83)
+                                    .similarity_boost(0.04)
+                                    .clone_strength(0.3)
+                                    .gain_db(-0.03)
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            stability: Some(5.13),
-                            speed: Some(6.45),
-                            similarity_boost: Some(7.91),
-                            clone_strength: Some(4.36),
-                            gain_db: Some(7.93),
+                            stability: Some(7.29),
+                            speed: Some(5.75),
+                            similarity_boost: Some(5.08),
+                            clone_strength: Some(6.94),
+                            gain_db: Some(8.83),
                             pronunciation_dictionary_locators: Some(vec![
                                 PydanticPronunciationDictionaryVersionLocator::builder()
                                     .pronunciation_dictionary_id("pronunciation_dictionary_id")
@@ -18813,7 +19042,7 @@ async fn main() {
                         }),
                         conversation: Some(ConversationConfigOverride {
                             text_only: Some(true),
-                            max_duration_seconds: Some(3),
+                            max_duration_seconds: Some(2),
                             ..Default::default()
                         }),
                         agent: Some(AgentConfigOverrideInput {
@@ -18827,7 +19056,7 @@ async fn main() {
                                 llm: Some(Llm::Gpt4OMini),
                                 reasoning_effort: Some(LlmReasoningEffort::None),
                                 tool_ids: Some(vec!["tool_ids".to_string()]),
-                                tool_ids_strict: Some(true),
+                                tool_ids_strict: Some(false),
                                 native_mcp_server_ids: Some(vec![
                                     "native_mcp_server_ids".to_string(),
                                 ]),
@@ -18945,7 +19174,7 @@ async fn main() {
                             }),
                             turn: Some(TurnConfig {
                                 turn_timeout: Some(7_f64),
-                                initial_wait_time: Some(7.81),
+                                initial_wait_time: Some(3.87),
                                 silence_end_call_timeout: Some(-1_f64),
                                 turn_eagerness: Some(TurnEagerness::Patient),
                                 spelling_patience: Some(SpellingPatience::Auto),
@@ -18958,8 +19187,8 @@ async fn main() {
                                 interruption_ignore_term_languages: Some(vec![
                                     "interruption_ignore_term_languages".to_string(),
                                 ]),
-                                merge_with_default_ignore_terms: Some(false),
-                                transcribe_on_disabled_interruptions: Some(false),
+                                merge_with_default_ignore_terms: Some(true),
+                                transcribe_on_disabled_interruptions: Some(true),
                                 soft_timeout_config: Some(SoftTimeoutConfig {
                                     timeout_seconds: Some(-1_f64),
                                     message: Some("Hhmmmm...yeah.".to_string()),
@@ -18976,7 +19205,7 @@ async fn main() {
                                     disable_until_first_user_message: Some(false),
                                     ..Default::default()
                                 }),
-                                noisy_environment_detection: Some(false),
+                                noisy_environment_detection: Some(true),
                                 noisy_environment_message: Some(
                                     "Sorry, I am hearing other people around you. Could you move to a quiet place?".to_string(),
                                 ),
@@ -18995,15 +19224,15 @@ async fn main() {
                                         .optimize_streaming_latency(
                                             TtsOptimizeStreamingLatency::Num0,
                                         )
-                                        .stability(0.37)
-                                        .speed(0.87)
-                                        .similarity_boost(0.54)
-                                        .clone_strength(0.56)
-                                        .gain_db(-1.21)
+                                        .stability(0.56)
+                                        .speed(0.83)
+                                        .similarity_boost(0.04)
+                                        .clone_strength(0.3)
+                                        .gain_db(-0.03)
                                         .build()
                                         .expect("Failed to build request"),
                                 ]),
-                                expressive_mode: Some(false),
+                                expressive_mode: Some(true),
                                 suggested_audio_tags: Some(vec![
                                     SuggestedAudioTag::builder()
                                         .tag("tag")
@@ -19016,8 +19245,8 @@ async fn main() {
                                 stability: Some(0.5),
                                 speed: Some(1_f64),
                                 similarity_boost: Some(0.8),
-                                clone_strength: Some(0.8),
-                                gain_db: Some(-10.32),
+                                clone_strength: Some(0.82),
+                                gain_db: Some(-1.53),
                                 text_normalisation_type: Some(TextNormalisationType::SystemPrompt),
                                 pronunciation_dictionary_locators: Some(vec![
                                     PydanticPronunciationDictionaryVersionLocator::builder()
@@ -19041,7 +19270,7 @@ async fn main() {
                             conversation: Some(ConversationConfigInput {
                                 text_only: Some(true),
                                 max_duration_seconds: Some(600),
-                                max_duration_warning_seconds: Some(7),
+                                max_duration_warning_seconds: Some(3),
                                 client_events: Some(vec![
                                     ClientEvent::ConversationInitiationMetadata,
                                 ]),
@@ -19089,17 +19318,17 @@ async fn main() {
                                             model_id: Some(TtsConversationalModel::ElevenTurboV2),
                                             voice_id: Some("voice_id".to_string()),
                                             supported_voices: Some(vec![]),
-                                            stability: Some(5.13),
-                                            speed: Some(6.45),
-                                            similarity_boost: Some(7.91),
-                                            clone_strength: Some(4.36),
-                                            gain_db: Some(7.93),
+                                            stability: Some(7.29),
+                                            speed: Some(5.75),
+                                            similarity_boost: Some(5.08),
+                                            clone_strength: Some(6.94),
+                                            gain_db: Some(8.83),
                                             pronunciation_dictionary_locators: Some(vec![]),
                                             ..Default::default()
                                         }),
                                         conversation: Some(ConversationConfigOverride {
                                             text_only: Some(true),
-                                            max_duration_seconds: Some(3),
+                                            max_duration_seconds: Some(2),
                                             ..Default::default()
                                         }),
                                         agent: Some(AgentConfigOverrideInput {
@@ -19182,9 +19411,9 @@ async fn main() {
                                     llm: Some(Llm::Gpt4OMini),
                                     reasoning_effort: Some(LlmReasoningEffort::None),
                                     service_tier: Some(LlmServiceTier::Standard),
-                                    thinking_budget: Some(10),
+                                    thinking_budget: Some(9),
                                     enable_reasoning_summary: Some(false),
-                                    temperature: Some(9.76),
+                                    temperature: Some(3_f64),
                                     max_tokens: Some(-1),
                                     tool_ids: Some(vec!["tool_ids".to_string()]),
                                     tool_ids_strict: Some(true),
@@ -19222,11 +19451,11 @@ async fn main() {
                                         max_vector_distance: Some(0.5),
                                         max_documents_length: Some(50000),
                                         max_retrieved_rag_chunks_count: Some(5),
-                                        num_candidates: Some(2215),
+                                        num_candidates: Some(5246),
                                         query_rewrite_prompt_override: Some(
                                             "query_rewrite_prompt_override".to_string(),
                                         ),
-                                        include_source_urls: Some(false),
+                                        include_source_urls: Some(true),
                                         ..Default::default()
                                     }),
                                     timezone: Some("timezone".to_string()),
@@ -19248,7 +19477,7 @@ async fn main() {
                                         .name("name")
                                         .r#type(PromptEvaluationCriteriaType::Prompt)
                                         .conversation_goal_prompt("conversation_goal_prompt")
-                                        .use_knowledge_base(true)
+                                        .use_knowledge_base(false)
                                         .scope(AnalysisScope::Conversation)
                                         .llm(Llm::Gpt4OMini)
                                         .scoring_mode(CriteriaScoringMode::Binary)
@@ -19281,8 +19510,8 @@ async fn main() {
                                 btn_text_color: Some("#ffffff".to_string()),
                                 border_color: Some("#e1e1e1".to_string()),
                                 focus_color: Some("#000000".to_string()),
-                                border_radius: Some(6),
-                                btn_radius: Some(2),
+                                border_radius: Some(5),
+                                btn_radius: Some(7),
                                 action_text: Some("action_text".to_string()),
                                 start_call_text: Some("start_call_text".to_string()),
                                 end_call_text: Some("end_call_text".to_string()),
@@ -19313,7 +19542,7 @@ async fn main() {
                                 always_expanded: Some(false),
                                 dismissible: Some(true),
                                 start_collapsed: Some(WidgetStartCollapsed::Never),
-                                show_agent_status: Some(true),
+                                show_agent_status: Some(false),
                                 show_conversation_id: Some(true),
                                 strip_audio_tags: Some(true),
                                 syntax_highlight_theme: Some(Theme::Light),
@@ -19460,21 +19689,21 @@ async fn main() {
                                     launcher_accent_primary: Some(
                                         "launcher_accent_primary".to_string(),
                                     ),
-                                    overlay_padding: Some(7.77),
-                                    button_radius: Some(3.86),
-                                    input_radius: Some(4.71),
-                                    bubble_radius: Some(8.5),
-                                    sheet_radius: Some(0.57),
-                                    compact_sheet_radius: Some(9.83),
-                                    dropdown_sheet_radius: Some(2.26),
+                                    overlay_padding: Some(1.78),
+                                    button_radius: Some(5.54),
+                                    input_radius: Some(5.24),
+                                    bubble_radius: Some(7.73),
+                                    sheet_radius: Some(7.1),
+                                    compact_sheet_radius: Some(6.93),
+                                    dropdown_sheet_radius: Some(4.17),
                                     ..Default::default()
                                 }),
                                 show_resize_button: Some(true),
-                                end_confirmation_enabled: Some(false),
+                                end_confirmation_enabled: Some(true),
                                 mobile_fullscreen: Some(true),
                                 transcript_speech_sync_enabled: Some(true),
                                 layout: Some(WidgetLayout::Default),
-                                language_selector: Some(true),
+                                language_selector: Some(false),
                                 supports_text_only: Some(true),
                                 custom_avatar_path: Some("custom_avatar_path".to_string()),
                                 language_presets: Some(HashMap::from([(
@@ -19646,11 +19875,11 @@ async fn main() {
                                     .allowed_values(
                                         AllowedValues::builder()
                                             .dynamic_variable("dynamic_variable")
-                                            .skip_if_missing(true)
+                                            .skip_if_missing(false)
                                             .build()
                                             .expect("Failed to build request"),
                                     )
-                                    .is_omitted(true)
+                                    .is_omitted(false)
                                     .name("name")
                                     .llm(Llm::Gpt4OMini)
                                     .build()
@@ -19667,7 +19896,7 @@ async fn main() {
                                             SystemEvaluationId::SystemEvalCriteriaSentiment,
                                         )
                                         .scope(AnalysisScope::Conversation)
-                                        .weight(8.59)
+                                        .weight(2.19)
                                         .build()
                                         .expect("Failed to build request"),
                                 }]),
@@ -19689,23 +19918,23 @@ async fn main() {
                                         ..Default::default()
                                     }),
                                     turn: Some(TurnConfigOverrideConfig {
-                                        noisy_environment_message: Some(true),
+                                        noisy_environment_message: Some(false),
                                         ..Default::default()
                                     }),
                                     tts: Some(TtsConversationalConfigOverrideConfig {
-                                        model_id: Some(false),
+                                        model_id: Some(true),
                                         voice_id: Some(false),
                                         supported_voices: Some(true),
-                                        stability: Some(false),
-                                        speed: Some(false),
-                                        similarity_boost: Some(false),
+                                        stability: Some(true),
+                                        speed: Some(true),
+                                        similarity_boost: Some(true),
                                         clone_strength: Some(false),
-                                        gain_db: Some(true),
+                                        gain_db: Some(false),
                                         pronunciation_dictionary_locators: Some(true),
                                         ..Default::default()
                                     }),
                                     conversation: Some(ConversationConfigOverrideConfig {
-                                        text_only: Some(false),
+                                        text_only: Some(true),
                                         max_duration_seconds: Some(true),
                                         ..Default::default()
                                     }),
@@ -19722,7 +19951,7 @@ async fn main() {
                                     false,
                                 ),
                                 enable_starting_workflow_node_id_from_client: Some(false),
-                                enable_procedure_ids_from_client: Some(false),
+                                enable_procedure_ids_from_client: Some(true),
                                 ..Default::default()
                             }),
                             workspace_overrides: Some(AgentWorkspaceOverridesInput {
@@ -19740,7 +19969,7 @@ async fn main() {
                                     include_envelope: Some(true),
                                     exclude_transcript: Some(false),
                                     lite_payload: Some(false),
-                                    audio_as_url: Some(false),
+                                    audio_as_url: Some(true),
                                     ..Default::default()
                                 }),
                                 ..Default::default()
@@ -19755,15 +19984,15 @@ async fn main() {
                                 ]),
                                 ..Default::default()
                             }),
-                            archived: Some(false),
+                            archived: Some(true),
                             guardrails: Some(GuardrailsV1Input {
                                 version: Some(GuardrailsV1InputVersion::Num1),
                                 focus: Some(FocusGuardrail {
-                                    is_enabled: Some(true),
+                                    is_enabled: Some(false),
                                     ..Default::default()
                                 }),
                                 prompt_injection: Some(PromptInjectionGuardrail {
-                                    is_enabled: Some(true),
+                                    is_enabled: Some(false),
                                     ..Default::default()
                                 }),
                                 synthetic_voice: Some(SyntheticVoiceGuardrail {
@@ -19801,7 +20030,7 @@ async fn main() {
                                         .build()
                                         .expect("Failed to build request"),
                                 ]),
-                                require_origin_header: Some(true),
+                                require_origin_header: Some(false),
                                 shareable_token: Some("shareable_token".to_string()),
                                 ..Default::default()
                             }),
@@ -19819,8 +20048,8 @@ async fn main() {
                                         .audio_path("audio_path")
                                         .audio_url("audio_url")
                                         .original_filename("original_filename")
-                                        .duration_secs(3.55)
-                                        .size_bytes(3)
+                                        .duration_secs(3.26)
+                                        .size_bytes(2)
                                         .build()
                                         .expect("Failed to build request"),
                                 ),
@@ -19831,10 +20060,10 @@ async fn main() {
                                 retention_days: Some(-1),
                                 delete_transcript_and_pii: Some(true),
                                 delete_audio: Some(false),
-                                apply_to_existing_conversations: Some(false),
-                                zero_retention_mode: Some(true),
+                                apply_to_existing_conversations: Some(true),
+                                zero_retention_mode: Some(false),
                                 conversation_history_redaction: Some(ConversationHistoryRedactionConfig {
-                                    enabled: Some(true),
+                                    enabled: Some(false),
                                     entities: Some(vec![ConfigEntityType::Name]),
                                     excluded_data_collection_ids: Some(vec![
                                         "excluded_data_collection_ids".to_string(),
@@ -19862,18 +20091,18 @@ async fn main() {
                                 monitor_configs: Some(HashMap::from([(
                                     "key".to_string(),
                                     AlertingMonitorConfig {
-                                        enabled: Some(true),
-                                        threshold: Some(0.69),
-                                        relative_increase_threshold: Some(4.17),
-                                        min_failure_count: Some(8),
+                                        enabled: Some(false),
+                                        threshold: Some(0.7),
+                                        relative_increase_threshold: Some(5.14),
+                                        min_failure_count: Some(4),
                                         min_history_bucket_count: Some(1),
-                                        min_sample_count: Some(7),
-                                        suspect_trigger_threshold: Some(2),
-                                        auto_resolve_after_inactive_minutes: Some(4),
+                                        min_sample_count: Some(5),
+                                        suspect_trigger_threshold: Some(1),
+                                        auto_resolve_after_inactive_minutes: Some(6),
                                         ..Default::default()
                                     },
                                 )])),
-                                auto_resolve_after_inactive_minutes: Some(8),
+                                auto_resolve_after_inactive_minutes: Some(5),
                                 environments: Some(vec!["environments".to_string()]),
                                 notifiers: Some(vec![AlertingSettingsNotifiersItem::Webhook {
                                     data: AlertingWebhookNotifier::builder()
@@ -19892,8 +20121,8 @@ async fn main() {
                                     .source("source")
                                     .target("target")
                                     .reroutes(vec![PositionInput {
-                                        x: Some(4.11),
-                                        y: Some(8.32),
+                                        x: Some(9.58),
+                                        y: Some(7.72),
                                         ..Default::default()
                                     }])
                                     .build()
@@ -19905,8 +20134,8 @@ async fn main() {
                                     data: WorkflowEndNodeModelInput {
                                         label: Some("label".to_string()),
                                         position: Some(PositionInput {
-                                            x: Some(4.11),
-                                            y: Some(8.32),
+                                            x: Some(9.58),
+                                            y: Some(7.72),
                                             ..Default::default()
                                         }),
                                         edge_order: Some(vec!["edge_order".to_string()]),
@@ -19915,7 +20144,7 @@ async fn main() {
                                     },
                                 },
                             )])),
-                            prevent_subagent_loops: Some(false),
+                            prevent_subagent_loops: Some(true),
                             ..Default::default()
                         })
                         .name("name")
@@ -20146,7 +20375,7 @@ async fn main() {
                         }),
                         turn: Some(TurnConfig {
                             turn_timeout: Some(7_f64),
-                            initial_wait_time: Some(7.81),
+                            initial_wait_time: Some(3.87),
                             silence_end_call_timeout: Some(-1_f64),
                             turn_eagerness: Some(TurnEagerness::Patient),
                             spelling_patience: Some(SpellingPatience::Auto),
@@ -20159,8 +20388,8 @@ async fn main() {
                             interruption_ignore_term_languages: Some(vec![
                                 "interruption_ignore_term_languages".to_string(),
                             ]),
-                            merge_with_default_ignore_terms: Some(false),
-                            transcribe_on_disabled_interruptions: Some(false),
+                            merge_with_default_ignore_terms: Some(true),
+                            transcribe_on_disabled_interruptions: Some(true),
                             soft_timeout_config: Some(SoftTimeoutConfig {
                                 timeout_seconds: Some(-1_f64),
                                 message: Some("Hhmmmm...yeah.".to_string()),
@@ -20177,7 +20406,7 @@ async fn main() {
                                 disable_until_first_user_message: Some(false),
                                 ..Default::default()
                             }),
-                            noisy_environment_detection: Some(false),
+                            noisy_environment_detection: Some(true),
                             noisy_environment_message: Some(
                                 "Sorry, I am hearing other people around you. Could you move to a quiet place?".to_string(),
                             ),
@@ -20194,15 +20423,15 @@ async fn main() {
                                     .language("language")
                                     .model_family(TtsModelFamily::Turbo)
                                     .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                                    .stability(0.37)
-                                    .speed(0.87)
-                                    .similarity_boost(0.54)
-                                    .clone_strength(0.56)
-                                    .gain_db(-1.21)
+                                    .stability(0.56)
+                                    .speed(0.83)
+                                    .similarity_boost(0.04)
+                                    .clone_strength(0.3)
+                                    .gain_db(-0.03)
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            expressive_mode: Some(false),
+                            expressive_mode: Some(true),
                             suggested_audio_tags: Some(vec![
                                 SuggestedAudioTag::builder()
                                     .tag("tag")
@@ -20215,8 +20444,8 @@ async fn main() {
                             stability: Some(0.5),
                             speed: Some(1_f64),
                             similarity_boost: Some(0.8),
-                            clone_strength: Some(0.8),
-                            gain_db: Some(-10.32),
+                            clone_strength: Some(0.82),
+                            gain_db: Some(-1.53),
                             text_normalisation_type: Some(TextNormalisationType::SystemPrompt),
                             pronunciation_dictionary_locators: Some(vec![
                                 PydanticPronunciationDictionaryVersionLocator::builder()
@@ -20240,7 +20469,7 @@ async fn main() {
                         conversation: Some(ConversationConfigInput {
                             text_only: Some(true),
                             max_duration_seconds: Some(600),
-                            max_duration_warning_seconds: Some(7),
+                            max_duration_warning_seconds: Some(3),
                             client_events: Some(vec![ClientEvent::ConversationInitiationMetadata]),
                             file_input: Some(FileInputConfig {
                                 enabled: Some(true),
@@ -20286,17 +20515,17 @@ async fn main() {
                                         model_id: Some(TtsConversationalModel::ElevenTurboV2),
                                         voice_id: Some("voice_id".to_string()),
                                         supported_voices: Some(vec![]),
-                                        stability: Some(5.13),
-                                        speed: Some(6.45),
-                                        similarity_boost: Some(7.91),
-                                        clone_strength: Some(4.36),
-                                        gain_db: Some(7.93),
+                                        stability: Some(7.29),
+                                        speed: Some(5.75),
+                                        similarity_boost: Some(5.08),
+                                        clone_strength: Some(6.94),
+                                        gain_db: Some(8.83),
                                         pronunciation_dictionary_locators: Some(vec![]),
                                         ..Default::default()
                                     }),
                                     conversation: Some(ConversationConfigOverride {
                                         text_only: Some(true),
-                                        max_duration_seconds: Some(3),
+                                        max_duration_seconds: Some(2),
                                         ..Default::default()
                                     }),
                                     agent: Some(AgentConfigOverrideInput {
@@ -20379,9 +20608,9 @@ async fn main() {
                                 llm: Some(Llm::Gpt4OMini),
                                 reasoning_effort: Some(LlmReasoningEffort::None),
                                 service_tier: Some(LlmServiceTier::Standard),
-                                thinking_budget: Some(10),
+                                thinking_budget: Some(9),
                                 enable_reasoning_summary: Some(false),
-                                temperature: Some(9.76),
+                                temperature: Some(3_f64),
                                 max_tokens: Some(-1),
                                 tool_ids: Some(vec!["tool_ids".to_string()]),
                                 tool_ids_strict: Some(true),
@@ -20417,11 +20646,11 @@ async fn main() {
                                     max_vector_distance: Some(0.5),
                                     max_documents_length: Some(50000),
                                     max_retrieved_rag_chunks_count: Some(5),
-                                    num_candidates: Some(2215),
+                                    num_candidates: Some(5246),
                                     query_rewrite_prompt_override: Some(
                                         "query_rewrite_prompt_override".to_string(),
                                     ),
-                                    include_source_urls: Some(false),
+                                    include_source_urls: Some(true),
                                     ..Default::default()
                                 }),
                                 timezone: Some("timezone".to_string()),
@@ -20443,7 +20672,7 @@ async fn main() {
                                     .name("name")
                                     .r#type(PromptEvaluationCriteriaType::Prompt)
                                     .conversation_goal_prompt("conversation_goal_prompt")
-                                    .use_knowledge_base(true)
+                                    .use_knowledge_base(false)
                                     .scope(AnalysisScope::Conversation)
                                     .llm(Llm::Gpt4OMini)
                                     .scoring_mode(CriteriaScoringMode::Binary)
@@ -20476,8 +20705,8 @@ async fn main() {
                             btn_text_color: Some("#ffffff".to_string()),
                             border_color: Some("#e1e1e1".to_string()),
                             focus_color: Some("#000000".to_string()),
-                            border_radius: Some(6),
-                            btn_radius: Some(2),
+                            border_radius: Some(5),
+                            btn_radius: Some(7),
                             action_text: Some("action_text".to_string()),
                             start_call_text: Some("start_call_text".to_string()),
                             end_call_text: Some("end_call_text".to_string()),
@@ -20508,7 +20737,7 @@ async fn main() {
                             always_expanded: Some(false),
                             dismissible: Some(true),
                             start_collapsed: Some(WidgetStartCollapsed::Never),
-                            show_agent_status: Some(true),
+                            show_agent_status: Some(false),
                             show_conversation_id: Some(true),
                             strip_audio_tags: Some(true),
                             syntax_highlight_theme: Some(Theme::Light),
@@ -20643,21 +20872,21 @@ async fn main() {
                                 launcher_accent_primary: Some(
                                     "launcher_accent_primary".to_string(),
                                 ),
-                                overlay_padding: Some(7.77),
-                                button_radius: Some(3.86),
-                                input_radius: Some(4.71),
-                                bubble_radius: Some(8.5),
-                                sheet_radius: Some(0.57),
-                                compact_sheet_radius: Some(9.83),
-                                dropdown_sheet_radius: Some(2.26),
+                                overlay_padding: Some(1.78),
+                                button_radius: Some(5.54),
+                                input_radius: Some(5.24),
+                                bubble_radius: Some(7.73),
+                                sheet_radius: Some(7.1),
+                                compact_sheet_radius: Some(6.93),
+                                dropdown_sheet_radius: Some(4.17),
                                 ..Default::default()
                             }),
                             show_resize_button: Some(true),
-                            end_confirmation_enabled: Some(false),
+                            end_confirmation_enabled: Some(true),
                             mobile_fullscreen: Some(true),
                             transcript_speech_sync_enabled: Some(true),
                             layout: Some(WidgetLayout::Default),
-                            language_selector: Some(true),
+                            language_selector: Some(false),
                             supports_text_only: Some(true),
                             custom_avatar_path: Some("custom_avatar_path".to_string()),
                             language_presets: Some(HashMap::from([(
@@ -20817,11 +21046,11 @@ async fn main() {
                                 .allowed_values(
                                     AllowedValues::builder()
                                         .dynamic_variable("dynamic_variable")
-                                        .skip_if_missing(true)
+                                        .skip_if_missing(false)
                                         .build()
                                         .expect("Failed to build request"),
                                 )
-                                .is_omitted(true)
+                                .is_omitted(false)
                                 .name("name")
                                 .llm(Llm::Gpt4OMini)
                                 .build()
@@ -20838,7 +21067,7 @@ async fn main() {
                                         SystemEvaluationId::SystemEvalCriteriaSentiment,
                                     )
                                     .scope(AnalysisScope::Conversation)
-                                    .weight(8.59)
+                                    .weight(2.19)
                                     .build()
                                     .expect("Failed to build request"),
                             }]),
@@ -20860,23 +21089,23 @@ async fn main() {
                                     ..Default::default()
                                 }),
                                 turn: Some(TurnConfigOverrideConfig {
-                                    noisy_environment_message: Some(true),
+                                    noisy_environment_message: Some(false),
                                     ..Default::default()
                                 }),
                                 tts: Some(TtsConversationalConfigOverrideConfig {
-                                    model_id: Some(false),
+                                    model_id: Some(true),
                                     voice_id: Some(false),
                                     supported_voices: Some(true),
-                                    stability: Some(false),
-                                    speed: Some(false),
-                                    similarity_boost: Some(false),
+                                    stability: Some(true),
+                                    speed: Some(true),
+                                    similarity_boost: Some(true),
                                     clone_strength: Some(false),
-                                    gain_db: Some(true),
+                                    gain_db: Some(false),
                                     pronunciation_dictionary_locators: Some(true),
                                     ..Default::default()
                                 }),
                                 conversation: Some(ConversationConfigOverrideConfig {
-                                    text_only: Some(false),
+                                    text_only: Some(true),
                                     max_duration_seconds: Some(true),
                                     ..Default::default()
                                 }),
@@ -20891,7 +21120,7 @@ async fn main() {
                             custom_llm_extra_body: Some(false),
                             enable_conversation_initiation_client_data_from_webhook: Some(false),
                             enable_starting_workflow_node_id_from_client: Some(false),
-                            enable_procedure_ids_from_client: Some(false),
+                            enable_procedure_ids_from_client: Some(true),
                             ..Default::default()
                         }),
                         workspace_overrides: Some(AgentWorkspaceOverridesInput {
@@ -20909,7 +21138,7 @@ async fn main() {
                                 include_envelope: Some(true),
                                 exclude_transcript: Some(false),
                                 lite_payload: Some(false),
-                                audio_as_url: Some(false),
+                                audio_as_url: Some(true),
                                 ..Default::default()
                             }),
                             ..Default::default()
@@ -20924,15 +21153,15 @@ async fn main() {
                             ]),
                             ..Default::default()
                         }),
-                        archived: Some(false),
+                        archived: Some(true),
                         guardrails: Some(GuardrailsV1Input {
                             version: Some(GuardrailsV1InputVersion::Num1),
                             focus: Some(FocusGuardrail {
-                                is_enabled: Some(true),
+                                is_enabled: Some(false),
                                 ..Default::default()
                             }),
                             prompt_injection: Some(PromptInjectionGuardrail {
-                                is_enabled: Some(true),
+                                is_enabled: Some(false),
                                 ..Default::default()
                             }),
                             synthetic_voice: Some(SyntheticVoiceGuardrail {
@@ -20970,7 +21199,7 @@ async fn main() {
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            require_origin_header: Some(true),
+                            require_origin_header: Some(false),
                             shareable_token: Some("shareable_token".to_string()),
                             ..Default::default()
                         }),
@@ -20988,8 +21217,8 @@ async fn main() {
                                     .audio_path("audio_path")
                                     .audio_url("audio_url")
                                     .original_filename("original_filename")
-                                    .duration_secs(3.55)
-                                    .size_bytes(3)
+                                    .duration_secs(3.26)
+                                    .size_bytes(2)
                                     .build()
                                     .expect("Failed to build request"),
                             ),
@@ -21000,10 +21229,10 @@ async fn main() {
                             retention_days: Some(-1),
                             delete_transcript_and_pii: Some(true),
                             delete_audio: Some(false),
-                            apply_to_existing_conversations: Some(false),
-                            zero_retention_mode: Some(true),
+                            apply_to_existing_conversations: Some(true),
+                            zero_retention_mode: Some(false),
                             conversation_history_redaction: Some(ConversationHistoryRedactionConfig {
-                                enabled: Some(true),
+                                enabled: Some(false),
                                 entities: Some(vec![ConfigEntityType::Name]),
                                 excluded_data_collection_ids: Some(vec![
                                     "excluded_data_collection_ids".to_string(),
@@ -21031,18 +21260,18 @@ async fn main() {
                             monitor_configs: Some(HashMap::from([(
                                 "key".to_string(),
                                 AlertingMonitorConfig {
-                                    enabled: Some(true),
-                                    threshold: Some(0.69),
-                                    relative_increase_threshold: Some(4.17),
-                                    min_failure_count: Some(8),
+                                    enabled: Some(false),
+                                    threshold: Some(0.7),
+                                    relative_increase_threshold: Some(5.14),
+                                    min_failure_count: Some(4),
                                     min_history_bucket_count: Some(1),
-                                    min_sample_count: Some(7),
-                                    suspect_trigger_threshold: Some(2),
-                                    auto_resolve_after_inactive_minutes: Some(4),
+                                    min_sample_count: Some(5),
+                                    suspect_trigger_threshold: Some(1),
+                                    auto_resolve_after_inactive_minutes: Some(6),
                                     ..Default::default()
                                 },
                             )])),
-                            auto_resolve_after_inactive_minutes: Some(8),
+                            auto_resolve_after_inactive_minutes: Some(5),
                             environments: Some(vec!["environments".to_string()]),
                             notifiers: Some(vec![AlertingSettingsNotifiersItem::Webhook {
                                 data: AlertingWebhookNotifier::builder()
@@ -21061,8 +21290,8 @@ async fn main() {
                                 .source("source")
                                 .target("target")
                                 .reroutes(vec![PositionInput {
-                                    x: Some(4.11),
-                                    y: Some(8.32),
+                                    x: Some(9.58),
+                                    y: Some(7.72),
                                     ..Default::default()
                                 }])
                                 .build()
@@ -21074,8 +21303,8 @@ async fn main() {
                                 data: WorkflowEndNodeModelInput {
                                     label: Some("label".to_string()),
                                     position: Some(PositionInput {
-                                        x: Some(4.11),
-                                        y: Some(8.32),
+                                        x: Some(9.58),
+                                        y: Some(7.72),
                                         ..Default::default()
                                     }),
                                     edge_order: Some(vec!["edge_order".to_string()]),
@@ -21084,7 +21313,7 @@ async fn main() {
                                 },
                             },
                         )])),
-                        prevent_subagent_loops: Some(false),
+                        prevent_subagent_loops: Some(true),
                         ..Default::default()
                     }),
                     name: Some("name".to_string()),
@@ -21219,7 +21448,7 @@ async fn main() {
         .delete(
             "agent_3701k3ttaq12ewp8b7qv5rfyszkz",
             &DeleteQueryRequest {
-                force: Some(true),
+                force: Some(false),
                 ..Default::default()
             },
             None,
@@ -21317,7 +21546,7 @@ async fn main() {
                 page_size: Some(30),
                 search: Some("search".to_string()),
                 archived: Some(true),
-                show_only_owned_agents: Some(false),
+                show_only_owned_agents: Some(true),
                 created_by_user_id: Some("created_by_user_id".to_string()),
                 tags: Some(vec!["tags".to_string()]),
                 sort_direction: Some(SortDirection::Asc),
@@ -21583,7 +21812,7 @@ async fn main() {
                         }),
                         turn: Some(TurnConfig {
                             turn_timeout: Some(7_f64),
-                            initial_wait_time: Some(7.81),
+                            initial_wait_time: Some(3.87),
                             silence_end_call_timeout: Some(-1_f64),
                             turn_eagerness: Some(TurnEagerness::Patient),
                             spelling_patience: Some(SpellingPatience::Auto),
@@ -21596,8 +21825,8 @@ async fn main() {
                             interruption_ignore_term_languages: Some(vec![
                                 "interruption_ignore_term_languages".to_string(),
                             ]),
-                            merge_with_default_ignore_terms: Some(false),
-                            transcribe_on_disabled_interruptions: Some(false),
+                            merge_with_default_ignore_terms: Some(true),
+                            transcribe_on_disabled_interruptions: Some(true),
                             soft_timeout_config: Some(SoftTimeoutConfig {
                                 timeout_seconds: Some(-1_f64),
                                 message: Some("Hhmmmm...yeah.".to_string()),
@@ -21614,7 +21843,7 @@ async fn main() {
                                 disable_until_first_user_message: Some(false),
                                 ..Default::default()
                             }),
-                            noisy_environment_detection: Some(false),
+                            noisy_environment_detection: Some(true),
                             noisy_environment_message: Some(
                                 "Sorry, I am hearing other people around you. Could you move to a quiet place?".to_string(),
                             ),
@@ -21631,15 +21860,15 @@ async fn main() {
                                     .language("language")
                                     .model_family(TtsModelFamily::Turbo)
                                     .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                                    .stability(0.37)
-                                    .speed(0.87)
-                                    .similarity_boost(0.54)
-                                    .clone_strength(0.56)
-                                    .gain_db(-1.21)
+                                    .stability(0.56)
+                                    .speed(0.83)
+                                    .similarity_boost(0.04)
+                                    .clone_strength(0.3)
+                                    .gain_db(-0.03)
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            expressive_mode: Some(false),
+                            expressive_mode: Some(true),
                             suggested_audio_tags: Some(vec![
                                 SuggestedAudioTag::builder()
                                     .tag("tag")
@@ -21652,8 +21881,8 @@ async fn main() {
                             stability: Some(0.5),
                             speed: Some(1_f64),
                             similarity_boost: Some(0.8),
-                            clone_strength: Some(0.8),
-                            gain_db: Some(-10.32),
+                            clone_strength: Some(0.82),
+                            gain_db: Some(-1.53),
                             text_normalisation_type: Some(TextNormalisationType::SystemPrompt),
                             pronunciation_dictionary_locators: Some(vec![
                                 PydanticPronunciationDictionaryVersionLocator::builder()
@@ -21677,7 +21906,7 @@ async fn main() {
                         conversation: Some(ConversationConfigInput {
                             text_only: Some(true),
                             max_duration_seconds: Some(600),
-                            max_duration_warning_seconds: Some(7),
+                            max_duration_warning_seconds: Some(3),
                             client_events: Some(vec![ClientEvent::ConversationInitiationMetadata]),
                             file_input: Some(FileInputConfig {
                                 enabled: Some(true),
@@ -21764,9 +21993,9 @@ async fn main() {
                                 llm: Some(Llm::Gpt4OMini),
                                 reasoning_effort: Some(LlmReasoningEffort::None),
                                 service_tier: Some(LlmServiceTier::Standard),
-                                thinking_budget: Some(10),
+                                thinking_budget: Some(9),
                                 enable_reasoning_summary: Some(false),
-                                temperature: Some(9.76),
+                                temperature: Some(3_f64),
                                 max_tokens: Some(-1),
                                 tool_ids: Some(vec!["tool_ids".to_string()]),
                                 tool_ids_strict: Some(true),
@@ -21793,7 +22022,7 @@ async fn main() {
                                     .name("name")
                                     .r#type(PromptEvaluationCriteriaType::Prompt)
                                     .conversation_goal_prompt("conversation_goal_prompt")
-                                    .use_knowledge_base(true)
+                                    .use_knowledge_base(false)
                                     .scope(AnalysisScope::Conversation)
                                     .llm(Llm::Gpt4OMini)
                                     .scoring_mode(CriteriaScoringMode::Binary)
@@ -21826,8 +22055,8 @@ async fn main() {
                             btn_text_color: Some("#ffffff".to_string()),
                             border_color: Some("#e1e1e1".to_string()),
                             focus_color: Some("#000000".to_string()),
-                            border_radius: Some(6),
-                            btn_radius: Some(2),
+                            border_radius: Some(5),
+                            btn_radius: Some(7),
                             action_text: Some("action_text".to_string()),
                             start_call_text: Some("start_call_text".to_string()),
                             end_call_text: Some("end_call_text".to_string()),
@@ -21858,7 +22087,7 @@ async fn main() {
                             always_expanded: Some(false),
                             dismissible: Some(true),
                             start_collapsed: Some(WidgetStartCollapsed::Never),
-                            show_agent_status: Some(true),
+                            show_agent_status: Some(false),
                             show_conversation_id: Some(true),
                             strip_audio_tags: Some(true),
                             syntax_highlight_theme: Some(Theme::Light),
@@ -21993,21 +22222,21 @@ async fn main() {
                                 launcher_accent_primary: Some(
                                     "launcher_accent_primary".to_string(),
                                 ),
-                                overlay_padding: Some(7.77),
-                                button_radius: Some(3.86),
-                                input_radius: Some(4.71),
-                                bubble_radius: Some(8.5),
-                                sheet_radius: Some(0.57),
-                                compact_sheet_radius: Some(9.83),
-                                dropdown_sheet_radius: Some(2.26),
+                                overlay_padding: Some(1.78),
+                                button_radius: Some(5.54),
+                                input_radius: Some(5.24),
+                                bubble_radius: Some(7.73),
+                                sheet_radius: Some(7.1),
+                                compact_sheet_radius: Some(6.93),
+                                dropdown_sheet_radius: Some(4.17),
                                 ..Default::default()
                             }),
                             show_resize_button: Some(true),
-                            end_confirmation_enabled: Some(false),
+                            end_confirmation_enabled: Some(true),
                             mobile_fullscreen: Some(true),
                             transcript_speech_sync_enabled: Some(true),
                             layout: Some(WidgetLayout::Default),
-                            language_selector: Some(true),
+                            language_selector: Some(false),
                             supports_text_only: Some(true),
                             custom_avatar_path: Some("custom_avatar_path".to_string()),
                             language_presets: Some(HashMap::from([(
@@ -22032,11 +22261,11 @@ async fn main() {
                                 .allowed_values(
                                     AllowedValues::builder()
                                         .dynamic_variable("dynamic_variable")
-                                        .skip_if_missing(true)
+                                        .skip_if_missing(false)
                                         .build()
                                         .expect("Failed to build request"),
                                 )
-                                .is_omitted(true)
+                                .is_omitted(false)
                                 .name("name")
                                 .llm(Llm::Gpt4OMini)
                                 .build()
@@ -22053,7 +22282,7 @@ async fn main() {
                                         SystemEvaluationId::SystemEvalCriteriaSentiment,
                                     )
                                     .scope(AnalysisScope::Conversation)
-                                    .weight(8.59)
+                                    .weight(2.19)
                                     .build()
                                     .expect("Failed to build request"),
                             }]),
@@ -22075,7 +22304,7 @@ async fn main() {
                             custom_llm_extra_body: Some(false),
                             enable_conversation_initiation_client_data_from_webhook: Some(false),
                             enable_starting_workflow_node_id_from_client: Some(false),
-                            enable_procedure_ids_from_client: Some(false),
+                            enable_procedure_ids_from_client: Some(true),
                             ..Default::default()
                         }),
                         workspace_overrides: Some(AgentWorkspaceOverridesInput {
@@ -22093,7 +22322,7 @@ async fn main() {
                                 include_envelope: Some(true),
                                 exclude_transcript: Some(false),
                                 lite_payload: Some(false),
-                                audio_as_url: Some(false),
+                                audio_as_url: Some(true),
                                 ..Default::default()
                             }),
                             ..Default::default()
@@ -22108,15 +22337,15 @@ async fn main() {
                             ]),
                             ..Default::default()
                         }),
-                        archived: Some(false),
+                        archived: Some(true),
                         guardrails: Some(GuardrailsV1Input {
                             version: Some(GuardrailsV1InputVersion::Num1),
                             focus: Some(FocusGuardrail {
-                                is_enabled: Some(true),
+                                is_enabled: Some(false),
                                 ..Default::default()
                             }),
                             prompt_injection: Some(PromptInjectionGuardrail {
-                                is_enabled: Some(true),
+                                is_enabled: Some(false),
                                 ..Default::default()
                             }),
                             synthetic_voice: Some(SyntheticVoiceGuardrail {
@@ -22144,7 +22373,7 @@ async fn main() {
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            require_origin_header: Some(true),
+                            require_origin_header: Some(false),
                             shareable_token: Some("shareable_token".to_string()),
                             ..Default::default()
                         }),
@@ -22162,8 +22391,8 @@ async fn main() {
                                     .audio_path("audio_path")
                                     .audio_url("audio_url")
                                     .original_filename("original_filename")
-                                    .duration_secs(3.55)
-                                    .size_bytes(3)
+                                    .duration_secs(3.26)
+                                    .size_bytes(2)
                                     .build()
                                     .expect("Failed to build request"),
                             ),
@@ -22174,10 +22403,10 @@ async fn main() {
                             retention_days: Some(-1),
                             delete_transcript_and_pii: Some(true),
                             delete_audio: Some(false),
-                            apply_to_existing_conversations: Some(false),
-                            zero_retention_mode: Some(true),
+                            apply_to_existing_conversations: Some(true),
+                            zero_retention_mode: Some(false),
                             conversation_history_redaction: Some(ConversationHistoryRedactionConfig {
-                                enabled: Some(true),
+                                enabled: Some(false),
                                 entities: Some(vec![ConfigEntityType::Name]),
                                 excluded_data_collection_ids: Some(vec![
                                     "excluded_data_collection_ids".to_string(),
@@ -22199,18 +22428,18 @@ async fn main() {
                             monitor_configs: Some(HashMap::from([(
                                 "key".to_string(),
                                 AlertingMonitorConfig {
-                                    enabled: Some(true),
-                                    threshold: Some(0.69),
-                                    relative_increase_threshold: Some(4.17),
-                                    min_failure_count: Some(8),
+                                    enabled: Some(false),
+                                    threshold: Some(0.7),
+                                    relative_increase_threshold: Some(5.14),
+                                    min_failure_count: Some(4),
                                     min_history_bucket_count: Some(1),
-                                    min_sample_count: Some(7),
-                                    suspect_trigger_threshold: Some(2),
-                                    auto_resolve_after_inactive_minutes: Some(4),
+                                    min_sample_count: Some(5),
+                                    suspect_trigger_threshold: Some(1),
+                                    auto_resolve_after_inactive_minutes: Some(6),
                                     ..Default::default()
                                 },
                             )])),
-                            auto_resolve_after_inactive_minutes: Some(8),
+                            auto_resolve_after_inactive_minutes: Some(5),
                             environments: Some(vec!["environments".to_string()]),
                             notifiers: Some(vec![AlertingSettingsNotifiersItem::Webhook {
                                 data: AlertingWebhookNotifier::builder()
@@ -22229,8 +22458,8 @@ async fn main() {
                                 .source("source")
                                 .target("target")
                                 .reroutes(vec![PositionInput {
-                                    x: Some(4.11),
-                                    y: Some(8.32),
+                                    x: Some(9.58),
+                                    y: Some(7.72),
                                     ..Default::default()
                                 }])
                                 .build()
@@ -22242,8 +22471,8 @@ async fn main() {
                                 data: WorkflowEndNodeModelInput {
                                     label: Some("label".to_string()),
                                     position: Some(PositionInput {
-                                        x: Some(4.11),
-                                        y: Some(8.32),
+                                        x: Some(9.58),
+                                        y: Some(7.72),
                                         ..Default::default()
                                     }),
                                     edge_order: Some(vec!["edge_order".to_string()]),
@@ -22252,7 +22481,7 @@ async fn main() {
                                 },
                             },
                         )])),
-                        prevent_subagent_loops: Some(false),
+                        prevent_subagent_loops: Some(true),
                         ..Default::default()
                     }),
                     ..Default::default()
@@ -23334,12 +23563,12 @@ async fn main() {
             &KnowledgeBaseListQueryRequest {
                 page_size: Some(30),
                 search: Some("search".to_string()),
-                show_only_owned_documents: Some(false),
+                show_only_owned_documents: Some(true),
                 created_by_user_id: Some("created_by_user_id".to_string()),
                 types: Some(vec![KnowledgeBaseDocumentType::File]),
                 parent_folder_id: Some("parent_folder_id".to_string()),
                 ancestor_folder_id: Some("ancestor_folder_id".to_string()),
-                folders_first: Some(false),
+                folders_first: Some(true),
                 sort_direction: Some(SortDirection::Asc),
                 sort_by: Some(KnowledgeBaseSortBy::Name),
                 cursor: Some("cursor".to_string()),
@@ -23512,7 +23741,7 @@ async fn main() {
                 .items(vec![
                     GetOrCreateRagIndexRequestModel::builder()
                         .document_id("document_id")
-                        .create_if_missing(true)
+                        .create_if_missing(false)
                         .model(EmbeddingModelEnum::E5Mistral7BInstruct)
                         .build()
                         .expect("Failed to build request"),
@@ -23711,9 +23940,9 @@ async fn main() {
         .calculate_for_agent(
             "agent_id",
             &LlmUsageCalculatorRequestModel {
-                prompt_length: Some(2),
-                number_of_pages: Some(2),
-                rag_enabled: Some(true),
+                prompt_length: Some(0),
+                number_of_pages: Some(8),
+                rag_enabled: Some(false),
                 service_tier: Some(LlmServiceTier::Standard),
                 ..Default::default()
             },
@@ -23801,9 +24030,9 @@ async fn main() {
         .llm_usage
         .calculate(
             &LlmUsageCalculatorPublicRequestModel::builder()
-                .prompt_length(8)
-                .number_of_pages(6)
-                .rag_enabled(true)
+                .prompt_length(9)
+                .number_of_pages(4)
+                .rag_enabled(false)
                 .service_tier(LlmServiceTier::Standard)
                 .build()
                 .expect("Failed to build request"),
@@ -23910,7 +24139,7 @@ async fn main() {
                                                 ConversationHistoryMultivoiceMessagePartModel::builder()
                                                     .text("text")
                                                     .voice_label("voice_label")
-                                                    .time_in_call_secs(0)
+                                                    .time_in_call_secs(4)
                                                     .build()
                                                     .expect("Failed to build request"),
                                             ])
@@ -23924,7 +24153,7 @@ async fn main() {
                                             .tool_name("tool_name")
                                             .tool_id("tool_id")
                                             .params_as_json("params_as_json")
-                                            .tool_has_been_called(true)
+                                            .tool_has_been_called(false)
                                             .build()
                                             .expect("Failed to build request"),
                                     ])
@@ -23932,18 +24161,18 @@ async fn main() {
                                     .feedback(
                                         UserFeedback::builder()
                                             .score(UserFeedbackScore::Like)
-                                            .time_in_call_secs(5)
+                                            .time_in_call_secs(6)
                                             .build()
                                             .expect("Failed to build request"),
                                     )
                                     .llm_override("llm_override")
                                     .producing_llm("producing_llm")
-                                    .time_in_call_secs(10)
+                                    .time_in_call_secs(0)
                                     .conversation_turn_metrics(ConversationTurnMetrics {
                                         metrics: Some(HashMap::from([(
                                             "key".to_string(),
                                             MetricRecord::builder()
-                                                .elapsed_time(2.97)
+                                                .elapsed_time(8.23)
                                                 .build()
                                                 .expect("Failed to build request"),
                                         )])),
@@ -23962,7 +24191,7 @@ async fn main() {
                                                 RagChunkMetadata::builder()
                                                     .document_id("document_id")
                                                     .chunk_id("chunk_id")
-                                                    .vector_distance(2.1)
+                                                    .vector_distance(1.83)
                                                     .build()
                                                     .expect("Failed to build request"),
                                             ])
@@ -23970,7 +24199,7 @@ async fn main() {
                                                 EmbeddingModelEnum::E5Mistral7BInstruct,
                                             )
                                             .retrieval_query("retrieval_query")
-                                            .rag_latency_secs(1.34)
+                                            .rag_latency_secs(5.11)
                                             .used_chunk_ids(vec!["used_chunk_ids".to_string()])
                                             .build()
                                             .expect("Failed to build request"),
@@ -23983,7 +24212,7 @@ async fn main() {
                                         ..Default::default()
                                     })
                                     .interrupted(true)
-                                    .ignored_as_backchannel(true)
+                                    .ignored_as_backchannel(false)
                                     .platform_event(TranscriptPlatformEvent::UserTurnTimeout)
                                     .original_message("original_message")
                                     .reasoning(vec![ConversationReasoningModel {
@@ -23992,13 +24221,13 @@ async fn main() {
                                         ..Default::default()
                                     }])
                                     .source_medium(ChatSourceMedium::Audio)
-                                    .source_event_id(8)
+                                    .source_event_id(1)
                                     .used_static_kb_document_ids(vec![
                                         "used_static_kb_document_ids".to_string(),
                                     ])
                                     .user_identifier("user_identifier")
                                     .id("id")
-                                    .created_at_unix_ms(2)
+                                    .created_at_unix_ms(0)
                                     .triggered_guardrails(vec![
                                         TriggeredGuardrailCommonModel::builder()
                                             .guardrail_type(GuardrailType::Custom)
@@ -24039,7 +24268,7 @@ async fn main() {
                                         ConversationHistoryMultivoiceMessagePartModel::builder()
                                             .text("text")
                                             .voice_label("voice_label")
-                                            .time_in_call_secs(0)
+                                            .time_in_call_secs(4)
                                             .build()
                                             .expect("Failed to build request"),
                                     ])
@@ -24053,7 +24282,7 @@ async fn main() {
                                     .tool_name("tool_name")
                                     .tool_id("tool_id")
                                     .params_as_json("params_as_json")
-                                    .tool_has_been_called(true)
+                                    .tool_has_been_called(false)
                                     .tool_details(ConversationHistoryTranscriptToolCallCommonModelInputToolDetails::ConversationHistoryTranscriptToolCallApiIntegrationWebhookDetailsInput(
                                         ConversationHistoryTranscriptToolCallApiIntegrationWebhookDetailsInput::builder()
                                             .r#type(
@@ -24104,18 +24333,18 @@ async fn main() {
                             .feedback(
                                 UserFeedback::builder()
                                     .score(UserFeedbackScore::Like)
-                                    .time_in_call_secs(5)
+                                    .time_in_call_secs(6)
                                     .build()
                                     .expect("Failed to build request"),
                             )
                             .llm_override("llm_override")
                             .producing_llm("producing_llm")
-                            .time_in_call_secs(10)
+                            .time_in_call_secs(0)
                             .conversation_turn_metrics(ConversationTurnMetrics {
                                 metrics: Some(HashMap::from([(
                                     "key".to_string(),
                                     MetricRecord::builder()
-                                        .elapsed_time(2.97)
+                                        .elapsed_time(8.23)
                                         .build()
                                         .expect("Failed to build request"),
                                 )])),
@@ -24132,13 +24361,13 @@ async fn main() {
                                         RagChunkMetadata::builder()
                                             .document_id("document_id")
                                             .chunk_id("chunk_id")
-                                            .vector_distance(2.1)
+                                            .vector_distance(1.83)
                                             .build()
                                             .expect("Failed to build request"),
                                     ])
                                     .embedding_model(EmbeddingModelEnum::E5Mistral7BInstruct)
                                     .retrieval_query("retrieval_query")
-                                    .rag_latency_secs(1.34)
+                                    .rag_latency_secs(5.11)
                                     .used_chunk_ids(vec!["used_chunk_ids".to_string()])
                                     .build()
                                     .expect("Failed to build request"),
@@ -24148,28 +24377,28 @@ async fn main() {
                                     "key".to_string(),
                                     LlmInputOutputTokensUsage {
                                         input: Some(LlmTokensCategoryUsage {
-                                            tokens: Some(3),
-                                            price: Some(4.01),
+                                            tokens: Some(10),
+                                            price: Some(4.5),
                                             ..Default::default()
                                         }),
                                         input_cache_read: Some(LlmTokensCategoryUsage {
-                                            tokens: Some(3),
-                                            price: Some(4.01),
+                                            tokens: Some(10),
+                                            price: Some(4.5),
                                             ..Default::default()
                                         }),
                                         input_cache_write: Some(LlmTokensCategoryUsage {
-                                            tokens: Some(3),
-                                            price: Some(4.01),
+                                            tokens: Some(10),
+                                            price: Some(4.5),
                                             ..Default::default()
                                         }),
                                         output_total: Some(LlmTokensCategoryUsage {
-                                            tokens: Some(3),
-                                            price: Some(4.01),
+                                            tokens: Some(10),
+                                            price: Some(4.5),
                                             ..Default::default()
                                         }),
                                         output_total_reasoning_portion: Some(LlmTokensCategoryUsage {
-                                            tokens: Some(3),
-                                            price: Some(4.01),
+                                            tokens: Some(10),
+                                            price: Some(4.5),
                                             ..Default::default()
                                         }),
                                         ..Default::default()
@@ -24178,7 +24407,7 @@ async fn main() {
                                 ..Default::default()
                             })
                             .interrupted(true)
-                            .ignored_as_backchannel(true)
+                            .ignored_as_backchannel(false)
                             .platform_event(TranscriptPlatformEvent::UserTurnTimeout)
                             .original_message("original_message")
                             .reasoning(vec![ConversationReasoningModel {
@@ -24187,13 +24416,13 @@ async fn main() {
                                 ..Default::default()
                             }])
                             .source_medium(ChatSourceMedium::Audio)
-                            .source_event_id(8)
+                            .source_event_id(1)
                             .used_static_kb_document_ids(vec![
                                 "used_static_kb_document_ids".to_string(),
                             ])
                             .user_identifier("user_identifier")
                             .id("id")
-                            .created_at_unix_ms(2)
+                            .created_at_unix_ms(0)
                             .triggered_guardrails(vec![
                                 TriggeredGuardrailCommonModel::builder()
                                     .guardrail_type(GuardrailType::Custom)
@@ -24486,7 +24715,7 @@ async fn main() {
                                                 ConversationHistoryMultivoiceMessagePartModel::builder()
                                                     .text("text")
                                                     .voice_label("voice_label")
-                                                    .time_in_call_secs(0)
+                                                    .time_in_call_secs(4)
                                                     .build()
                                                     .expect("Failed to build request"),
                                             ])
@@ -24500,7 +24729,7 @@ async fn main() {
                                             .tool_name("tool_name")
                                             .tool_id("tool_id")
                                             .params_as_json("params_as_json")
-                                            .tool_has_been_called(true)
+                                            .tool_has_been_called(false)
                                             .build()
                                             .expect("Failed to build request"),
                                     ])
@@ -24508,18 +24737,18 @@ async fn main() {
                                     .feedback(
                                         UserFeedback::builder()
                                             .score(UserFeedbackScore::Like)
-                                            .time_in_call_secs(5)
+                                            .time_in_call_secs(6)
                                             .build()
                                             .expect("Failed to build request"),
                                     )
                                     .llm_override("llm_override")
                                     .producing_llm("producing_llm")
-                                    .time_in_call_secs(10)
+                                    .time_in_call_secs(0)
                                     .conversation_turn_metrics(ConversationTurnMetrics {
                                         metrics: Some(HashMap::from([(
                                             "key".to_string(),
                                             MetricRecord::builder()
-                                                .elapsed_time(2.97)
+                                                .elapsed_time(8.23)
                                                 .build()
                                                 .expect("Failed to build request"),
                                         )])),
@@ -24538,7 +24767,7 @@ async fn main() {
                                                 RagChunkMetadata::builder()
                                                     .document_id("document_id")
                                                     .chunk_id("chunk_id")
-                                                    .vector_distance(2.1)
+                                                    .vector_distance(1.83)
                                                     .build()
                                                     .expect("Failed to build request"),
                                             ])
@@ -24546,7 +24775,7 @@ async fn main() {
                                                 EmbeddingModelEnum::E5Mistral7BInstruct,
                                             )
                                             .retrieval_query("retrieval_query")
-                                            .rag_latency_secs(1.34)
+                                            .rag_latency_secs(5.11)
                                             .used_chunk_ids(vec!["used_chunk_ids".to_string()])
                                             .build()
                                             .expect("Failed to build request"),
@@ -24559,7 +24788,7 @@ async fn main() {
                                         ..Default::default()
                                     })
                                     .interrupted(true)
-                                    .ignored_as_backchannel(true)
+                                    .ignored_as_backchannel(false)
                                     .platform_event(TranscriptPlatformEvent::UserTurnTimeout)
                                     .original_message("original_message")
                                     .reasoning(vec![ConversationReasoningModel {
@@ -24568,13 +24797,13 @@ async fn main() {
                                         ..Default::default()
                                     }])
                                     .source_medium(ChatSourceMedium::Audio)
-                                    .source_event_id(8)
+                                    .source_event_id(1)
                                     .used_static_kb_document_ids(vec![
                                         "used_static_kb_document_ids".to_string(),
                                     ])
                                     .user_identifier("user_identifier")
                                     .id("id")
-                                    .created_at_unix_ms(2)
+                                    .created_at_unix_ms(0)
                                     .triggered_guardrails(vec![
                                         TriggeredGuardrailCommonModel::builder()
                                             .guardrail_type(GuardrailType::Custom)
@@ -24615,7 +24844,7 @@ async fn main() {
                                         ConversationHistoryMultivoiceMessagePartModel::builder()
                                             .text("text")
                                             .voice_label("voice_label")
-                                            .time_in_call_secs(0)
+                                            .time_in_call_secs(4)
                                             .build()
                                             .expect("Failed to build request"),
                                     ])
@@ -24629,7 +24858,7 @@ async fn main() {
                                     .tool_name("tool_name")
                                     .tool_id("tool_id")
                                     .params_as_json("params_as_json")
-                                    .tool_has_been_called(true)
+                                    .tool_has_been_called(false)
                                     .tool_details(ConversationHistoryTranscriptToolCallCommonModelInputToolDetails::ConversationHistoryTranscriptToolCallApiIntegrationWebhookDetailsInput(
                                         ConversationHistoryTranscriptToolCallApiIntegrationWebhookDetailsInput::builder()
                                             .r#type(
@@ -24680,18 +24909,18 @@ async fn main() {
                             .feedback(
                                 UserFeedback::builder()
                                     .score(UserFeedbackScore::Like)
-                                    .time_in_call_secs(5)
+                                    .time_in_call_secs(6)
                                     .build()
                                     .expect("Failed to build request"),
                             )
                             .llm_override("llm_override")
                             .producing_llm("producing_llm")
-                            .time_in_call_secs(10)
+                            .time_in_call_secs(0)
                             .conversation_turn_metrics(ConversationTurnMetrics {
                                 metrics: Some(HashMap::from([(
                                     "key".to_string(),
                                     MetricRecord::builder()
-                                        .elapsed_time(2.97)
+                                        .elapsed_time(8.23)
                                         .build()
                                         .expect("Failed to build request"),
                                 )])),
@@ -24708,13 +24937,13 @@ async fn main() {
                                         RagChunkMetadata::builder()
                                             .document_id("document_id")
                                             .chunk_id("chunk_id")
-                                            .vector_distance(2.1)
+                                            .vector_distance(1.83)
                                             .build()
                                             .expect("Failed to build request"),
                                     ])
                                     .embedding_model(EmbeddingModelEnum::E5Mistral7BInstruct)
                                     .retrieval_query("retrieval_query")
-                                    .rag_latency_secs(1.34)
+                                    .rag_latency_secs(5.11)
                                     .used_chunk_ids(vec!["used_chunk_ids".to_string()])
                                     .build()
                                     .expect("Failed to build request"),
@@ -24724,28 +24953,28 @@ async fn main() {
                                     "key".to_string(),
                                     LlmInputOutputTokensUsage {
                                         input: Some(LlmTokensCategoryUsage {
-                                            tokens: Some(3),
-                                            price: Some(4.01),
+                                            tokens: Some(10),
+                                            price: Some(4.5),
                                             ..Default::default()
                                         }),
                                         input_cache_read: Some(LlmTokensCategoryUsage {
-                                            tokens: Some(3),
-                                            price: Some(4.01),
+                                            tokens: Some(10),
+                                            price: Some(4.5),
                                             ..Default::default()
                                         }),
                                         input_cache_write: Some(LlmTokensCategoryUsage {
-                                            tokens: Some(3),
-                                            price: Some(4.01),
+                                            tokens: Some(10),
+                                            price: Some(4.5),
                                             ..Default::default()
                                         }),
                                         output_total: Some(LlmTokensCategoryUsage {
-                                            tokens: Some(3),
-                                            price: Some(4.01),
+                                            tokens: Some(10),
+                                            price: Some(4.5),
                                             ..Default::default()
                                         }),
                                         output_total_reasoning_portion: Some(LlmTokensCategoryUsage {
-                                            tokens: Some(3),
-                                            price: Some(4.01),
+                                            tokens: Some(10),
+                                            price: Some(4.5),
                                             ..Default::default()
                                         }),
                                         ..Default::default()
@@ -24754,7 +24983,7 @@ async fn main() {
                                 ..Default::default()
                             })
                             .interrupted(true)
-                            .ignored_as_backchannel(true)
+                            .ignored_as_backchannel(false)
                             .platform_event(TranscriptPlatformEvent::UserTurnTimeout)
                             .original_message("original_message")
                             .reasoning(vec![ConversationReasoningModel {
@@ -24763,13 +24992,13 @@ async fn main() {
                                 ..Default::default()
                             }])
                             .source_medium(ChatSourceMedium::Audio)
-                            .source_event_id(8)
+                            .source_event_id(1)
                             .used_static_kb_document_ids(vec![
                                 "used_static_kb_document_ids".to_string(),
                             ])
                             .user_identifier("user_identifier")
                             .id("id")
-                            .created_at_unix_ms(2)
+                            .created_at_unix_ms(0)
                             .triggered_guardrails(vec![
                                 TriggeredGuardrailCommonModel::builder()
                                     .guardrail_type(GuardrailType::Custom)
@@ -25047,7 +25276,7 @@ async fn main() {
                 search: Some("search".to_string()),
                 parent_folder_id: Some("parent_folder_id".to_string()),
                 types: Some(vec![TestType::Llm]),
-                include_folders: Some(false),
+                include_folders: Some(true),
                 sort_mode: Some(SortMode::Default),
                 sharing_mode: Some(TestSharingMode::All),
                 created_by_user_id: Some("created_by_user_id".to_string()),
@@ -25544,8 +25773,8 @@ async fn main() {
                 branch_id: Some("branch_id".to_string()),
                 created_by_user_id: Some("created_by_user_id".to_string()),
                 test_id: Some("test_id".to_string()),
-                start_time: Some(3),
-                end_time: Some(1),
+                start_time: Some(7),
+                end_time: Some(4),
                 version_id: Some("version_id".to_string()),
                 page_size: Some(30),
                 search: Some("search".to_string()),
@@ -25949,7 +26178,7 @@ async fn main() {
                         }),
                         turn: Some(TurnConfig {
                             turn_timeout: Some(7_f64),
-                            initial_wait_time: Some(7.81),
+                            initial_wait_time: Some(3.87),
                             silence_end_call_timeout: Some(-1_f64),
                             turn_eagerness: Some(TurnEagerness::Patient),
                             spelling_patience: Some(SpellingPatience::Auto),
@@ -25962,8 +26191,8 @@ async fn main() {
                             interruption_ignore_term_languages: Some(vec![
                                 "interruption_ignore_term_languages".to_string(),
                             ]),
-                            merge_with_default_ignore_terms: Some(false),
-                            transcribe_on_disabled_interruptions: Some(false),
+                            merge_with_default_ignore_terms: Some(true),
+                            transcribe_on_disabled_interruptions: Some(true),
                             soft_timeout_config: Some(SoftTimeoutConfig {
                                 timeout_seconds: Some(-1_f64),
                                 message: Some("Hhmmmm...yeah.".to_string()),
@@ -25980,7 +26209,7 @@ async fn main() {
                                 disable_until_first_user_message: Some(false),
                                 ..Default::default()
                             }),
-                            noisy_environment_detection: Some(false),
+                            noisy_environment_detection: Some(true),
                             noisy_environment_message: Some(
                                 "Sorry, I am hearing other people around you. Could you move to a quiet place?".to_string(),
                             ),
@@ -25997,15 +26226,15 @@ async fn main() {
                                     .language("language")
                                     .model_family(TtsModelFamily::Turbo)
                                     .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                                    .stability(0.37)
-                                    .speed(0.87)
-                                    .similarity_boost(0.54)
-                                    .clone_strength(0.56)
-                                    .gain_db(-1.21)
+                                    .stability(0.56)
+                                    .speed(0.83)
+                                    .similarity_boost(0.04)
+                                    .clone_strength(0.3)
+                                    .gain_db(-0.03)
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            expressive_mode: Some(false),
+                            expressive_mode: Some(true),
                             suggested_audio_tags: Some(vec![
                                 SuggestedAudioTag::builder()
                                     .tag("tag")
@@ -26018,8 +26247,8 @@ async fn main() {
                             stability: Some(0.5),
                             speed: Some(1_f64),
                             similarity_boost: Some(0.8),
-                            clone_strength: Some(0.8),
-                            gain_db: Some(-10.32),
+                            clone_strength: Some(0.82),
+                            gain_db: Some(-1.53),
                             text_normalisation_type: Some(TextNormalisationType::SystemPrompt),
                             pronunciation_dictionary_locators: Some(vec![
                                 PydanticPronunciationDictionaryVersionLocator::builder()
@@ -26043,7 +26272,7 @@ async fn main() {
                         conversation: Some(ConversationConfigInput {
                             text_only: Some(true),
                             max_duration_seconds: Some(600),
-                            max_duration_warning_seconds: Some(7),
+                            max_duration_warning_seconds: Some(3),
                             client_events: Some(vec![ClientEvent::ConversationInitiationMetadata]),
                             file_input: Some(FileInputConfig {
                                 enabled: Some(true),
@@ -26130,9 +26359,9 @@ async fn main() {
                                 llm: Some(Llm::Gpt4OMini),
                                 reasoning_effort: Some(LlmReasoningEffort::None),
                                 service_tier: Some(LlmServiceTier::Standard),
-                                thinking_budget: Some(10),
+                                thinking_budget: Some(9),
                                 enable_reasoning_summary: Some(false),
-                                temperature: Some(9.76),
+                                temperature: Some(3_f64),
                                 max_tokens: Some(-1),
                                 tool_ids: Some(vec!["tool_ids".to_string()]),
                                 tool_ids_strict: Some(true),
@@ -26159,7 +26388,7 @@ async fn main() {
                                     .name("name")
                                     .r#type(PromptEvaluationCriteriaType::Prompt)
                                     .conversation_goal_prompt("conversation_goal_prompt")
-                                    .use_knowledge_base(true)
+                                    .use_knowledge_base(false)
                                     .scope(AnalysisScope::Conversation)
                                     .llm(Llm::Gpt4OMini)
                                     .scoring_mode(CriteriaScoringMode::Binary)
@@ -26192,8 +26421,8 @@ async fn main() {
                             btn_text_color: Some("#ffffff".to_string()),
                             border_color: Some("#e1e1e1".to_string()),
                             focus_color: Some("#000000".to_string()),
-                            border_radius: Some(6),
-                            btn_radius: Some(2),
+                            border_radius: Some(5),
+                            btn_radius: Some(7),
                             action_text: Some("action_text".to_string()),
                             start_call_text: Some("start_call_text".to_string()),
                             end_call_text: Some("end_call_text".to_string()),
@@ -26224,7 +26453,7 @@ async fn main() {
                             always_expanded: Some(false),
                             dismissible: Some(true),
                             start_collapsed: Some(WidgetStartCollapsed::Never),
-                            show_agent_status: Some(true),
+                            show_agent_status: Some(false),
                             show_conversation_id: Some(true),
                             strip_audio_tags: Some(true),
                             syntax_highlight_theme: Some(Theme::Light),
@@ -26359,21 +26588,21 @@ async fn main() {
                                 launcher_accent_primary: Some(
                                     "launcher_accent_primary".to_string(),
                                 ),
-                                overlay_padding: Some(7.77),
-                                button_radius: Some(3.86),
-                                input_radius: Some(4.71),
-                                bubble_radius: Some(8.5),
-                                sheet_radius: Some(0.57),
-                                compact_sheet_radius: Some(9.83),
-                                dropdown_sheet_radius: Some(2.26),
+                                overlay_padding: Some(1.78),
+                                button_radius: Some(5.54),
+                                input_radius: Some(5.24),
+                                bubble_radius: Some(7.73),
+                                sheet_radius: Some(7.1),
+                                compact_sheet_radius: Some(6.93),
+                                dropdown_sheet_radius: Some(4.17),
                                 ..Default::default()
                             }),
                             show_resize_button: Some(true),
-                            end_confirmation_enabled: Some(false),
+                            end_confirmation_enabled: Some(true),
                             mobile_fullscreen: Some(true),
                             transcript_speech_sync_enabled: Some(true),
                             layout: Some(WidgetLayout::Default),
-                            language_selector: Some(true),
+                            language_selector: Some(false),
                             supports_text_only: Some(true),
                             custom_avatar_path: Some("custom_avatar_path".to_string()),
                             language_presets: Some(HashMap::from([(
@@ -26398,11 +26627,11 @@ async fn main() {
                                 .allowed_values(
                                     AllowedValues::builder()
                                         .dynamic_variable("dynamic_variable")
-                                        .skip_if_missing(true)
+                                        .skip_if_missing(false)
                                         .build()
                                         .expect("Failed to build request"),
                                 )
-                                .is_omitted(true)
+                                .is_omitted(false)
                                 .name("name")
                                 .llm(Llm::Gpt4OMini)
                                 .build()
@@ -26419,7 +26648,7 @@ async fn main() {
                                         SystemEvaluationId::SystemEvalCriteriaSentiment,
                                     )
                                     .scope(AnalysisScope::Conversation)
-                                    .weight(8.59)
+                                    .weight(2.19)
                                     .build()
                                     .expect("Failed to build request"),
                             }]),
@@ -26441,7 +26670,7 @@ async fn main() {
                             custom_llm_extra_body: Some(false),
                             enable_conversation_initiation_client_data_from_webhook: Some(false),
                             enable_starting_workflow_node_id_from_client: Some(false),
-                            enable_procedure_ids_from_client: Some(false),
+                            enable_procedure_ids_from_client: Some(true),
                             ..Default::default()
                         }),
                         workspace_overrides: Some(AgentWorkspaceOverridesInput {
@@ -26459,7 +26688,7 @@ async fn main() {
                                 include_envelope: Some(true),
                                 exclude_transcript: Some(false),
                                 lite_payload: Some(false),
-                                audio_as_url: Some(false),
+                                audio_as_url: Some(true),
                                 ..Default::default()
                             }),
                             ..Default::default()
@@ -26474,15 +26703,15 @@ async fn main() {
                             ]),
                             ..Default::default()
                         }),
-                        archived: Some(false),
+                        archived: Some(true),
                         guardrails: Some(GuardrailsV1Input {
                             version: Some(GuardrailsV1InputVersion::Num1),
                             focus: Some(FocusGuardrail {
-                                is_enabled: Some(true),
+                                is_enabled: Some(false),
                                 ..Default::default()
                             }),
                             prompt_injection: Some(PromptInjectionGuardrail {
-                                is_enabled: Some(true),
+                                is_enabled: Some(false),
                                 ..Default::default()
                             }),
                             synthetic_voice: Some(SyntheticVoiceGuardrail {
@@ -26510,7 +26739,7 @@ async fn main() {
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            require_origin_header: Some(true),
+                            require_origin_header: Some(false),
                             shareable_token: Some("shareable_token".to_string()),
                             ..Default::default()
                         }),
@@ -26528,8 +26757,8 @@ async fn main() {
                                     .audio_path("audio_path")
                                     .audio_url("audio_url")
                                     .original_filename("original_filename")
-                                    .duration_secs(3.55)
-                                    .size_bytes(3)
+                                    .duration_secs(3.26)
+                                    .size_bytes(2)
                                     .build()
                                     .expect("Failed to build request"),
                             ),
@@ -26540,10 +26769,10 @@ async fn main() {
                             retention_days: Some(-1),
                             delete_transcript_and_pii: Some(true),
                             delete_audio: Some(false),
-                            apply_to_existing_conversations: Some(false),
-                            zero_retention_mode: Some(true),
+                            apply_to_existing_conversations: Some(true),
+                            zero_retention_mode: Some(false),
                             conversation_history_redaction: Some(ConversationHistoryRedactionConfig {
-                                enabled: Some(true),
+                                enabled: Some(false),
                                 entities: Some(vec![ConfigEntityType::Name]),
                                 excluded_data_collection_ids: Some(vec![
                                     "excluded_data_collection_ids".to_string(),
@@ -26565,18 +26794,18 @@ async fn main() {
                             monitor_configs: Some(HashMap::from([(
                                 "key".to_string(),
                                 AlertingMonitorConfig {
-                                    enabled: Some(true),
-                                    threshold: Some(0.69),
-                                    relative_increase_threshold: Some(4.17),
-                                    min_failure_count: Some(8),
+                                    enabled: Some(false),
+                                    threshold: Some(0.7),
+                                    relative_increase_threshold: Some(5.14),
+                                    min_failure_count: Some(4),
                                     min_history_bucket_count: Some(1),
-                                    min_sample_count: Some(7),
-                                    suspect_trigger_threshold: Some(2),
-                                    auto_resolve_after_inactive_minutes: Some(4),
+                                    min_sample_count: Some(5),
+                                    suspect_trigger_threshold: Some(1),
+                                    auto_resolve_after_inactive_minutes: Some(6),
                                     ..Default::default()
                                 },
                             )])),
-                            auto_resolve_after_inactive_minutes: Some(8),
+                            auto_resolve_after_inactive_minutes: Some(5),
                             environments: Some(vec!["environments".to_string()]),
                             notifiers: Some(vec![AlertingSettingsNotifiersItem::Webhook {
                                 data: AlertingWebhookNotifier::builder()
@@ -26595,8 +26824,8 @@ async fn main() {
                                 .source("source")
                                 .target("target")
                                 .reroutes(vec![PositionInput {
-                                    x: Some(4.11),
-                                    y: Some(8.32),
+                                    x: Some(9.58),
+                                    y: Some(7.72),
                                     ..Default::default()
                                 }])
                                 .build()
@@ -26608,8 +26837,8 @@ async fn main() {
                                 data: WorkflowEndNodeModelInput {
                                     label: Some("label".to_string()),
                                     position: Some(PositionInput {
-                                        x: Some(4.11),
-                                        y: Some(8.32),
+                                        x: Some(9.58),
+                                        y: Some(7.72),
                                         ..Default::default()
                                     }),
                                     edge_order: Some(vec!["edge_order".to_string()]),
@@ -26618,7 +26847,7 @@ async fn main() {
                                 },
                             },
                         )])),
-                        prevent_subagent_loops: Some(false),
+                        prevent_subagent_loops: Some(true),
                         ..Default::default()
                     }),
                     ..Default::default()
@@ -26714,8 +26943,8 @@ async fn main() {
             &UsersListQueryRequest {
                 agent_id: Some("agent_id".to_string()),
                 branch_id: Some("branch_id".to_string()),
-                call_start_before_unix: Some(8),
-                call_start_after_unix: Some(2),
+                call_start_before_unix: Some(6),
+                call_start_after_unix: Some(9),
                 search: Some("search".to_string()),
                 page_size: Some(30),
                 sort_by: Some(UsersSortBy::LastContactUnixSecs),
@@ -27212,13 +27441,13 @@ async fn main() {
                 .visited_agent_branch_ids(vec!["visited_agent_branch_ids".to_string()])
                 .triggered_procedure_ids(vec!["triggered_procedure_ids".to_string()])
                 .call_successful(EvaluationResultFilter::Success)
-                .call_start_before_unix(6)
-                .call_start_after_unix(0)
-                .call_duration_min_secs(3)
-                .call_duration_max_secs(3)
-                .rating_max(5)
-                .rating_min(5)
-                .has_feedback_comment(true)
+                .call_start_before_unix(2)
+                .call_start_after_unix(5)
+                .call_duration_min_secs(10)
+                .call_duration_max_secs(2)
+                .rating_max(2)
+                .rating_min(3)
+                .has_feedback_comment(false)
                 .user_id("user_id")
                 .evaluation_params(vec!["evaluation_params".to_string()])
                 .data_collection_params(vec!["data_collection_params".to_string()])
@@ -28331,7 +28560,7 @@ async fn main() {
         .list_2(
             &TagsListQueryRequest2 {
                 ids: Some(vec!["ids".to_string()]),
-                include_archived: Some(false),
+                include_archived: Some(true),
                 page_size: Some(100),
                 cursor: Some("cursor".to_string()),
                 ..Default::default()
@@ -29116,7 +29345,7 @@ async fn main() {
                 .qa_comment("qa_comment")
                 .turn_comments(vec![
                     TurnCommentRequestModel::builder()
-                        .turn_index(9)
+                        .turn_index(10)
                         .comment("comment")
                         .build()
                         .expect("Failed to build request"),
@@ -29679,7 +29908,7 @@ async fn main() {
         .add_turn_comment(
             "issue_id",
             &AddTurnCommentRequestModel::builder()
-                .turn_index(2)
+                .turn_index(3)
                 .comment("comment")
                 .build()
                 .expect("Failed to build request"),
@@ -30271,7 +30500,7 @@ async fn main() {
                 .qa_comment("qa_comment")
                 .turn_comments(vec![
                     TurnCommentRequestModel::builder()
-                        .turn_index(9)
+                        .turn_index(10)
                         .comment("comment")
                         .build()
                         .expect("Failed to build request"),
@@ -30837,7 +31066,7 @@ async fn main() {
         .add_turn_comment(
             "agentqa_ticket_id",
             &AddTurnCommentRequestModel::builder()
-                .turn_index(2)
+                .turn_index(3)
                 .comment("comment")
                 .build()
                 .expect("Failed to build request"),
@@ -31403,7 +31632,7 @@ async fn main() {
                 label: Some("label".to_string()),
                 phone_number: Some("phone_number".to_string()),
                 provider: Some(TelephonyProvider::Twilio),
-                supports_outbound: Some(true),
+                supports_outbound: Some(false),
                 agent_id: Some("agent_id".to_string()),
                 branch_id: Some("branch_id".to_string()),
                 sort_by: Some(PhoneNumberSortBy::Label),
@@ -32190,9 +32419,9 @@ async fn main() {
                 .url("url")
                 .name("name")
                 .parent_folder_id("parent_folder_id")
-                .enable_auto_sync(false)
-                .auto_remove(true)
-                .minimum_frequency_days(88)
+                .enable_auto_sync(true)
+                .auto_remove(false)
+                .minimum_frequency_days(86)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -32435,9 +32664,9 @@ async fn main() {
             &BodyCreateFolderV1ConvaiKnowledgeBaseFolderPost::builder()
                 .name("name")
                 .parent_folder_id("parent_folder_id")
-                .enable_auto_sync(false)
-                .auto_remove(false)
-                .minimum_frequency_days(69)
+                .enable_auto_sync(true)
+                .auto_remove(true)
+                .minimum_frequency_days(103)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -32617,7 +32846,7 @@ async fn main() {
                 content: Some("content".to_string()),
                 enable_auto_sync: Some(true),
                 auto_remove: Some(true),
-                minimum_frequency_days: Some(133),
+                minimum_frequency_days: Some(96),
                 tighten_only: Some(true),
                 ..Default::default()
             }),
@@ -32706,7 +32935,7 @@ async fn main() {
         .delete(
             "21m00Tcm4TlvDq8ikWAM",
             &DocumentsDeleteQueryRequest {
-                force: Some(true),
+                force: Some(false),
                 ..Default::default()
             },
             None,
@@ -32876,8 +33105,8 @@ async fn main() {
             "21m00Tcm4TlvDq8ikWAM",
             &UpdateDocumentChunkingOverrideRequestModel::builder()
                 .chunking_override(ChunkingOverrideRequestModel {
-                    max_chunk_size: Some(7064368266384503),
-                    overlap_percentage: Some(6),
+                    max_chunk_size: Some(1454731863673498),
+                    overlap_percentage: Some(1),
                     custom_separators: Some(vec!["custom_separators".to_string()]),
                     ..Default::default()
                 })
@@ -33706,7 +33935,7 @@ async fn main() {
                 .enable_auto_sync(true)
                 .auto_remove(true)
                 .auto_discover(false)
-                .minimum_frequency_days(142)
+                .minimum_frequency_days(104)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -34395,11 +34624,11 @@ async fn main() {
         .get(
             "agent_id",
             &TopicsGetQueryRequest {
-                page_size: Some(27),
+                page_size: Some(95),
                 sort_by: Some(TopicSortBy::Conversations),
                 sort_direction: Some(SortDirection::Asc),
-                from_unix_secs: Some(0),
-                to_unix_secs: Some(10),
+                from_unix_secs: Some(9),
+                to_unix_secs: Some(2),
                 include_evaluation_criteria: Some(true),
                 cursor: Some("cursor".to_string()),
                 ..Default::default()
@@ -34546,7 +34775,7 @@ async fn main() {
         .list(
             &ToolsListQueryRequest {
                 search: Some("search".to_string()),
-                page_size: Some(71),
+                page_size: Some(33),
                 show_only_owned_documents: Some(false),
                 created_by_user_id: Some("created_by_user_id".to_string()),
                 types: Some(vec![ToolTypeFilter::Webhook]),
@@ -34717,7 +34946,7 @@ async fn main() {
                                 .source(DynamicVariableAssignmentSource::Response)
                                 .dynamic_variable("dynamic_variable")
                                 .value_path("value_path")
-                                .sanitize(false)
+                                .sanitize(true)
                                 .preserve_native_type(false)
                                 .build()
                                 .expect("Failed to build request"),
@@ -34725,12 +34954,20 @@ async fn main() {
                         .tool_call_sound(ToolCallSoundType::Typing)
                         .tool_call_sound_behavior(ToolCallSoundBehavior::Auto)
                         .tool_error_handling_mode(ToolErrorHandlingMode::Auto)
+                        .large_result_handling(
+                            LargeResultHandling::builder()
+                                .enabled(true)
+                                .max_text_result_length(132915)
+                                .max_voice_result_length(102071)
+                                .build()
+                                .expect("Failed to build request"),
+                        )
                         .parameters(ObjectJsonSchemaPropertyInput {
                             property_kind: Some(ArrayJsonSchemaPropertyInputPropertyKind::Array),
                             description: Some("description".to_string()),
                             dynamic_variable: Some("dynamic_variable".to_string()),
                             constant_value: Some(elevenlabs_rust_sdk::serde_json::json!({})),
-                            is_omitted: Some(true),
+                            is_omitted: Some(false),
                             r#type: Some(ObjectJsonSchemaPropertyInputType::Object),
                             required: Some(vec!["required".to_string()]),
                             properties: Some(HashMap::new()),
@@ -34751,7 +34988,7 @@ async fn main() {
                             }),
                             ..Default::default()
                         })
-                        .expects_response(true)
+                        .expects_response(false)
                         .dynamic_variables(DynamicVariablesConfig {
                             dynamic_variable_placeholders: Some(
                                 elevenlabs_rust_sdk::serde_json::json!({}),
@@ -34776,7 +35013,7 @@ async fn main() {
                                 .expect("Failed to build request"),
                         ])
                         .mock_result("mock_result")
-                        .is_error(true)
+                        .is_error(false)
                         .build()
                         .expect("Failed to build request"),
                 ])
@@ -34968,7 +35205,7 @@ async fn main() {
                                 .source(DynamicVariableAssignmentSource::Response)
                                 .dynamic_variable("dynamic_variable")
                                 .value_path("value_path")
-                                .sanitize(false)
+                                .sanitize(true)
                                 .preserve_native_type(false)
                                 .build()
                                 .expect("Failed to build request"),
@@ -34976,12 +35213,20 @@ async fn main() {
                         .tool_call_sound(ToolCallSoundType::Typing)
                         .tool_call_sound_behavior(ToolCallSoundBehavior::Auto)
                         .tool_error_handling_mode(ToolErrorHandlingMode::Auto)
+                        .large_result_handling(
+                            LargeResultHandling::builder()
+                                .enabled(true)
+                                .max_text_result_length(132915)
+                                .max_voice_result_length(102071)
+                                .build()
+                                .expect("Failed to build request"),
+                        )
                         .parameters(ObjectJsonSchemaPropertyInput {
                             property_kind: Some(ArrayJsonSchemaPropertyInputPropertyKind::Array),
                             description: Some("description".to_string()),
                             dynamic_variable: Some("dynamic_variable".to_string()),
                             constant_value: Some(elevenlabs_rust_sdk::serde_json::json!({})),
-                            is_omitted: Some(true),
+                            is_omitted: Some(false),
                             r#type: Some(ObjectJsonSchemaPropertyInputType::Object),
                             required: Some(vec!["required".to_string()]),
                             properties: Some(HashMap::new()),
@@ -35002,7 +35247,7 @@ async fn main() {
                             }),
                             ..Default::default()
                         })
-                        .expects_response(true)
+                        .expects_response(false)
                         .dynamic_variables(DynamicVariablesConfig {
                             dynamic_variable_placeholders: Some(
                                 elevenlabs_rust_sdk::serde_json::json!({}),
@@ -35027,7 +35272,7 @@ async fn main() {
                                 .expect("Failed to build request"),
                         ])
                         .mock_result("mock_result")
-                        .is_error(true)
+                        .is_error(false)
                         .build()
                         .expect("Failed to build request"),
                 ])
@@ -35430,8 +35675,8 @@ async fn main() {
                 is_error: Some(true),
                 agent_id: Some("agent_id".to_string()),
                 branch_id: Some("branch_id".to_string()),
-                start_time: Some(7.76),
-                end_time: Some(0.61),
+                start_time: Some(8.49),
+                end_time: Some(1.5),
                 ..Default::default()
             },
             None,
@@ -35576,7 +35821,7 @@ async fn main() {
         .list(
             &AnalysisItemsListQueryRequest {
                 search: Some("search".to_string()),
-                page_size: Some(14),
+                page_size: Some(38),
                 kind: Some(AnalysisItemKind::Evaluation),
                 analysis_item_ids: Some(vec!["analysis_item_ids".to_string()]),
                 created_by_user_id: Some("created_by_user_id".to_string()),
@@ -36045,7 +36290,7 @@ async fn main() {
         .delete(
             "analysis_item_id",
             &AnalysisItemsDeleteQueryRequest {
-                force: Some(true),
+                force: Some(false),
                 ..Default::default()
             },
             None,
@@ -36422,8 +36667,8 @@ async fn main() {
         .secrets
         .list(
             &SecretsListQueryRequest {
-                page_size: Some(90),
-                dependency_limit: Some(98),
+                page_size: Some(89),
+                dependency_limit: Some(95),
                 search: Some("search".to_string()),
                 include_dependencies: Some(true),
                 cursor: Some("cursor".to_string()),
@@ -36993,17 +37238,17 @@ async fn main() {
                                 model_id: Some(TtsConversationalModel::ElevenTurboV2),
                                 voice_id: Some("voice_id".to_string()),
                                 supported_voices: Some(vec![]),
-                                stability: Some(5.13),
-                                speed: Some(6.45),
-                                similarity_boost: Some(7.91),
-                                clone_strength: Some(4.36),
-                                gain_db: Some(7.93),
+                                stability: Some(7.29),
+                                speed: Some(5.75),
+                                similarity_boost: Some(5.08),
+                                clone_strength: Some(6.94),
+                                gain_db: Some(8.83),
                                 pronunciation_dictionary_locators: Some(vec![]),
                                 ..Default::default()
                             }),
                             conversation: Some(ConversationConfigOverride {
                                 text_only: Some(true),
-                                max_duration_seconds: Some(3),
+                                max_duration_seconds: Some(2),
                                 ..Default::default()
                             }),
                             agent: Some(AgentConfigOverrideInput {
@@ -37033,7 +37278,7 @@ async fn main() {
                     }),
                     ..Default::default()
                 }])
-                .scheduled_time_unix(3)
+                .scheduled_time_unix(10)
                 .agent_phone_number_id("agent_phone_number_id")
                 .whatsapp_params(
                     BatchCallWhatsAppParams::builder()
@@ -37066,7 +37311,7 @@ async fn main() {
                     }),
                     ..Default::default()
                 })
-                .target_concurrency_limit(7)
+                .target_concurrency_limit(3)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -37531,7 +37776,7 @@ async fn main() {
         .export(
             "batch_id",
             &ExportQueryRequest {
-                limit: Some(8),
+                limit: Some(5),
                 ..Default::default()
             },
             None,
@@ -37660,19 +37905,19 @@ async fn main() {
                                     .language("language")
                                     .model_family(TtsModelFamily::Turbo)
                                     .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                                    .stability(0.37)
-                                    .speed(0.87)
-                                    .similarity_boost(0.54)
-                                    .clone_strength(0.56)
-                                    .gain_db(-1.21)
+                                    .stability(0.56)
+                                    .speed(0.83)
+                                    .similarity_boost(0.04)
+                                    .clone_strength(0.3)
+                                    .gain_db(-0.03)
                                     .build()
                                     .expect("Failed to build request"),
                             ]),
-                            stability: Some(5.13),
-                            speed: Some(6.45),
-                            similarity_boost: Some(7.91),
-                            clone_strength: Some(4.36),
-                            gain_db: Some(7.93),
+                            stability: Some(7.29),
+                            speed: Some(5.75),
+                            similarity_boost: Some(5.08),
+                            clone_strength: Some(6.94),
+                            gain_db: Some(8.83),
                             pronunciation_dictionary_locators: Some(vec![
                                 PydanticPronunciationDictionaryVersionLocator::builder()
                                     .pronunciation_dictionary_id("pronunciation_dictionary_id")
@@ -37684,7 +37929,7 @@ async fn main() {
                         }),
                         conversation: Some(ConversationConfigOverride {
                             text_only: Some(true),
-                            max_duration_seconds: Some(3),
+                            max_duration_seconds: Some(2),
                             ..Default::default()
                         }),
                         agent: Some(AgentConfigOverrideInput {
@@ -37698,7 +37943,7 @@ async fn main() {
                                 llm: Some(Llm::Gpt4OMini),
                                 reasoning_effort: Some(LlmReasoningEffort::None),
                                 tool_ids: Some(vec!["tool_ids".to_string()]),
-                                tool_ids_strict: Some(true),
+                                tool_ids_strict: Some(false),
                                 native_mcp_server_ids: Some(vec![
                                     "native_mcp_server_ids".to_string(),
                                 ]),
@@ -37740,7 +37985,7 @@ async fn main() {
                     }),
                     ..Default::default()
                 })
-                .r#async(true)
+                .r#async(false)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -38033,10 +38278,18 @@ async fn main() {
                 tool_call_sound: Some(ToolCallSoundType::Typing),
                 tool_call_sound_behavior: Some(ToolCallSoundBehavior::Auto),
                 execution_mode: Some(ToolExecutionMode::Immediate),
-                response_timeout_secs: Some(251),
+                large_result_handling: Some(
+                    LargeResultHandling::builder()
+                        .enabled(true)
+                        .max_text_result_length(132915)
+                        .max_voice_result_length(102071)
+                        .build()
+                        .expect("Failed to build request"),
+                ),
+                response_timeout_secs: Some(290),
                 request_headers: Some(HashMap::new()),
                 request_meta: Some(HashMap::new()),
-                disable_compression: Some(true),
+                disable_compression: Some(false),
                 secret_token: Some(
                     ConvAiSecretLocator::builder()
                         .secret_id("secret_id")
@@ -38381,13 +38634,21 @@ async fn main() {
                         .interruption_mode(ToolInterruptionMode::Allow)
                         .tool_call_sound_behavior(ToolCallSoundBehavior::Auto)
                         .execution_mode(ToolExecutionMode::Immediate)
-                        .response_timeout_secs(80)
+                        .large_result_handling(
+                            LargeResultHandling::builder()
+                                .enabled(true)
+                                .max_text_result_length(132915)
+                                .max_voice_result_length(102071)
+                                .build()
+                                .expect("Failed to build request"),
+                        )
+                        .response_timeout_secs(184)
                         .assignments(vec![
                             DynamicVariableAssignment::builder()
                                 .source(DynamicVariableAssignmentSource::Response)
                                 .dynamic_variable("dynamic_variable")
                                 .value_path("value_path")
-                                .sanitize(false)
+                                .sanitize(true)
                                 .preserve_native_type(false)
                                 .build()
                                 .expect("Failed to build request"),
@@ -38407,7 +38668,7 @@ async fn main() {
                                         .expect("Failed to build request"),
                                 ])
                                 .mock_result("mock_result")
-                                .is_error(true)
+                                .is_error(false)
                                 .build()
                                 .expect("Failed to build request"),
                         ])
@@ -38603,13 +38864,21 @@ async fn main() {
                     interruption_mode: Some(ToolInterruptionMode::Allow),
                     tool_call_sound_behavior: Some(ToolCallSoundBehavior::Auto),
                     execution_mode: Some(ToolExecutionMode::Immediate),
-                    response_timeout_secs: Some(235),
+                    large_result_handling: Some(
+                        LargeResultHandling::builder()
+                            .enabled(true)
+                            .max_text_result_length(132915)
+                            .max_voice_result_length(102071)
+                            .build()
+                            .expect("Failed to build request"),
+                    ),
+                    response_timeout_secs: Some(220),
                     assignments: Some(vec![
                         DynamicVariableAssignment::builder()
                             .source(DynamicVariableAssignmentSource::Response)
                             .dynamic_variable("dynamic_variable")
                             .value_path("value_path")
-                            .sanitize(false)
+                            .sanitize(true)
                             .preserve_native_type(false)
                             .build()
                             .expect("Failed to build request"),
@@ -38629,7 +38898,7 @@ async fn main() {
                                     .expect("Failed to build request"),
                             ])
                             .mock_result("mock_result")
-                            .is_error(true)
+                            .is_error(false)
                             .build()
                             .expect("Failed to build request"),
                     ]),
@@ -38899,9 +39168,9 @@ async fn main() {
             "phone_number_id",
             &UpdateWhatsAppAccountRequest {
                 assigned_agent_id: Some("assigned_agent_id".to_string()),
-                enable_messaging: Some(true),
+                enable_messaging: Some(false),
                 enable_audio_message_response: Some(true),
-                enable_typing_indicator: Some(false),
+                enable_typing_indicator: Some(true),
                 ..Default::default()
             },
             None,
@@ -39150,7 +39419,7 @@ async fn main() {
                 include_archived: Some(false),
                 limit: Some(100),
                 page: Some(1),
-                include_commit_status: Some(true),
+                include_commit_status: Some(false),
                 ..Default::default()
             },
             None,
@@ -39282,8 +39551,8 @@ async fn main() {
                             .source("source")
                             .target("target")
                             .reroutes(vec![PositionInput {
-                                x: Some(4.11),
-                                y: Some(8.32),
+                                x: Some(9.58),
+                                y: Some(7.72),
                                 ..Default::default()
                             }])
                             .build()
@@ -39295,8 +39564,8 @@ async fn main() {
                             data: WorkflowEndNodeModelInput {
                                 label: Some("label".to_string()),
                                 position: Some(PositionInput {
-                                    x: Some(4.11),
-                                    y: Some(8.32),
+                                    x: Some(9.58),
+                                    y: Some(7.72),
                                     ..Default::default()
                                 }),
                                 edge_order: Some(vec!["edge_order".to_string()]),
@@ -39305,10 +39574,10 @@ async fn main() {
                             },
                         },
                     )])),
-                    prevent_subagent_loops: Some(false),
+                    prevent_subagent_loops: Some(true),
                     ..Default::default()
                 })
-                .include_draft(false)
+                .include_draft(true)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -39484,7 +39753,7 @@ async fn main() {
             Some(&BodyUpdateAgentBranchV1ConvaiAgentsAgentIdBranchesBranchIdPatch {
                 name: Some("name".to_string()),
                 description: Some("description".to_string()),
-                is_archived: Some(true),
+                is_archived: Some(false),
                 protection_status: Some(BranchProtectionStatus::WriterPermsRequired),
                 auto_rebase: Some(true),
                 sync_branch_id: Some("sync_branch_id".to_string()),
@@ -39585,7 +39854,7 @@ async fn main() {
             "agtbrch_8901k4t9z5defmb8vh3e9361y7nj",
             &PreviewMergeQueryRequest::builder()
                 .target_branch_id("agtbrch_8901k4t9z5defmb8vh3e9361y7nj")
-                .force(false)
+                .force(true)
                 .include_procedure_generated_workflow_elements(true)
                 .build()
                 .expect("Failed to build request"),
@@ -39710,7 +39979,7 @@ async fn main() {
                 .target_branch_id("agtbrch_8901k4t9z5defmb8vh3e9361y7nj")
                 .body(MergeABranchIntoATargetBranchV1ConvaiAgentsAgentIdBranchesSourceBranchIdMergePost {
                     archive_source_branch: Some(true),
-                    force: Some(false),
+                    force: Some(true),
                     conflict_resolutions: Some(vec![
                         ConflictResolution::builder()
                             .conflict_id("conversation_config:agent.first_message")
@@ -40384,8 +40653,8 @@ async fn main() {
                                     .source("source")
                                     .target("target")
                                     .reroutes(vec![PositionInput {
-                                        x: Some(4.11),
-                                        y: Some(8.32),
+                                        x: Some(9.58),
+                                        y: Some(7.72),
                                         ..Default::default()
                                     }])
                                     .build()
@@ -40397,8 +40666,8 @@ async fn main() {
                                     data: WorkflowEndNodeModelInput {
                                         label: Some("label".to_string()),
                                         position: Some(PositionInput {
-                                            x: Some(4.11),
-                                            y: Some(8.32),
+                                            x: Some(9.58),
+                                            y: Some(7.72),
                                             ..Default::default()
                                         }),
                                         edge_order: Some(vec!["edge_order".to_string()]),
@@ -40407,7 +40676,7 @@ async fn main() {
                                     },
                                 },
                             )])),
-                            prevent_subagent_loops: Some(false),
+                            prevent_subagent_loops: Some(true),
                             ..Default::default()
                         })
                         .name("name")
@@ -41528,7 +41797,7 @@ async fn main() {
             "agtmprop_8901k4t9z5defmb8vh3e9361y7nj",
             Some(&BodyMergeAMergeProposalV1ConvaiAgentsAgentIdMergeProposalsMergeProposalIdMergePost {
                 archive_source_branch: Some(true),
-                force: Some(true),
+                force: Some(false),
                 ..Default::default()
             }),
             None,
@@ -41686,7 +41955,7 @@ async fn main() {
         .config_param
         .update(
             &ReplaceWorkspaceConfigRequest::builder()
-                .expected_version(8)
+                .expected_version(6)
                 .config(CampaignConfigInput {
                     policy: Some(PolicyConfigInput {
                         timezone: Some("UTC".to_string()),
@@ -41703,11 +41972,11 @@ async fn main() {
                         }),
                         calling_periods: Some(vec![
                             CallingPeriod::builder()
-                                .weekdays(vec![1])
+                                .weekdays(vec![3])
                                 .intervals(vec![
                                     CallingIntervalPolicy::builder()
-                                        .start("10:25")
-                                        .end("24:00")
+                                        .start("20:00")
+                                        .end("20:03")
                                         .build()
                                         .expect("Failed to build request"),
                                 ])
@@ -41724,8 +41993,8 @@ async fn main() {
                                 )
                                 .intervals(vec![
                                     CallingIntervalPolicy::builder()
-                                        .start("10:25")
-                                        .end("24:00")
+                                        .start("20:00")
+                                        .end("20:03")
                                         .build()
                                         .expect("Failed to build request"),
                                 ])
@@ -41769,11 +42038,11 @@ async fn main() {
                             }),
                             calling_periods: Some(vec![
                                 CallingPeriod::builder()
-                                    .weekdays(vec![1])
+                                    .weekdays(vec![3])
                                     .intervals(vec![
                                         CallingIntervalPolicy::builder()
-                                            .start("10:25")
-                                            .end("24:00")
+                                            .start("20:00")
+                                            .end("20:03")
                                             .build()
                                             .expect("Failed to build request"),
                                     ])
@@ -41790,8 +42059,8 @@ async fn main() {
                                     )
                                     .intervals(vec![
                                         CallingIntervalPolicy::builder()
-                                            .start("10:25")
-                                            .end("24:00")
+                                            .start("20:00")
+                                            .end("20:03")
                                             .build()
                                             .expect("Failed to build request"),
                                     ])
@@ -41834,11 +42103,11 @@ async fn main() {
                         }),
                         calling_periods: Some(vec![
                             CallingPeriod::builder()
-                                .weekdays(vec![1])
+                                .weekdays(vec![3])
                                 .intervals(vec![
                                     CallingIntervalPolicy::builder()
-                                        .start("10:25")
-                                        .end("24:00")
+                                        .start("20:00")
+                                        .end("20:03")
                                         .build()
                                         .expect("Failed to build request"),
                                 ])
@@ -41855,8 +42124,8 @@ async fn main() {
                                 )
                                 .intervals(vec![
                                     CallingIntervalPolicy::builder()
-                                        .start("10:25")
-                                        .end("24:00")
+                                        .start("20:00")
+                                        .end("20:03")
                                         .build()
                                         .expect("Failed to build request"),
                                 ])
@@ -42253,17 +42522,17 @@ async fn main() {
                                 model_id: Some(TtsConversationalModel::ElevenTurboV2),
                                 voice_id: Some("voice_id".to_string()),
                                 supported_voices: Some(vec![]),
-                                stability: Some(5.13),
-                                speed: Some(6.45),
-                                similarity_boost: Some(7.91),
-                                clone_strength: Some(4.36),
-                                gain_db: Some(7.93),
+                                stability: Some(7.29),
+                                speed: Some(5.75),
+                                similarity_boost: Some(5.08),
+                                clone_strength: Some(6.94),
+                                gain_db: Some(8.83),
                                 pronunciation_dictionary_locators: Some(vec![]),
                                 ..Default::default()
                             }),
                             conversation: Some(ConversationConfigOverride {
                                 text_only: Some(true),
-                                max_duration_seconds: Some(3),
+                                max_duration_seconds: Some(2),
                                 ..Default::default()
                             }),
                             agent: Some(AgentConfigOverrideInput {
@@ -42293,11 +42562,11 @@ async fn main() {
                     }),
                     ..Default::default()
                 }])
-                .scheduled_time_unix(9)
+                .scheduled_time_unix(6)
                 .timezone("timezone")
                 .branch_id("branch_id")
                 .environment("environment")
-                .target_concurrency_limit(3)
+                .target_concurrency_limit(7)
                 .idempotency_key("idempotency_key")
                 .policy(PolicyConfigInput {
                     timezone: Some("UTC".to_string()),
@@ -42314,11 +42583,11 @@ async fn main() {
                     }),
                     calling_periods: Some(vec![
                         CallingPeriod::builder()
-                            .weekdays(vec![1])
+                            .weekdays(vec![3])
                             .intervals(vec![
                                 CallingIntervalPolicy::builder()
-                                    .start("10:25")
-                                    .end("24:00")
+                                    .start("20:00")
+                                    .end("20:03")
                                     .build()
                                     .expect("Failed to build request"),
                             ])
@@ -42333,8 +42602,8 @@ async fn main() {
                             .end_date(NaiveDate::parse_from_str("2023-01-15", "%Y-%m-%d").unwrap())
                             .intervals(vec![
                                 CallingIntervalPolicy::builder()
-                                    .start("10:25")
-                                    .end("24:00")
+                                    .start("20:00")
+                                    .end("20:03")
                                     .build()
                                     .expect("Failed to build request"),
                             ])
@@ -42367,7 +42636,7 @@ async fn main() {
                         .agent_phone_number_id("agent_phone_number_id")
                         .mode_config(PhoneVoiceConfigInput {
                             ringing_timeout_secs: Some(60),
-                            twilio_call_recording_enabled: Some(true),
+                            twilio_call_recording_enabled: Some(false),
                             twilio_machine_detection: Some(TwilioMachineDetectionConfig {
                                 mode: Some(TwilioMachineDetectionMode::Enable),
                                 actions: Some(vec![
@@ -43042,17 +43311,17 @@ async fn main() {
                                 model_id: Some(TtsConversationalModel::ElevenTurboV2),
                                 voice_id: Some("voice_id".to_string()),
                                 supported_voices: Some(vec![]),
-                                stability: Some(5.13),
-                                speed: Some(6.45),
-                                similarity_boost: Some(7.91),
-                                clone_strength: Some(4.36),
-                                gain_db: Some(7.93),
+                                stability: Some(7.29),
+                                speed: Some(5.75),
+                                similarity_boost: Some(5.08),
+                                clone_strength: Some(6.94),
+                                gain_db: Some(8.83),
                                 pronunciation_dictionary_locators: Some(vec![]),
                                 ..Default::default()
                             }),
                             conversation: Some(ConversationConfigOverride {
                                 text_only: Some(true),
-                                max_duration_seconds: Some(3),
+                                max_duration_seconds: Some(2),
                                 ..Default::default()
                             }),
                             agent: Some(AgentConfigOverrideInput {
@@ -43467,7 +43736,7 @@ async fn main() {
         .export(
             "campaign_id",
             &CallsExportQueryRequest {
-                limit: Some(1),
+                limit: Some(5),
                 ..Default::default()
             },
             None,
@@ -43985,15 +44254,15 @@ async fn main() {
                             .language("language")
                             .model_family(TtsModelFamily::Turbo)
                             .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                            .stability(0.37)
-                            .speed(0.87)
-                            .similarity_boost(0.54)
-                            .clone_strength(0.56)
-                            .gain_db(-1.21)
+                            .stability(0.56)
+                            .speed(0.83)
+                            .similarity_boost(0.04)
+                            .clone_strength(0.3)
+                            .gain_db(-0.03)
                             .build()
                             .expect("Failed to build request"),
                     ]),
-                    expressive_mode: Some(false),
+                    expressive_mode: Some(true),
                     suggested_audio_tags: Some(vec![
                         SuggestedAudioTag::builder()
                             .tag("tag")
@@ -44006,8 +44275,8 @@ async fn main() {
                     stability: Some(0.5),
                     speed: Some(1_f64),
                     similarity_boost: Some(0.8),
-                    clone_strength: Some(0.8),
-                    gain_db: Some(-10.32),
+                    clone_strength: Some(0.82),
+                    gain_db: Some(-1.53),
                     text_normalisation_type: Some(TextNormalisationType::SystemPrompt),
                     pronunciation_dictionary_locators: Some(vec![
                         PydanticPronunciationDictionaryVersionLocator::builder()
@@ -44030,26 +44299,26 @@ async fn main() {
                 })
                 .turn(BaseTurnConfig {
                     turn_timeout: Some(7_f64),
-                    initial_wait_time: Some(2.4),
+                    initial_wait_time: Some(2.55),
                     silence_end_call_timeout: Some(-1_f64),
                     turn_eagerness: Some(TurnEagerness::Patient),
                     spelling_patience: Some(SpellingPatience::Auto),
                     speculative_turn: Some(true),
-                    retranscribe_on_turn_timeout: Some(true),
+                    retranscribe_on_turn_timeout: Some(false),
                     turn_model: Some(TurnModel::TurnV2),
                     interruption_ignore_terms: Some(vec!["interruption_ignore_terms".to_string()]),
                     interruption_ignore_term_languages: Some(vec![
                         "interruption_ignore_term_languages".to_string(),
                     ]),
-                    merge_with_default_ignore_terms: Some(false),
-                    transcribe_on_disabled_interruptions: Some(true),
+                    merge_with_default_ignore_terms: Some(true),
+                    transcribe_on_disabled_interruptions: Some(false),
                     ..Default::default()
                 })
                 .vad(VadConfig::default())
                 .conversation(ConversationConfigInput {
                     text_only: Some(true),
                     max_duration_seconds: Some(600),
-                    max_duration_warning_seconds: Some(7),
+                    max_duration_warning_seconds: Some(3),
                     client_events: Some(vec![ClientEvent::ConversationInitiationMetadata]),
                     file_input: Some(FileInputConfig {
                         enabled: Some(true),
@@ -44080,10 +44349,10 @@ async fn main() {
                     retention_days: Some(-1),
                     delete_transcript_and_pii: Some(true),
                     delete_audio: Some(false),
-                    apply_to_existing_conversations: Some(false),
-                    zero_retention_mode: Some(true),
+                    apply_to_existing_conversations: Some(true),
+                    zero_retention_mode: Some(false),
                     conversation_history_redaction: Some(ConversationHistoryRedactionConfig {
-                        enabled: Some(true),
+                        enabled: Some(false),
                         entities: Some(vec![ConfigEntityType::Name]),
                         excluded_data_collection_ids: Some(vec![
                             "excluded_data_collection_ids".to_string(),
@@ -44115,7 +44384,7 @@ async fn main() {
                     ..Default::default()
                 })
                 .auth(SpeechEngineAuthConfig {
-                    enable_auth: Some(false),
+                    enable_auth: Some(true),
                     ..Default::default()
                 })
                 .language("en")
@@ -44303,15 +44572,15 @@ async fn main() {
                             .language("language")
                             .model_family(TtsModelFamily::Turbo)
                             .optimize_streaming_latency(TtsOptimizeStreamingLatency::Num0)
-                            .stability(0.37)
-                            .speed(0.87)
-                            .similarity_boost(0.54)
-                            .clone_strength(0.56)
-                            .gain_db(-1.21)
+                            .stability(0.56)
+                            .speed(0.83)
+                            .similarity_boost(0.04)
+                            .clone_strength(0.3)
+                            .gain_db(-0.03)
                             .build()
                             .expect("Failed to build request"),
                     ]),
-                    expressive_mode: Some(false),
+                    expressive_mode: Some(true),
                     suggested_audio_tags: Some(vec![
                         SuggestedAudioTag::builder()
                             .tag("tag")
@@ -44324,8 +44593,8 @@ async fn main() {
                     stability: Some(0.5),
                     speed: Some(1_f64),
                     similarity_boost: Some(0.8),
-                    clone_strength: Some(0.8),
-                    gain_db: Some(-10.32),
+                    clone_strength: Some(0.82),
+                    gain_db: Some(-1.53),
                     text_normalisation_type: Some(TextNormalisationType::SystemPrompt),
                     pronunciation_dictionary_locators: Some(vec![
                         PydanticPronunciationDictionaryVersionLocator::builder()
@@ -44348,26 +44617,26 @@ async fn main() {
                 }),
                 turn: Some(BaseTurnConfig {
                     turn_timeout: Some(7_f64),
-                    initial_wait_time: Some(2.4),
+                    initial_wait_time: Some(2.55),
                     silence_end_call_timeout: Some(-1_f64),
                     turn_eagerness: Some(TurnEagerness::Patient),
                     spelling_patience: Some(SpellingPatience::Auto),
                     speculative_turn: Some(true),
-                    retranscribe_on_turn_timeout: Some(true),
+                    retranscribe_on_turn_timeout: Some(false),
                     turn_model: Some(TurnModel::TurnV2),
                     interruption_ignore_terms: Some(vec!["interruption_ignore_terms".to_string()]),
                     interruption_ignore_term_languages: Some(vec![
                         "interruption_ignore_term_languages".to_string(),
                     ]),
-                    merge_with_default_ignore_terms: Some(false),
-                    transcribe_on_disabled_interruptions: Some(true),
+                    merge_with_default_ignore_terms: Some(true),
+                    transcribe_on_disabled_interruptions: Some(false),
                     ..Default::default()
                 }),
                 vad: Some(VadConfig::default()),
                 conversation: Some(ConversationConfigInput {
                     text_only: Some(true),
                     max_duration_seconds: Some(600),
-                    max_duration_warning_seconds: Some(7),
+                    max_duration_warning_seconds: Some(3),
                     client_events: Some(vec![ClientEvent::ConversationInitiationMetadata]),
                     file_input: Some(FileInputConfig {
                         enabled: Some(true),
@@ -44398,10 +44667,10 @@ async fn main() {
                     retention_days: Some(-1),
                     delete_transcript_and_pii: Some(true),
                     delete_audio: Some(false),
-                    apply_to_existing_conversations: Some(false),
-                    zero_retention_mode: Some(true),
+                    apply_to_existing_conversations: Some(true),
+                    zero_retention_mode: Some(false),
                     conversation_history_redaction: Some(ConversationHistoryRedactionConfig {
-                        enabled: Some(true),
+                        enabled: Some(false),
                         entities: Some(vec![ConfigEntityType::Name]),
                         excluded_data_collection_ids: Some(vec![
                             "excluded_data_collection_ids".to_string(),
@@ -44433,11 +44702,11 @@ async fn main() {
                     ..Default::default()
                 }),
                 auth: Some(SpeechEngineAuthConfig {
-                    enable_auth: Some(false),
+                    enable_auth: Some(true),
                     ..Default::default()
                 }),
                 language: Some("language".to_string()),
-                cascade_timeout_seconds: Some(12.73),
+                cascade_timeout_seconds: Some(8.89),
                 tags: Some(vec!["tags".to_string()]),
                 overrides: Some(SpeechEngineConversationInitiationClientDataConfig {
                     first_message: Some(true),
@@ -45383,8 +45652,8 @@ async fn main() {
         .create_2(
             "agent_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             &ReceptionCreateProcedureRequest::builder()
-                .name(StrippedStr("sit dese".to_string()))
-                .trigger(StrippedStr("dolore Ut ".to_string()))
+                .name(StrippedStr("dolore".to_string()))
+                .trigger(StrippedStr("sint si".to_string()))
                 .body(
                     "1. Ask for the caller\'s name and order number.\n2. Look up the order and read back its status.",
                 )
@@ -45485,8 +45754,8 @@ async fn main() {
             "agent_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             "agtprc_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             &ReceptionUpdateProcedureRequest::builder()
-                .name(StrippedStr("exercitation ".to_string()))
-                .trigger(StrippedStr("utin Lorem nost".to_string()))
+                .name(StrippedStr("irure tem".to_string()))
+                .trigger(StrippedStr("laborum labori".to_string()))
                 .body(
                     "1. Ask for the caller\'s name and order number.\n2. Look up the order and read back its status.",
                 )
@@ -45852,7 +46121,7 @@ async fn main() {
             "agent_3701k3ttaq12ewp8b7qv5rfyszkz",
             &EraseUserMemoryRequestModel::builder()
                 .user_id("user_id")
-                .opt_out(false)
+                .opt_out(true)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -47223,7 +47492,7 @@ async fn main() {
                     TicketSlaPolicyTargetInput::builder()
                         .metric(SlaMetric::FirstResponse)
                         .priority(TicketPriority::Low)
-                        .duration_secs(1)
+                        .duration_secs(10)
                         .build()
                         .expect("Failed to build request"),
                 ])
@@ -47382,11 +47651,11 @@ async fn main() {
                     TicketSlaPolicyTargetInput::builder()
                         .metric(SlaMetric::FirstResponse)
                         .priority(TicketPriority::Low)
-                        .duration_secs(1)
+                        .duration_secs(10)
                         .build()
                         .expect("Failed to build request"),
                 ]),
-                archived: Some(true),
+                archived: Some(false),
                 ..Default::default()
             },
             None,
@@ -47949,7 +48218,7 @@ async fn main() {
                 subject: Some("subject".to_string()),
                 status: Some(TicketStatus::Open),
                 priority: Some(TicketPriority::Low),
-                deadline_at_unix_secs: Some(2),
+                deadline_at_unix_secs: Some(7),
                 tag_ids: Some(vec!["tag_ids".to_string()]),
                 assignee: Some(UpdateTicketRequestAssignee::AiAgent {
                     data: TicketAiAgentAssigneeRequest::builder()
@@ -48659,9 +48928,9 @@ async fn main() {
                                 eagerness: Some(Eagerness::Low),
                                 create_response: Some(true),
                                 interrupt_response: Some(true),
-                                threshold: Some(8.81),
-                                prefix_padding_ms: Some(0),
-                                silence_duration_ms: Some(6),
+                                threshold: Some(1.81),
+                                prefix_padding_ms: Some(4),
+                                silence_duration_ms: Some(3),
                                 turn_timeout: Some(-1_f64),
                                 ..Default::default()
                             }),
@@ -48683,14 +48952,14 @@ async fn main() {
                             .name("name")
                             .description("description")
                             .parameters(elevenlabs_rust_sdk::serde_json::json!({}))
-                            .response_timeout_secs(1)
+                            .response_timeout_secs(6)
                             .build()
                             .expect("Failed to build request"),
                     }]),
                     temperature: Some(0.7),
                     max_duration_seconds: Some(600),
                     include: Some(vec!["include".to_string()]),
-                    parallel_tool_calls: Some(false),
+                    parallel_tool_calls: Some(true),
                     reasoning: Some(elevenlabs_rust_sdk::serde_json::json!({})),
                     prompt: Some(elevenlabs_rust_sdk::serde_json::json!({})),
                     ..Default::default()
@@ -48698,7 +48967,7 @@ async fn main() {
                 expires_after: Some(
                     ExpiresAfter::builder()
                         .anchor(Anchor::CreatedAt)
-                        .seconds(10)
+                        .seconds(8)
                         .build()
                         .expect("Failed to build request"),
                 ),
@@ -48786,11 +49055,11 @@ async fn main() {
                 .tags(vec!["tags".to_string()])
                 .model_id(MusicModelId::MusicV1)
                 .add_sfx(false)
-                .separate_tracks(true)
-                .use_audio_as_reference(false)
+                .separate_tracks(false)
+                .use_audio_as_reference(true)
                 .finetune_id("finetune_id")
                 .finetune_strength(1_f64)
-                .sign_with_c_2_pa(true)
+                .sign_with_c_2_pa(false)
                 .build()
                 .expect("Failed to build request"),
             &VideoToMusicQueryRequest {
@@ -48902,15 +49171,15 @@ async fn main() {
                 enable_logging: Some(true),
                 body: Some(BodyComposeMusicV1MusicPost {
                     prompt: Some("prompt".to_string()),
-                    music_length_ms: Some(422079),
+                    music_length_ms: Some(100275),
                     model_id: Some(MusicModelId::MusicV1),
-                    seed: Some(491266343),
+                    seed: Some(1148712084),
                     force_instrumental: Some(false),
                     finetune_id: Some("finetune_id".to_string()),
                     finetune_strength: Some(1_f64),
                     respect_sections_durations: Some(true),
                     store_for_inpainting: Some(false),
-                    sign_with_c_2_pa: Some(true),
+                    sign_with_c_2_pa: Some(false),
                     ..Default::default()
                 }),
                 ..Default::default()
@@ -49021,13 +49290,13 @@ async fn main() {
                     prompt: Some("A prompt for music generation".to_string()),
                     music_length_ms: Some(10000),
                     model_id: Some(MusicModelId::MusicV1),
-                    seed: Some(648389966),
+                    seed: Some(1117123094),
                     force_instrumental: Some(true),
                     finetune_id: Some("finetune_id".to_string()),
                     finetune_strength: Some(1_f64),
                     respect_sections_durations: Some(true),
-                    store_for_inpainting: Some(false),
-                    with_timestamps: Some(false),
+                    store_for_inpainting: Some(true),
+                    with_timestamps: Some(true),
                     with_waveform_visual: Some(false),
                     sign_with_c_2_pa: Some(false),
                     ..Default::default()
@@ -49139,9 +49408,9 @@ async fn main() {
                 enable_logging: Some(true),
                 body: Some(BodyStreamComposedMusicWithADetailedResponseV1MusicDetailedStreamPost {
                     prompt: Some("prompt".to_string()),
-                    music_length_ms: Some(593444),
+                    music_length_ms: Some(78147),
                     model_id: Some(MusicModelId::MusicV1),
-                    seed: Some(1665978862),
+                    seed: Some(1419230353),
                     force_instrumental: Some(false),
                     finetune_id: Some("finetune_id".to_string()),
                     finetune_strength: Some(1_f64),
@@ -49260,13 +49529,13 @@ async fn main() {
                 enable_logging: Some(true),
                 body: Some(BodyStreamComposedMusicV1MusicStreamPost {
                     prompt: Some("prompt".to_string()),
-                    music_length_ms: Some(521002),
+                    music_length_ms: Some(199219),
                     model_id: Some(MusicModelId::MusicV1),
-                    seed: Some(349122400),
+                    seed: Some(1851137563),
                     force_instrumental: Some(false),
                     finetune_id: Some("finetune_id".to_string()),
                     finetune_strength: Some(1_f64),
-                    store_for_inpainting: Some(true),
+                    store_for_inpainting: Some(false),
                     ..Default::default()
                 }),
                 ..Default::default()
@@ -49567,7 +49836,7 @@ async fn main() {
                 .body(
                     BodyGenerateCompositionPlanV1MusicPlanPost::builder()
                         .prompt("prompt")
-                        .music_length_ms(193095)
+                        .music_length_ms(47182)
                         .model_id(MusicModelId::MusicV1)
                         .build()
                         .expect("Failed to build request"),
@@ -49799,7 +50068,7 @@ async fn main() {
         .finetunes
         .create(
             &BodyCreateMusicFinetuneV1MusicFinetunesPost::builder()
-                .name("id velit Lorem")
+                .name("ut ad")
                 .primary_genre("primary_genre")
                 .files(vec![vec![]])
                 .tags(vec!["tags".to_string()])
@@ -49954,7 +50223,7 @@ async fn main() {
         .update(
             "finetune_id",
             &UpdateMusicFinetuneRequestModel {
-                name: Some("sint nostrud sunt anim commodo".to_string()),
+                name: Some("autemollit in reprehenderit aliquip".to_string()),
                 tags: Some(vec!["tags".to_string()]),
                 primary_genre: Some("primary_genre".to_string()),
                 visibility: Some(BodyCreateMusicFinetuneV1MusicFinetunesPostVisibility::Private),
@@ -50116,7 +50385,7 @@ async fn main() {
         .list(
             &OrdersListQueryRequest {
                 page_size: Some(20),
-                offset: Some(5),
+                offset: Some(2),
                 status: Some(vec![OrderState::Open]),
                 start_date: Some("2023-07-20T21:03:51.582Z".to_string()),
                 end_date: Some("2023-07-20T21:03:51.582Z".to_string()),
@@ -50316,7 +50585,7 @@ async fn main() {
     client
         .orders
         .get(
-            &OrderId("prodorder_7w0takk14ey46ea22h7agqqmq0".to_string()),
+            &OrderId("prodorder_30g94hprtlwlnemnuiip38fw6o".to_string()),
             None,
         )
         .await;
@@ -50392,7 +50661,7 @@ async fn main() {
     client
         .orders
         .update(
-            &OrderId("prodorder_nuplz2mxa8iaw59m9abnacd1yj".to_string()),
+            &OrderId("prodorder_hren6kh2cozmla7zbrytxvspw0".to_string()),
             &BodyUpdateOrderV1ProductionsOrdersOrderIdPatch::builder()
                 .request(
                     UpdateOrderRequest::builder()
@@ -50485,7 +50754,7 @@ async fn main() {
     client
         .orders
         .submit(
-            &OrderId("prodorder_zu0qechp7q8apf4tz9uai2rdk1".to_string()),
+            &OrderId("prodorder_kfliya7i8264ur21d241nromcb".to_string()),
             None,
         )
         .await;
@@ -50562,7 +50831,7 @@ async fn main() {
     client
         .media
         .register(
-            &OrderId("prodorder_vg5xlm727mbbxwjo9h420zonqx".to_string()),
+            &OrderId("prodorder_aouovm1tk2ia6vh8jlaex67t60".to_string()),
             &BodyRegisterMediaV1ProductionsOrdersOrderIdMediaPost::builder()
                 .declared_language("declared_language")
                 .media(vec![])
@@ -50654,8 +50923,8 @@ async fn main() {
     client
         .media
         .get(
-            &OrderId("prodorder_dh7g4qha3j4sfqyd93pceng4xt".to_string()),
-            &MediaId("prodmedia_egvw2g8mbcluxwmxxkxpu9nsh2".to_string()),
+            &OrderId("prodorder_7mw9axjnzx94trynt2tmoo3iua".to_string()),
+            &MediaId("prodmedia_vgcda22az733zm9ev09qlameu8".to_string()),
             None,
         )
         .await;
@@ -50740,18 +51009,18 @@ async fn main() {
     client
         .items
         .upsert(
-            &OrderId("prodorder_0zaouovm1tk2ia6vh8jlaex67t".to_string()),
+            &OrderId("prodorder_u0qechp7q8apf4tz9uai2rdk14".to_string()),
             &BodyUpsertOrderItemV1ProductionsOrdersOrderIdItemsPost::builder()
                 .request(
                     UpsertOrderItemRequest::builder()
                         .item(OrderItemRequestInput::Dub {
                             data: DubOrderItemRequest::builder()
                                 .media_id(MediaId(
-                                    "prodmedia_j249pxq0junwpjgaaouzwjdn1d".to_string(),
+                                    "prodmedia_20zonqxj8zubn7rexrwpqq6wvf".to_string(),
                                 ))
                                 .source_language("source_language")
                                 .destination_languages(vec!["destination_languages".to_string()])
-                                .include_captions(false)
+                                .include_captions(true)
                                 .include_source_captions(true)
                                 .instructions("instructions")
                                 .captions_sdh(false)
@@ -50846,8 +51115,8 @@ async fn main() {
     client
         .items
         .remove(
-            &OrderId("prodorder_a9vgcda22az733zm9ev09qlame".to_string()),
-            &ItemId("proditem_8iq1qrkhhppc0ii46w5xgt15ru".to_string()),
+            &OrderId("prodorder_7mx174ittp321rpaf06haiuchf".to_string()),
+            &ItemId("proditem_q7kjg3drgwktxzap6tq1b0ew3a".to_string()),
             None,
         )
         .await;
@@ -50932,7 +51201,7 @@ async fn main() {
     client
         .deliverables
         .list(
-            &OrderId("prodorder_euemfwcv9ue6tl9bo97m1huh7f".to_string()),
+            &OrderId("prodorder_x2dgcj76lv79z9vg2fyk7ea1rn".to_string()),
             None,
         )
         .await;
@@ -52271,7 +52540,7 @@ async fn main() {
                             .expect("Failed to build request"),
                     }])
                     .aspect_ratio(BytedanceSeedream5LiteRequestAspectRatio::Auto)
-                    .seed(1)
+                    .seed(2)
                     .resolution(BytedanceSeedream5LiteRequestResolution::Num2K)
                     .build()
                     .expect("Failed to build request"),
@@ -53316,14 +53585,14 @@ async fn main() {
             &ReceptionCreateAssetRequest::builder()
                 .groups(vec![
                     ReceptionGroupMembership::builder()
-                        .label(StrippedStr("veniam nostru".to_string()))
-                        .rank(10)
+                        .label(StrippedStr("elit Exc".to_string()))
+                        .rank(8)
                         .build()
                         .expect("Failed to build request"),
                 ])
-                .ungrouped_rank(8)
-                .name(StrippedStr("dolor oc".to_string()))
-                .description(StrippedStr("quis nisi".to_string()))
+                .ungrouped_rank(2)
+                .name(StrippedStr("consequ".to_string()))
+                .description(StrippedStr("nulla".to_string()))
                 .is_active(true)
                 .available_hours(WorkingHours {
                     hours: Some(HashMap::from([(
@@ -53331,7 +53600,7 @@ async fn main() {
                         vec![
                             TimeRangeModel::builder()
                                 .start_hour(9)
-                                .start_minute(6)
+                                .start_minute(2)
                                 .end_hour(17)
                                 .end_minute(30)
                                 .build()
@@ -53343,7 +53612,7 @@ async fn main() {
                 })
                 .photo_url("https://male-coal.com/")
                 .location_id("location_id")
-                .customer_facing_name(StrippedStr("irure".to_string()))
+                .customer_facing_name(StrippedStr("proid".to_string()))
                 .build()
                 .expect("Failed to build request"),
             "xi-workspace-id".to_string(),
@@ -53519,14 +53788,14 @@ async fn main() {
             &ReceptionUpdateAssetRequestPatch {
                 groups: Some(vec![
                     ReceptionGroupMembership::builder()
-                        .label(StrippedStr("veniam nostru".to_string()))
-                        .rank(10)
+                        .label(StrippedStr("elit Exc".to_string()))
+                        .rank(8)
                         .build()
                         .expect("Failed to build request"),
                 ]),
-                ungrouped_rank: Some(8),
-                name: Some(StrippedStr("fugiat".to_string())),
-                description: Some(StrippedStr("incididunt ".to_string())),
+                ungrouped_rank: Some(0),
+                name: Some(StrippedStr("ipsum ".to_string())),
+                description: Some(StrippedStr("dolore ea".to_string())),
                 is_active: Some(true),
                 available_hours: Some(WorkingHours {
                     hours: Some(HashMap::from([(
@@ -53534,7 +53803,7 @@ async fn main() {
                         vec![
                             TimeRangeModel::builder()
                                 .start_hour(9)
-                                .start_minute(6)
+                                .start_minute(2)
                                 .end_hour(17)
                                 .end_minute(30)
                                 .build()
@@ -53546,7 +53815,7 @@ async fn main() {
                 }),
                 photo_url: Some("https://male-coal.com/".to_string()),
                 location_id: Some("location_id".to_string()),
-                customer_facing_name: Some(StrippedStr("tempor".to_string())),
+                customer_facing_name: Some(StrippedStr("nisi amet ex".to_string())),
                 ..Default::default()
             },
             "xi-workspace-id".to_string(),
@@ -53728,8 +53997,8 @@ async fn main() {
         .usage
         .get_usage_by_product_over_time(
             &BodyGetWorkspaceUsageV1WorkspaceAnalyticsQueryUsageByProductOverTimePost::builder()
-                .start_time(4319221333456673.5)
-                .end_time(6342639232011328)
+                .start_time(7532779763136120)
+                .end_time(3462364932079911.5)
                 .interval_seconds(60)
                 .group_by(vec![
                     BodyGetWorkspaceUsageV1WorkspaceAnalyticsQueryUsageByProductOverTimePostGroupByItem::ProductType,
@@ -53821,9 +54090,9 @@ async fn main() {
         .usage
         .get_usage(
             &BodyGetWorkspaceCostUsageV1WorkspaceAnalyticsUsagePost::builder()
-                .start_time(4497975893533429)
-                .end_time(3731472312895348)
-                .interval_seconds(3570843174537600)
+                .start_time(332828940067970)
+                .end_time(8928995601728850)
+                .interval_seconds(8378926462483200)
                 .group_by(vec![
                     BodyGetWorkspaceCostUsageV1WorkspaceAnalyticsUsagePostGroupByItem::Model,
                 ])
@@ -53915,8 +54184,8 @@ async fn main() {
         .usage
         .list(
             &UsageListQueryRequest::builder()
-                .start_unix(9)
-                .end_unix(3)
+                .start_unix(5)
+                .end_unix(2)
                 .cursor("cursor")
                 .page_size(50)
                 .build()
@@ -54030,8 +54299,8 @@ async fn main() {
         .get(
             "3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93",
             &UsageGetQueryRequest::builder()
-                .start_unix(0)
-                .end_unix(7)
+                .start_unix(1)
+                .end_unix(2)
                 .build()
                 .expect("Failed to build request"),
             None,
@@ -54135,8 +54404,8 @@ async fn main() {
         .requests
         .get(
             Some(&BodyListApiRequestsV1WorkspaceAnalyticsRequestsPost {
-                start_time: Some(3094311930754967),
-                end_time: Some(4271749642721145),
+                start_time: Some(4765572049818466),
+                end_time: Some(8409659876076810),
                 limit: Some(100),
                 sort: Some(BodyListApiRequestsV1WorkspaceAnalyticsRequestsPostSort::Asc),
                 filters: Some(vec![
@@ -54354,9 +54623,9 @@ async fn main() {
                 .intake_questions(vec![
                     ReceptionIntakeQuestion::builder()
                         .id("intakeq_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                        .label(StrippedStr("ex aute culpa".to_string()))
+                        .label(StrippedStr("Excepteu".to_string()))
                         .kind(IntakeQuestionKind::Text)
-                        .options(vec![StrippedStr("reprehend".to_string())])
+                        .options(vec![StrippedStr("enim comm".to_string())])
                         .required(true)
                         .is_active(true)
                         .build()
@@ -54364,19 +54633,19 @@ async fn main() {
                 ])
                 .groups(vec![
                     ReceptionGroupMembership::builder()
-                        .label(StrippedStr("veniam nostru".to_string()))
-                        .rank(10)
+                        .label(StrippedStr("elit Exc".to_string()))
+                        .rank(8)
                         .build()
                         .expect("Failed to build request"),
                 ])
-                .ungrouped_rank(9)
-                .name(StrippedStr("irure aute".to_string()))
-                .description(StrippedStr("est in vo".to_string()))
+                .ungrouped_rank(4)
+                .name(StrippedStr("ullamco".to_string()))
+                .description(StrippedStr("veniam offici".to_string()))
                 .variants(vec![
                     ReceptionServiceVariant::builder()
                         .id("variant_4801jx8k3m5n7p9q2r4s6t8v0w2y")
                         .duration_minutes(60)
-                        .price(0.93)
+                        .price(3.48)
                         .is_active(true)
                         .build()
                         .expect("Failed to build request"),
@@ -54387,15 +54656,15 @@ async fn main() {
                 .add_ons(vec![
                     ReceptionAddOn::builder()
                         .id("addon_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                        .name(StrippedStr("occaecat ea a".to_string()))
-                        .description(StrippedStr("eu ea te".to_string()))
+                        .name(StrippedStr("dolore ut".to_string()))
+                        .description(StrippedStr("irure dolore a".to_string()))
                         .add_duration_minutes(10)
                         .add_price(5_f64)
                         .build()
                         .expect("Failed to build request"),
                 ])
-                .max_participants(30)
-                .capacity(0)
+                .max_participants(192)
+                .capacity(5)
                 .is_active(true)
                 .any_staff_member(true)
                 .staff_ids(vec!["staff_ids".to_string()])
@@ -54409,12 +54678,12 @@ async fn main() {
                 .promotions(vec![
                     ReceptionServicePromotion::builder()
                         .id("promo_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                        .name(StrippedStr("labor".to_string()))
+                        .name(StrippedStr("anim aute ul".to_string()))
                         .target(PromotionTarget::Service)
                         .variant_id("variant_id")
                         .add_on_id("add_on_id")
                         .promotional_price(35_f64)
-                        .days_of_week(vec![5])
+                        .days_of_week(vec![0])
                         .start_date(NaiveDate::parse_from_str("2023-01-15", "%Y-%m-%d").unwrap())
                         .end_date(NaiveDate::parse_from_str("2023-01-15", "%Y-%m-%d").unwrap())
                         .is_active(true)
@@ -54598,9 +54867,9 @@ async fn main() {
                 intake_questions: Some(vec![
                     ReceptionIntakeQuestion::builder()
                         .id("intakeq_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                        .label(StrippedStr("ex aute culpa".to_string()))
+                        .label(StrippedStr("Excepteu".to_string()))
                         .kind(IntakeQuestionKind::Text)
-                        .options(vec![StrippedStr("reprehend".to_string())])
+                        .options(vec![StrippedStr("enim comm".to_string())])
                         .required(true)
                         .is_active(true)
                         .build()
@@ -54608,19 +54877,19 @@ async fn main() {
                 ]),
                 groups: Some(vec![
                     ReceptionGroupMembership::builder()
-                        .label(StrippedStr("veniam nostru".to_string()))
-                        .rank(10)
+                        .label(StrippedStr("elit Exc".to_string()))
+                        .rank(8)
                         .build()
                         .expect("Failed to build request"),
                 ]),
-                ungrouped_rank: Some(0),
-                name: Some(StrippedStr("ullamco elit n".to_string())),
-                description: Some(StrippedStr("dolor nisi".to_string())),
+                ungrouped_rank: Some(7),
+                name: Some(StrippedStr("culpa a".to_string())),
+                description: Some(StrippedStr("adipisicing".to_string())),
                 variants: Some(vec![
                     ReceptionServiceVariant::builder()
                         .id("variant_4801jx8k3m5n7p9q2r4s6t8v0w2y")
                         .duration_minutes(60)
-                        .price(0.93)
+                        .price(3.48)
                         .is_active(true)
                         .build()
                         .expect("Failed to build request"),
@@ -54631,42 +54900,42 @@ async fn main() {
                 add_ons: Some(vec![
                     ReceptionAddOn::builder()
                         .id("addon_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                        .name(StrippedStr("occaecat ea a".to_string()))
-                        .description(StrippedStr("eu ea te".to_string()))
+                        .name(StrippedStr("dolore ut".to_string()))
+                        .description(StrippedStr("irure dolore a".to_string()))
                         .add_duration_minutes(10)
                         .add_price(5_f64)
                         .build()
                         .expect("Failed to build request"),
                 ]),
-                max_participants: Some(42),
-                capacity: Some(10),
+                max_participants: Some(22),
+                capacity: Some(6),
                 is_active: Some(true),
-                any_staff_member: Some(false),
+                any_staff_member: Some(true),
                 staff_ids: Some(vec!["staff_ids".to_string()]),
                 asset_ids: Some(vec!["asset_ids".to_string()]),
                 advance_booking_minutes: Some(10080),
                 location_ids: Some(vec!["location_ids".to_string()]),
-                display_on_booking_page: Some(false),
+                display_on_booking_page: Some(true),
                 travel_minutes: Some(15),
                 travel_before: Some(true),
-                travel_after: Some(false),
+                travel_after: Some(true),
                 promotions: Some(vec![
                     ReceptionServicePromotion::builder()
                         .id("promo_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                        .name(StrippedStr("labor".to_string()))
+                        .name(StrippedStr("anim aute ul".to_string()))
                         .target(PromotionTarget::Service)
                         .variant_id("variant_id")
                         .add_on_id("add_on_id")
                         .promotional_price(35_f64)
-                        .days_of_week(vec![5])
+                        .days_of_week(vec![0])
                         .start_date(NaiveDate::parse_from_str("2023-01-15", "%Y-%m-%d").unwrap())
                         .end_date(NaiveDate::parse_from_str("2023-01-15", "%Y-%m-%d").unwrap())
                         .is_active(true)
                         .build()
                         .expect("Failed to build request"),
                 ]),
-                duration_minutes: Some(36295),
-                price: Some(1.33),
+                duration_minutes: Some(3502),
+                price: Some(9.53),
                 ..Default::default()
             },
             "xi-workspace-id".to_string(),
@@ -54854,9 +55123,9 @@ async fn main() {
                     intake_questions: Some(vec![
                         ReceptionIntakeQuestion::builder()
                             .id("intakeq_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                            .label(StrippedStr("ex aute culpa".to_string()))
+                            .label(StrippedStr("Excepteu".to_string()))
                             .kind(IntakeQuestionKind::Text)
-                            .options(vec![StrippedStr("reprehend".to_string())])
+                            .options(vec![StrippedStr("enim comm".to_string())])
                             .required(true)
                             .is_active(true)
                             .build()
@@ -54864,19 +55133,19 @@ async fn main() {
                     ]),
                     groups: Some(vec![
                         ReceptionGroupMembership::builder()
-                            .label(StrippedStr("veniam nostru".to_string()))
-                            .rank(10)
+                            .label(StrippedStr("elit Exc".to_string()))
+                            .rank(8)
                             .build()
                             .expect("Failed to build request"),
                     ]),
-                    ungrouped_rank: Some(6),
-                    name: Some(StrippedStr("dolor".to_string())),
-                    description: Some(StrippedStr("aliquip".to_string())),
+                    ungrouped_rank: Some(4),
+                    name: Some(StrippedStr("irure e".to_string())),
+                    description: Some(StrippedStr("eiusmod".to_string())),
                     variants: Some(vec![
                         ReceptionServiceVariant::builder()
                             .id("variant_4801jx8k3m5n7p9q2r4s6t8v0w2y")
                             .duration_minutes(60)
-                            .price(0.93)
+                            .price(3.48)
                             .is_active(true)
                             .build()
                             .expect("Failed to build request"),
@@ -54887,34 +55156,34 @@ async fn main() {
                     add_ons: Some(vec![
                         ReceptionAddOn::builder()
                             .id("addon_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                            .name(StrippedStr("occaecat ea a".to_string()))
-                            .description(StrippedStr("eu ea te".to_string()))
+                            .name(StrippedStr("dolore ut".to_string()))
+                            .description(StrippedStr("irure dolore a".to_string()))
                             .add_duration_minutes(10)
                             .add_price(5_f64)
                             .build()
                             .expect("Failed to build request"),
                     ]),
-                    max_participants: Some(65),
-                    capacity: Some(4),
+                    max_participants: Some(136),
+                    capacity: Some(6),
                     is_active: Some(true),
-                    any_staff_member: Some(true),
+                    any_staff_member: Some(false),
                     staff_ids: Some(vec!["staff_ids".to_string()]),
                     asset_ids: Some(vec!["asset_ids".to_string()]),
                     advance_booking_minutes: Some(10080),
                     location_ids: Some(vec!["location_ids".to_string()]),
                     display_on_booking_page: Some(false),
                     travel_minutes: Some(15),
-                    travel_before: Some(true),
-                    travel_after: Some(true),
+                    travel_before: Some(false),
+                    travel_after: Some(false),
                     promotions: Some(vec![
                         ReceptionServicePromotion::builder()
                             .id("promo_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                            .name(StrippedStr("labor".to_string()))
+                            .name(StrippedStr("anim aute ul".to_string()))
                             .target(PromotionTarget::Service)
                             .variant_id("variant_id")
                             .add_on_id("add_on_id")
                             .promotional_price(35_f64)
-                            .days_of_week(vec![5])
+                            .days_of_week(vec![0])
                             .start_date(
                                 NaiveDate::parse_from_str("2023-01-15", "%Y-%m-%d").unwrap(),
                             )
@@ -54923,8 +55192,8 @@ async fn main() {
                             .build()
                             .expect("Failed to build request"),
                     ]),
-                    duration_minutes: Some(33351),
-                    price: Some(1.49),
+                    duration_minutes: Some(31704),
+                    price: Some(3.69),
                     ..Default::default()
                 })
                 .build()
@@ -55040,7 +55309,7 @@ async fn main() {
         .list(
             &ProductsListQueryRequest {
                 group: Some("group".to_string()),
-                is_active: Some(false),
+                is_active: Some(true),
                 ..Default::default()
             },
             "xi-workspace-id".to_string(),
@@ -55148,9 +55417,9 @@ async fn main() {
                 .intake_questions(vec![
                     ReceptionIntakeQuestion::builder()
                         .id("intakeq_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                        .label(StrippedStr("ex aute culpa".to_string()))
+                        .label(StrippedStr("Excepteu".to_string()))
                         .kind(IntakeQuestionKind::Text)
-                        .options(vec![StrippedStr("reprehend".to_string())])
+                        .options(vec![StrippedStr("enim comm".to_string())])
                         .required(true)
                         .is_active(true)
                         .build()
@@ -55158,20 +55427,20 @@ async fn main() {
                 ])
                 .groups(vec![
                     ReceptionGroupMembership::builder()
-                        .label(StrippedStr("veniam nostru".to_string()))
-                        .rank(10)
+                        .label(StrippedStr("elit Exc".to_string()))
+                        .rank(8)
                         .build()
                         .expect("Failed to build request"),
                 ])
-                .ungrouped_rank(3)
-                .name(StrippedStr("laborum".to_string()))
-                .description(StrippedStr("est la".to_string()))
-                .price(5.36)
+                .ungrouped_rank(4)
+                .name(StrippedStr("quispr".to_string()))
+                .description(StrippedStr("commodo magna".to_string()))
+                .price(8.33)
                 .is_active(true)
                 .orderable(true)
                 .allowed_fulfillment_types(vec![OrderFulfillmentType::Pickup])
                 .location_ids(vec!["location_ids".to_string()])
-                .track_quantity(false)
+                .track_quantity(true)
                 .build()
                 .expect("Failed to build request"),
             "xi-workspace-id".to_string(),
@@ -55349,9 +55618,9 @@ async fn main() {
                 intake_questions: Some(vec![
                     ReceptionIntakeQuestion::builder()
                         .id("intakeq_4801jx8k3m5n7p9q2r4s6t8v0w2y")
-                        .label(StrippedStr("ex aute culpa".to_string()))
+                        .label(StrippedStr("Excepteu".to_string()))
                         .kind(IntakeQuestionKind::Text)
-                        .options(vec![StrippedStr("reprehend".to_string())])
+                        .options(vec![StrippedStr("enim comm".to_string())])
                         .required(true)
                         .is_active(true)
                         .build()
@@ -55359,16 +55628,16 @@ async fn main() {
                 ]),
                 groups: Some(vec![
                     ReceptionGroupMembership::builder()
-                        .label(StrippedStr("veniam nostru".to_string()))
-                        .rank(10)
+                        .label(StrippedStr("elit Exc".to_string()))
+                        .rank(8)
                         .build()
                         .expect("Failed to build request"),
                 ]),
-                ungrouped_rank: Some(0),
-                name: Some(StrippedStr("qui ess".to_string())),
-                description: Some(StrippedStr("consectetur m".to_string())),
-                price: Some(0.2),
-                is_active: Some(true),
+                ungrouped_rank: Some(7),
+                name: Some(StrippedStr("nostrud".to_string())),
+                description: Some(StrippedStr("est labo".to_string())),
+                price: Some(5.07),
+                is_active: Some(false),
                 orderable: Some(false),
                 allowed_fulfillment_types: Some(vec![OrderFulfillmentType::Pickup]),
                 location_ids: Some(vec!["location_ids".to_string()]),
@@ -55824,18 +56093,18 @@ async fn main() {
             &ReceptionCreateStaffRequest::builder()
                 .groups(vec![
                     ReceptionGroupMembership::builder()
-                        .label(StrippedStr("veniam nostru".to_string()))
-                        .rank(10)
+                        .label(StrippedStr("elit Exc".to_string()))
+                        .rank(8)
                         .build()
                         .expect("Failed to build request"),
                 ])
-                .ungrouped_rank(6)
-                .name(StrippedStr("aliqua molli".to_string()))
-                .description(StrippedStr("laboris v".to_string()))
+                .ungrouped_rank(7)
+                .name(StrippedStr("non ut do".to_string()))
+                .description(StrippedStr("incididunt ve".to_string()))
                 .is_active(true)
                 .email("jane@example.com")
-                .phone(PhoneNumberOptional("est quis elit".to_string()))
-                .sms_notifications_opted_in(true)
+                .phone(PhoneNumberOptional("eiusmod".to_string()))
+                .sms_notifications_opted_in(false)
                 .photo_url("https://male-coal.com/")
                 .location_id("location_id")
                 .working_hours(WorkingHours {
@@ -55844,7 +56113,7 @@ async fn main() {
                         vec![
                             TimeRangeModel::builder()
                                 .start_hour(9)
-                                .start_minute(6)
+                                .start_minute(2)
                                 .end_hour(17)
                                 .end_minute(30)
                                 .build()
@@ -55855,7 +56124,7 @@ async fn main() {
                     ..Default::default()
                 })
                 .display_on_booking_page(true)
-                .customer_facing_name(StrippedStr("estexercitati".to_string()))
+                .customer_facing_name(StrippedStr("anim ".to_string()))
                 .build()
                 .expect("Failed to build request"),
             "xi-workspace-id".to_string(),
@@ -56031,17 +56300,17 @@ async fn main() {
             &ReceptionUpdateStaffRequestPatch {
                 groups: Some(vec![
                     ReceptionGroupMembership::builder()
-                        .label(StrippedStr("veniam nostru".to_string()))
-                        .rank(10)
+                        .label(StrippedStr("elit Exc".to_string()))
+                        .rank(8)
                         .build()
                         .expect("Failed to build request"),
                 ]),
-                ungrouped_rank: Some(7),
-                name: Some(StrippedStr("culpa esse".to_string())),
-                description: Some(StrippedStr("culpa ".to_string())),
+                ungrouped_rank: Some(9),
+                name: Some(StrippedStr("Lorem ".to_string())),
+                description: Some(StrippedStr("sint consec".to_string())),
                 is_active: Some(true),
                 email: Some("jane@example.com".to_string()),
-                phone: Some(PhoneNumberOptional("labore veniam ".to_string())),
+                phone: Some(PhoneNumberOptional("et ess".to_string())),
                 sms_notifications_opted_in: Some(false),
                 photo_url: Some("https://male-coal.com/".to_string()),
                 location_id: Some("location_id".to_string()),
@@ -56051,7 +56320,7 @@ async fn main() {
                         vec![
                             TimeRangeModel::builder()
                                 .start_hour(9)
-                                .start_minute(6)
+                                .start_minute(2)
                                 .end_hour(17)
                                 .end_minute(30)
                                 .build()
@@ -56061,8 +56330,8 @@ async fn main() {
                     timezone: Some("timezone".to_string()),
                     ..Default::default()
                 }),
-                display_on_booking_page: Some(false),
-                customer_facing_name: Some(StrippedStr("anim ipsum su".to_string())),
+                display_on_booking_page: Some(true),
+                customer_facing_name: Some(StrippedStr("reprehenderit".to_string())),
                 ..Default::default()
             },
             "xi-workspace-id".to_string(),
@@ -56319,27 +56588,27 @@ async fn main() {
             "agent_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             &ReceptionUpdateCustomerFacingAgentRequest {
                 config: Some(ReceptionCustomerFacingConfigPatch {
-                    additional_instructions: Some(StrippedStr("nonexerci".to_string())),
-                    tone_traits: Some(vec![StrippedStr("aute dolor".to_string())]),
-                    details_to_collect: Some(vec![StrippedStr("magna".to_string())]),
+                    additional_instructions: Some(StrippedStr("commodo".to_string())),
+                    tone_traits: Some(vec![StrippedStr("ea ut".to_string())]),
+                    details_to_collect: Some(vec![StrippedStr("irure ".to_string())]),
                     llm: Some(Llm::Gpt4OMini),
                     reasoning_effort: Some(LlmReasoningEffort::None),
                     disable_rag: Some(true),
                     background_voice_detection: Some(false),
                     turn_eagerness: Some(ReceptionTurnEagerness::Patient),
                     voice_id: Some("21m00Tcm4TlvDq8ikWAM".to_string()),
-                    language: Some(SupportedLang("aute ".to_string())),
-                    additional_languages: Some(vec![SupportedLang("veniam ".to_string())]),
+                    language: Some(SupportedLang("ullamco Ut fugi".to_string())),
+                    additional_languages: Some(vec![SupportedLang("fugiat".to_string())]),
                     first_message: Some(
                         "Hi, thanks for calling Bloom Salon! How can I help you today?".to_string(),
                     ),
                     first_message_mode: Some(FirstMessageMode::Interruptible),
                     enable_end_call_tool: Some(true),
-                    enable_skip_turn_tool: Some(false),
-                    enable_play_keypad_touch_tone_tool: Some(true),
-                    hide_caller_number_on_transfers: Some(true),
-                    record_after_transfers: Some(true),
-                    enable_secure_mode: Some(true),
+                    enable_skip_turn_tool: Some(true),
+                    enable_play_keypad_touch_tone_tool: Some(false),
+                    hide_caller_number_on_transfers: Some(false),
+                    record_after_transfers: Some(false),
+                    enable_secure_mode: Some(false),
                     enable_spam_protection: Some(true),
                     ..Default::default()
                 }),
@@ -56538,10 +56807,10 @@ async fn main() {
         .create(
             "agent_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             &ReceptionCreateTransferRuleRequest::builder()
-                .label(StrippedStr("ad qui".to_string()))
-                .phone_number(PhoneNumber("in la".to_string()))
-                .condition(StrippedStr("ipsum in ali".to_string()))
-                .post_dial_digits("053903")
+                .label(StrippedStr("dolore ea ".to_string()))
+                .phone_number(PhoneNumber("laboris ".to_string()))
+                .condition(StrippedStr("in qui".to_string()))
+                .post_dial_digits("02009#327")
                 .build()
                 .expect("Failed to build request"),
             "xi-workspace-id".to_string(),
@@ -56639,10 +56908,10 @@ async fn main() {
             "agent_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             "transferrule_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             &ReceptionUpdateTransferRuleRequest::builder()
-                .label(StrippedStr("esseq".to_string()))
-                .phone_number(PhoneNumber("volupta".to_string()))
-                .condition(StrippedStr("elit u".to_string()))
-                .post_dial_digits("**4")
+                .label(StrippedStr("pariatur".to_string()))
+                .phone_number(PhoneNumber("sunt dolo".to_string()))
+                .condition(StrippedStr("officia dolore".to_string()))
+                .post_dial_digits("651096W707")
                 .build()
                 .expect("Failed to build request"),
             "xi-workspace-id".to_string(),
@@ -56916,8 +57185,8 @@ async fn main() {
             &ReceptionSetPronunciationRulesRequest::builder()
                 .rules(vec![
                     ReceptionPronunciationRule::builder()
-                        .word(StrippedStr("eu mollit".to_string()))
-                        .pronunciation(StrippedStr("dolor".to_string()))
+                        .word(StrippedStr("non d".to_string()))
+                        .pronunciation(StrippedStr("in fugiat ".to_string()))
                         .build()
                         .expect("Failed to build request"),
                 ])
@@ -57009,8 +57278,8 @@ async fn main() {
         .holidays
         .list(
             &HolidaysListQueryRequest {
-                start_unix: Some(5),
-                end_unix: Some(8),
+                start_unix: Some(2),
+                end_unix: Some(4),
                 time_off_type: Some(TimeOffType::Staff),
                 resource_id: Some("resource_id".to_string()),
                 location_id: Some("location_id".to_string()),
@@ -57162,7 +57431,7 @@ async fn main() {
                 .override_hours(vec![
                     TimeRangeModel::builder()
                         .start_hour(9)
-                        .start_minute(6)
+                        .start_minute(2)
                         .end_hour(17)
                         .end_minute(30)
                         .build()
@@ -57366,7 +57635,7 @@ async fn main() {
                 override_hours: Some(vec![
                     TimeRangeModel::builder()
                         .start_hour(9)
-                        .start_minute(6)
+                        .start_minute(2)
                         .end_hour(17)
                         .end_minute(30)
                         .build()
@@ -57627,16 +57896,16 @@ async fn main() {
         .locations
         .create(
             &ReceptionLocationRequest::builder()
-                .name(StrippedStr("laboris".to_string()))
-                .address(StrippedStr("laboris veni".to_string()))
-                .notes(StrippedStr("proid".to_string()))
+                .name(StrippedStr("sit dol".to_string()))
+                .address(StrippedStr("anim a".to_string()))
+                .notes(StrippedStr("aliqua".to_string()))
                 .operating_hours(WorkingHours {
                     hours: Some(HashMap::from([(
                         "key".to_string(),
                         vec![
                             TimeRangeModel::builder()
                                 .start_hour(9)
-                                .start_minute(6)
+                                .start_minute(2)
                                 .end_hour(17)
                                 .end_minute(30)
                                 .build()
@@ -57646,7 +57915,7 @@ async fn main() {
                     timezone: Some("timezone".to_string()),
                     ..Default::default()
                 })
-                .customer_facing_name(StrippedStr("minim dolor".to_string()))
+                .customer_facing_name(StrippedStr("ullamco conse".to_string()))
                 .max_concurrent_appointments(3)
                 .is_active(true)
                 .build()
@@ -57822,16 +58091,16 @@ async fn main() {
         .update(
             "location_4801jx8k3m5n7p9q2r4s6t8v0w2y",
             &ReceptionLocationRequestPatch {
-                name: Some(StrippedStr("ipsum".to_string())),
-                address: Some(StrippedStr("consequat".to_string())),
-                notes: Some(StrippedStr("ex in".to_string())),
+                name: Some(StrippedStr("sunt ".to_string())),
+                address: Some(StrippedStr("essein nisi i".to_string())),
+                notes: Some(StrippedStr("nostrud ve".to_string())),
                 operating_hours: Some(WorkingHours {
                     hours: Some(HashMap::from([(
                         "key".to_string(),
                         vec![
                             TimeRangeModel::builder()
                                 .start_hour(9)
-                                .start_minute(6)
+                                .start_minute(2)
                                 .end_hour(17)
                                 .end_minute(30)
                                 .build()
@@ -57841,7 +58110,7 @@ async fn main() {
                     timezone: Some("timezone".to_string()),
                     ..Default::default()
                 }),
-                customer_facing_name: Some(StrippedStr("utad quis".to_string())),
+                customer_facing_name: Some(StrippedStr("minim".to_string())),
                 max_concurrent_appointments: Some(3),
                 is_active: Some(true),
                 ..Default::default()
@@ -58110,7 +58379,7 @@ async fn main() {
                         vec![
                             TimeRangeModel::builder()
                                 .start_hour(9)
-                                .start_minute(6)
+                                .start_minute(2)
                                 .end_hour(17)
                                 .end_minute(30)
                                 .build()
@@ -58541,7 +58810,7 @@ async fn main() {
         .add_url(
             &AddUrlRequest::builder()
                 .url("https://example.com")
-                .crawl_entire_site(false)
+                .crawl_entire_site(true)
                 .build()
                 .expect("Failed to build request"),
             "xi-workspace-id".to_string(),
@@ -58630,8 +58899,8 @@ async fn main() {
         .billing_periods
         .list(
             &BillingPeriodsListQueryRequest {
-                periods: Some(10),
-                ended_after_unix: Some(7),
+                periods: Some(5),
+                ended_after_unix: Some(9),
                 cursor: Some("cursor".to_string()),
                 page_size: Some(50),
                 ..Default::default()
@@ -58746,7 +59015,7 @@ async fn main() {
             "3f2c9a7e1b4d4c8e9a6f0b2d5e7c1a93",
             &BillingPeriodsGetQueryRequest {
                 periods: Some(5),
-                ended_after_unix: Some(6),
+                ended_after_unix: Some(3),
                 ..Default::default()
             },
             None,
@@ -60241,8 +60510,8 @@ async fn main() {
         .email_branding
         .update(
             &ResellerEmailBrandingUpdate {
-                brand_color: Some("#715e5C".to_string()),
-                button_text_color: Some("#3daA7D".to_string()),
+                brand_color: Some("#595E28".to_string()),
+                button_text_color: Some("#bDb79a".to_string()),
                 language: Some(GetLanguage::En),
                 ..Default::default()
             },

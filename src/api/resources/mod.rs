@@ -54,6 +54,8 @@ pub mod language;
 pub use language::LanguageClient;
 pub mod transcript;
 pub use transcript::TranscriptClient;
+pub mod lipsync;
+pub use lipsync::LipsyncClient;
 pub mod dubbing;
 pub use dubbing::DubbingClient;
 pub mod transcripts;

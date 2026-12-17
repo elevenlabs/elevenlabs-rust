@@ -16,6 +16,12 @@ pub enum ResponseCreateWorkspaceAuthConnectionV1WorkspaceAuthConnectionsPost {
         data: RefreshTokenAuthResponse,
     },
 
+    #[serde(rename = "oauth2_password_grant")]
+    Oauth2PasswordGrant {
+        #[serde(flatten)]
+        data: OAuth2PasswordGrantResponse,
+    },
+
     #[serde(rename = "basic_auth")]
     BasicAuth {
         #[serde(flatten)]
@@ -122,6 +128,24 @@ impl ResponseCreateWorkspaceAuthConnectionV1WorkspaceAuthConnectionsPost {
     pub fn into_refresh_token_auth(self) -> Option<RefreshTokenAuthResponse> {
         match self {
             Self::RefreshTokenAuth { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_oauth2_password_grant(&self) -> bool {
+        matches!(self, Self::Oauth2PasswordGrant { .. })
+    }
+
+    pub fn as_oauth2_password_grant(&self) -> Option<&OAuth2PasswordGrantResponse> {
+        match self {
+            Self::Oauth2PasswordGrant { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_oauth2_password_grant(self) -> Option<OAuth2PasswordGrantResponse> {
+        match self {
+            Self::Oauth2PasswordGrant { data } => Some(data),
             _ => None,
         }
     }

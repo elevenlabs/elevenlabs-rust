@@ -77,6 +77,7 @@ pub enum Llm {
     Glm52,
     DeepseekV41Flash,
     DeepseekV41Flash1214,
+    Qwen4_35BA3B,
     Nemotron35SuperVlNvfp4,
     Gemini2_5FlashPreview09_2025,
     Gemini2_5FlashLitePreview09_2025,
@@ -203,6 +204,7 @@ impl Serialize for Llm {
             Self::Glm52 => serializer.serialize_str("glm-52"),
             Self::DeepseekV41Flash => serializer.serialize_str("deepseek-v41-flash"),
             Self::DeepseekV41Flash1214 => serializer.serialize_str("deepseek-v41-flash-1214"),
+            Self::Qwen4_35BA3B => serializer.serialize_str("qwen4-35b-a3b"),
             Self::Nemotron35SuperVlNvfp4 => serializer.serialize_str("nemotron-35-super-vl-nvfp4"),
             Self::Gemini2_5FlashPreview09_2025 => {
                 serializer.serialize_str("gemini-2.5-flash-preview-09-2025")
@@ -342,6 +344,7 @@ impl<'de> Deserialize<'de> for Llm {
             "glm-52" => Ok(Self::Glm52),
             "deepseek-v41-flash" => Ok(Self::DeepseekV41Flash),
             "deepseek-v41-flash-1214" => Ok(Self::DeepseekV41Flash1214),
+            "qwen4-35b-a3b" => Ok(Self::Qwen4_35BA3B),
             "nemotron-35-super-vl-nvfp4" => Ok(Self::Nemotron35SuperVlNvfp4),
             "gemini-2.5-flash-preview-09-2025" => Ok(Self::Gemini2_5FlashPreview09_2025),
             "gemini-2.5-flash-lite-preview-09-2025" => Ok(Self::Gemini2_5FlashLitePreview09_2025),
@@ -466,6 +469,7 @@ impl fmt::Display for Llm {
             Self::Glm52 => write!(f, "glm-52"),
             Self::DeepseekV41Flash => write!(f, "deepseek-v41-flash"),
             Self::DeepseekV41Flash1214 => write!(f, "deepseek-v41-flash-1214"),
+            Self::Qwen4_35BA3B => write!(f, "qwen4-35b-a3b"),
             Self::Nemotron35SuperVlNvfp4 => write!(f, "nemotron-35-super-vl-nvfp4"),
             Self::Gemini2_5FlashPreview09_2025 => write!(f, "gemini-2.5-flash-preview-09-2025"),
             Self::Gemini2_5FlashLitePreview09_2025 => {

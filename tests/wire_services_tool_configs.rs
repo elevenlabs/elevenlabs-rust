@@ -18,6 +18,11 @@ async fn get_sends_the_real_wire_request() {
         "tool_call_sound": "typing",
         "tool_call_sound_behavior": "auto",
         "execution_mode": "immediate",
+        "large_result_handling": {
+            "enabled": true,
+            "max_text_result_length": 123,
+            "max_voice_result_length": 123
+        },
         "response_timeout_secs": 123,
         "assignments": [
             {
@@ -171,6 +176,11 @@ async fn delete_sends_the_real_wire_request() {
             "tool_call_sound": "typing",
             "tool_call_sound_behavior": "auto",
             "execution_mode": "immediate",
+            "large_result_handling": {
+                "enabled": true,
+                "max_text_result_length": 123,
+                "max_voice_result_length": 123
+            },
             "response_timeout_secs": 123,
             "tool_config_overrides": [
                 {
@@ -182,6 +192,11 @@ async fn delete_sends_the_real_wire_request() {
                     "tool_call_sound": "typing",
                     "tool_call_sound_behavior": "auto",
                     "execution_mode": "immediate",
+                    "large_result_handling": {
+                        "enabled": true,
+                        "max_text_result_length": 123,
+                        "max_voice_result_length": 123
+                    },
                     "response_timeout_secs": 123,
                     "assignments": [
                         {
