@@ -37,6 +37,9 @@ pub struct SmbToolConfig {
     /// Controls how tool errors are processed before being shared with the agent.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tool_error_handling_mode: Option<ToolErrorHandlingMode>,
+    /// How the agent receives a result too large to keep in the conversation. With enabled true, the agent sees a preview of a large result and reads the parts it needs; webhook and API integration tools then accept responses up to 2 MiB when the conversation has read_tool_result. With enabled false, the agent always gets the whole result, and webhook and API integration responses over 256 KiB fail. When omitted or null, a new tool gets enabled true and an update keeps the stored value. A tool returned with null behaves as enabled false.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub large_result_handling: Option<LargeResultHandling>,
     /// User-facing tooltip for the procedure reference picker. Not sent to the LLM.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub human_description: Option<String>,
@@ -67,6 +70,7 @@ pub struct SmbToolConfigBuilder {
     tool_call_sound: Option<ToolCallSoundType>,
     tool_call_sound_behavior: Option<ToolCallSoundBehavior>,
     tool_error_handling_mode: Option<ToolErrorHandlingMode>,
+    large_result_handling: Option<LargeResultHandling>,
     human_description: Option<String>,
     enabled: Option<bool>,
     params: Option<SmbToolConfigParams>,
@@ -133,6 +137,11 @@ impl SmbToolConfigBuilder {
         self
     }
 
+    pub fn large_result_handling(mut self, value: LargeResultHandling) -> Self {
+        self.large_result_handling = Some(value);
+        self
+    }
+
     pub fn human_description(mut self, value: impl Into<String>) -> Self {
         self.human_description = Some(value.into());
         self
@@ -166,6 +175,7 @@ impl SmbToolConfigBuilder {
             tool_call_sound: self.tool_call_sound,
             tool_call_sound_behavior: self.tool_call_sound_behavior,
             tool_error_handling_mode: self.tool_error_handling_mode,
+            large_result_handling: self.large_result_handling,
             human_description: self.human_description,
             enabled: self.enabled,
             params: self

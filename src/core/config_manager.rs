@@ -39,6 +39,7 @@ pub struct ConfigManager {
     project: RwLock<ClientConfig>,
     language: RwLock<ClientConfig>,
     transcript: RwLock<ClientConfig>,
+    lipsync: RwLock<ClientConfig>,
     dubbing: RwLock<ClientConfig>,
     transcripts: RwLock<ClientConfig>,
     models: RwLock<ClientConfig>,
@@ -207,6 +208,7 @@ impl ConfigManager {
             project: RwLock::new(config.clone()),
             language: RwLock::new(config.clone()),
             transcript: RwLock::new(config.clone()),
+            lipsync: RwLock::new(config.clone()),
             dubbing: RwLock::new(config.clone()),
             transcripts: RwLock::new(config.clone()),
             models: RwLock::new(config.clone()),
@@ -454,6 +456,10 @@ impl ConfigManager {
 
     pub fn get_transcript_config(&self) -> ClientConfig {
         read_or_recover(&self.transcript).clone()
+    }
+
+    pub fn get_lipsync_config(&self) -> ClientConfig {
+        read_or_recover(&self.lipsync).clone()
     }
 
     pub fn get_dubbing_config(&self) -> ClientConfig {
@@ -1022,6 +1028,7 @@ impl ConfigManager {
         write_or_recover(&self.project).base_url = val.clone();
         write_or_recover(&self.language).base_url = val.clone();
         write_or_recover(&self.transcript).base_url = val.clone();
+        write_or_recover(&self.lipsync).base_url = val.clone();
         write_or_recover(&self.dubbing).base_url = val.clone();
         write_or_recover(&self.transcripts).base_url = val.clone();
         write_or_recover(&self.models).base_url = val.clone();
@@ -1189,6 +1196,7 @@ impl ConfigManager {
         write_or_recover(&self.project).timeout = val.clone();
         write_or_recover(&self.language).timeout = val.clone();
         write_or_recover(&self.transcript).timeout = val.clone();
+        write_or_recover(&self.lipsync).timeout = val.clone();
         write_or_recover(&self.dubbing).timeout = val.clone();
         write_or_recover(&self.transcripts).timeout = val.clone();
         write_or_recover(&self.models).timeout = val.clone();
@@ -1356,6 +1364,7 @@ impl ConfigManager {
         write_or_recover(&self.project).api_key = val.clone();
         write_or_recover(&self.language).api_key = val.clone();
         write_or_recover(&self.transcript).api_key = val.clone();
+        write_or_recover(&self.lipsync).api_key = val.clone();
         write_or_recover(&self.dubbing).api_key = val.clone();
         write_or_recover(&self.transcripts).api_key = val.clone();
         write_or_recover(&self.models).api_key = val.clone();
@@ -1827,6 +1836,18 @@ impl ConfigManager {
 
     pub(crate) fn set_transcript_api_key(&self, api_key: impl Into<String>) {
         write_or_recover(&self.transcript).api_key = Some(api_key.into());
+    }
+
+    pub(crate) fn set_lipsync_base_url(&self, base_url: impl Into<String>) {
+        write_or_recover(&self.lipsync).base_url = base_url.into();
+    }
+
+    pub(crate) fn set_lipsync_timeout(&self, timeout: Duration) {
+        write_or_recover(&self.lipsync).timeout = timeout;
+    }
+
+    pub(crate) fn set_lipsync_api_key(&self, api_key: impl Into<String>) {
+        write_or_recover(&self.lipsync).api_key = Some(api_key.into());
     }
 
     pub(crate) fn set_dubbing_base_url(&self, base_url: impl Into<String>) {

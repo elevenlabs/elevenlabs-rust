@@ -1085,8 +1085,14 @@ async fn regenerate_sends_the_real_wire_request() {
     }"#,
     )
     .expect("fixture is valid JSON");
-    let request_body =
-        serde_json::from_str::<serde_json::Value>(r#"{}"#).expect("fixture is valid JSON");
+    let request_body = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "segment_ids": [
+            "value"
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
 
     Mock::given(method("POST"))
         .and(path(
@@ -1158,8 +1164,14 @@ async fn regenerate_surfaces_the_declared_422() {
     }"#,
     )
     .expect("fixture is valid JSON");
-    let request_body =
-        serde_json::from_str::<serde_json::Value>(r#"{}"#).expect("fixture is valid JSON");
+    let request_body = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "segment_ids": [
+            "value"
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
 
     Mock::given(method("POST"))
         .and(path(

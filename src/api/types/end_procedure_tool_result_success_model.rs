@@ -9,6 +9,8 @@ pub struct EndProcedureToolResultSuccessModel {
     #[serde(default)]
     pub procedure_name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub completion_behavior: Option<EndProcedureCompletionBehavior>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,
 }
 
@@ -24,6 +26,7 @@ pub struct EndProcedureToolResultSuccessModelBuilder {
     status: Option<AgentSuccessfulResponseExampleType>,
     procedure_id: Option<String>,
     procedure_name: Option<String>,
+    completion_behavior: Option<EndProcedureCompletionBehavior>,
     message: Option<String>,
 }
 
@@ -40,6 +43,11 @@ impl EndProcedureToolResultSuccessModelBuilder {
 
     pub fn procedure_name(mut self, value: impl Into<String>) -> Self {
         self.procedure_name = Some(value.into());
+        self
+    }
+
+    pub fn completion_behavior(mut self, value: EndProcedureCompletionBehavior) -> Self {
+        self.completion_behavior = Some(value);
         self
     }
 
@@ -61,6 +69,7 @@ impl EndProcedureToolResultSuccessModelBuilder {
             procedure_name: self
                 .procedure_name
                 .ok_or_else(|| BuildError::missing_field("procedure_name"))?,
+            completion_behavior: self.completion_behavior,
             message: self.message,
         })
     }

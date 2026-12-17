@@ -23,6 +23,8 @@ pub struct ApiIntegrationWebhookToolConfigOutput {
     pub tool_call_sound_behavior: ToolCallSoundBehavior,
     /// Controls how tool errors are processed before being shared with the agent.
     pub tool_error_handling_mode: ToolErrorHandlingMode,
+    /// How the agent receives a result too large to keep in the conversation. With enabled true, the agent sees a preview of a large result and reads the parts it needs; webhook and API integration tools then accept responses up to 2 MiB when the conversation has read_tool_result. With enabled false, the agent always gets the whole result, and webhook and API integration responses over 256 KiB fail. When omitted or null, a new tool gets enabled true and an update keeps the stored value. A tool returned with null behaves as enabled false.
+    pub large_result_handling: Option<LargeResultHandling>,
     pub dynamic_variables: DynamicVariablesConfig,
     pub execution_mode: ToolExecutionMode,
     /// The version of the API integration tool
@@ -54,6 +56,7 @@ pub struct ApiIntegrationWebhookToolConfigOutputBuilder {
     tool_call_sound: Option<ToolCallSoundType>,
     tool_call_sound_behavior: Option<ToolCallSoundBehavior>,
     tool_error_handling_mode: Option<ToolErrorHandlingMode>,
+    large_result_handling: Option<LargeResultHandling>,
     dynamic_variables: Option<DynamicVariablesConfig>,
     execution_mode: Option<ToolExecutionMode>,
     tool_version: Option<String>,
@@ -120,6 +123,11 @@ impl ApiIntegrationWebhookToolConfigOutputBuilder {
 
     pub fn tool_error_handling_mode(mut self, value: ToolErrorHandlingMode) -> Self {
         self.tool_error_handling_mode = Some(value);
+        self
+    }
+
+    pub fn large_result_handling(mut self, value: LargeResultHandling) -> Self {
+        self.large_result_handling = Some(value);
         self
     }
 
@@ -205,6 +213,7 @@ impl ApiIntegrationWebhookToolConfigOutputBuilder {
             tool_error_handling_mode: self
                 .tool_error_handling_mode
                 .ok_or_else(|| BuildError::missing_field("tool_error_handling_mode"))?,
+            large_result_handling: self.large_result_handling,
             dynamic_variables: self
                 .dynamic_variables
                 .ok_or_else(|| BuildError::missing_field("dynamic_variables"))?,

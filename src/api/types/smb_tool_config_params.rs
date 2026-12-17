@@ -334,12 +334,6 @@ pub enum SmbToolConfigParams {
         data: ListCustomerFacingAgentsParams,
     },
 
-    #[serde(rename = "list_group_sessions")]
-    ListGroupSessions {
-        #[serde(flatten)]
-        data: ListGroupSessionsParams,
-    },
-
     #[serde(rename = "list_holidays")]
     ListHolidays {
         #[serde(flatten)]
@@ -1616,24 +1610,6 @@ impl SmbToolConfigParams {
     pub fn into_list_customer_facing_agents(self) -> Option<ListCustomerFacingAgentsParams> {
         match self {
             Self::ListCustomerFacingAgents { data } => Some(data),
-            _ => None,
-        }
-    }
-
-    pub fn is_list_group_sessions(&self) -> bool {
-        matches!(self, Self::ListGroupSessions { .. })
-    }
-
-    pub fn as_list_group_sessions(&self) -> Option<&ListGroupSessionsParams> {
-        match self {
-            Self::ListGroupSessions { data } => Some(data),
-            _ => None,
-        }
-    }
-
-    pub fn into_list_group_sessions(self) -> Option<ListGroupSessionsParams> {
-        match self {
-            Self::ListGroupSessions { data } => Some(data),
             _ => None,
         }
     }
