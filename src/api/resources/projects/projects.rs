@@ -441,6 +441,7 @@ impl ProjectsClient {
     /// # Arguments
     ///
     /// * `project_id` - The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
+    /// * `request` - Query parameters for this request
     /// * `options` - Per-call overrides
     ///
     /// # Returns
@@ -449,11 +450,16 @@ impl ProjectsClient {
     pub async fn convert(
         &self,
         project_id: &str,
+        request: &ProjectsConvertQueryRequest,
         options: Option<RequestOptions>,
     ) -> Result<ConvertProjectResponseModel, crate::error::ApiError> {
+        let regenerate_outdated = request.regenerate_outdated.clone();
         let url = format!("/v1/studio/projects/{}/convert", project_id);
 
         let mut request = self.http_client.post(url);
+        if let Some(val) = &regenerate_outdated {
+            request = request.query(&[("regenerate_outdated", &val.to_string())]);
+        }
         if let Some(opts) = &options {
             for (key, value) in &opts.additional_headers {
                 request = request.header(key.as_str(), value.as_str());

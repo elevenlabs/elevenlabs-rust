@@ -770,4 +770,97 @@ impl BranchesClient {
         };
         Ok(result)
     }
+
+    /// Revert A Branch To A Version
+    ///
+    /// Commit a new version on the branch with the content of an earlier version of the agent. The request fails with 409 if the branch tip is no longer `expected_tip_version_id`.
+    ///
+    /// # Arguments
+    ///
+    /// * `agent_id` - The id of an agent. This is returned on agent creation.
+    /// * `branch_id` - Unique identifier for the branch.
+    /// * `body`
+    /// * `options` - Per-call overrides
+    ///
+    /// # Returns
+    ///
+    /// Successful Response
+    pub async fn revert(
+        &self,
+        agent_id: &str,
+        branch_id: &str,
+        body: &BodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPost,
+        options: Option<RequestOptions>,
+    ) -> Result<serde_json::Value, crate::error::ApiError> {
+        let url = format!(
+            "/v1/convai/agents/{}/branches/{}/revert",
+            agent_id, branch_id
+        );
+
+        let mut request = self.http_client.post(url);
+        if let Some(opts) = &options {
+            for (key, value) in &opts.additional_headers {
+                request = request.header(key.as_str(), value.as_str());
+            }
+            for (key, value) in &opts.additional_query_params {
+                request = request.query(&[(key.as_str(), value.as_str())]);
+            }
+            if let Some(timeout_seconds) = opts.timeout_seconds {
+                request = request.timeout(std::time::Duration::from_secs(timeout_seconds));
+            }
+        }
+        request = match options
+            .as_ref()
+            .and_then(|opts| opts.merge_into_body(&body))
+        {
+            Some(merged) => request.json(&merged),
+            None => request.json(&body),
+        };
+        let config = self.config.get_branches_config();
+        let config = match &options {
+            Some(opts) if opts.token.is_some() || opts.api_key.is_some() => {
+                let mut overridden = config.clone();
+                if let Some(api_key) = &opts.api_key {
+                    overridden.api_key = Some(api_key.clone());
+                }
+                overridden
+            }
+            _ => config,
+        };
+        for (key, value) in &config.custom_headers {
+            request = request.header(key.as_str(), value.as_str());
+        }
+        request = crate::core::HttpClient::apply_identification_headers(
+            request,
+            &config,
+            options.as_ref(),
+        );
+        request = crate::core::auth::apply_auth(&config, request, true);
+
+        let response = self
+            .http_client
+            .send_with_retry(request, options.as_ref())
+            .await?;
+
+        if !response.status().is_success() {
+            let status = response.status().as_u16();
+            let body = response.text().await.unwrap_or_default();
+            return Err(crate::error::ApiError::from_response(
+                status,
+                Some(body.as_str()),
+            ));
+        }
+
+        let status = response.status().as_u16();
+        let bytes = response.bytes().await?;
+        let result: serde_json::Value = if bytes.is_empty() {
+            Default::default()
+        } else {
+            serde_json::from_slice(&bytes).map_err(|err| crate::error::ApiError::DecodeError {
+                status,
+                message: format!("{err}"),
+            })?
+        };
+        Ok(result)
+    }
 }

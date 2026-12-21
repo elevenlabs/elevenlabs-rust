@@ -46,7 +46,7 @@ impl RealtimeClient {
         &self,
         request: &ListConversationGroupsQueryRequest,
         options: Option<RequestOptions>,
-    ) -> Result<RealtimeConversationGroupsResponseModel, crate::error::ApiError> {
+    ) -> Result<ConversationGroupsResponseModel, crate::error::ApiError> {
         let page_size = request.page_size.clone();
         let search = request.search.clone();
         let cursor = request.cursor.clone();
@@ -109,7 +109,7 @@ impl RealtimeClient {
         }
 
         let status = response.status().as_u16();
-        let result: RealtimeConversationGroupsResponseModel =
+        let result: ConversationGroupsResponseModel =
             response
                 .json()
                 .await
@@ -134,9 +134,9 @@ impl RealtimeClient {
     /// Successful Response
     pub async fn create_conversation_group(
         &self,
-        body: &CreateRealtimeConversationGroupRequestModel,
+        body: &CreateConversationGroupRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<RealtimeConversationGroupResponseModel, crate::error::ApiError> {
+    ) -> Result<ConversationGroupResponseModel, crate::error::ApiError> {
         let url = "/v1/convai/realtime/conversation-groups";
 
         let mut request = self.http_client.post(url);
@@ -194,7 +194,7 @@ impl RealtimeClient {
         }
 
         let status = response.status().as_u16();
-        let result: RealtimeConversationGroupResponseModel =
+        let result: ConversationGroupResponseModel =
             response
                 .json()
                 .await
@@ -221,7 +221,7 @@ impl RealtimeClient {
         &self,
         conversation_group_id: &str,
         options: Option<RequestOptions>,
-    ) -> Result<RealtimeConversationGroupResponseModel, crate::error::ApiError> {
+    ) -> Result<ConversationGroupResponseModel, crate::error::ApiError> {
         let url = format!(
             "/v1/convai/realtime/conversation-groups/{}",
             conversation_group_id
@@ -275,7 +275,7 @@ impl RealtimeClient {
         }
 
         let status = response.status().as_u16();
-        let result: RealtimeConversationGroupResponseModel =
+        let result: ConversationGroupResponseModel =
             response
                 .json()
                 .await
@@ -302,9 +302,9 @@ impl RealtimeClient {
     pub async fn update_conversation_group(
         &self,
         conversation_group_id: &str,
-        body: &UpdateRealtimeConversationGroupRequestModel,
+        body: &UpdateConversationGroupRequestModel,
         options: Option<RequestOptions>,
-    ) -> Result<RealtimeConversationGroupResponseModel, crate::error::ApiError> {
+    ) -> Result<ConversationGroupResponseModel, crate::error::ApiError> {
         let url = format!(
             "/v1/convai/realtime/conversation-groups/{}",
             conversation_group_id
@@ -365,7 +365,7 @@ impl RealtimeClient {
         }
 
         let status = response.status().as_u16();
-        let result: RealtimeConversationGroupResponseModel =
+        let result: ConversationGroupResponseModel =
             response
                 .json()
                 .await

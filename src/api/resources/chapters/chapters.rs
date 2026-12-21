@@ -38,6 +38,7 @@ impl ChaptersClient {
     ///
     /// * `project_id` - The ID of the project to be used. You can use the [List projects](/docs/api-reference/studio/get-projects) endpoint to list all the available projects.
     /// * `chapter_id` - The ID of the chapter to be used. You can use the [List project chapters](/docs/api-reference/studio/get-chapters) endpoint to list all the available chapters.
+    /// * `request` - Query parameters for this request
     /// * `options` - Per-call overrides
     ///
     /// # Returns
@@ -47,14 +48,19 @@ impl ChaptersClient {
         &self,
         project_id: &str,
         chapter_id: &str,
+        request: &ChaptersConvertQueryRequest,
         options: Option<RequestOptions>,
     ) -> Result<ConvertChapterResponseModel, crate::error::ApiError> {
+        let regenerate_outdated = request.regenerate_outdated.clone();
         let url = format!(
             "/v1/studio/projects/{}/chapters/{}/convert",
             project_id, chapter_id
         );
 
         let mut request = self.http_client.post(url);
+        if let Some(val) = &regenerate_outdated {
+            request = request.query(&[("regenerate_outdated", &val.to_string())]);
+        }
         if let Some(opts) = &options {
             for (key, value) in &opts.additional_headers {
                 request = request.header(key.as_str(), value.as_str());

@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub struct SmsConversationInfo {
-    pub direction: SmsConversationInfoDirection,
+    pub direction: ReceptionConversationDetailDirection,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub phone_number_id: Option<String>,
     #[serde(default)]
@@ -20,14 +20,14 @@ impl SmsConversationInfo {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct SmsConversationInfoBuilder {
-    direction: Option<SmsConversationInfoDirection>,
+    direction: Option<ReceptionConversationDetailDirection>,
     phone_number_id: Option<String>,
     sms_user_phone_number: Option<String>,
     agent_phone_number: Option<String>,
 }
 
 impl SmsConversationInfoBuilder {
-    pub fn direction(mut self, value: SmsConversationInfoDirection) -> Self {
+    pub fn direction(mut self, value: ReceptionConversationDetailDirection) -> Self {
         self.direction = Some(value);
         self
     }

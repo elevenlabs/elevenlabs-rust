@@ -4,6 +4,8 @@ pub use crate::prelude::*;
 pub struct ConversationHistoryEvaluationCriteriaResultCommonModel {
     #[serde(default)]
     pub criteria_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
     pub result: EvaluationSuccessResult,
     #[serde(default)]
     pub rationale: String,
@@ -29,6 +31,7 @@ impl ConversationHistoryEvaluationCriteriaResultCommonModel {
 #[non_exhaustive]
 pub struct ConversationHistoryEvaluationCriteriaResultCommonModelBuilder {
     criteria_id: Option<String>,
+    name: Option<String>,
     result: Option<EvaluationSuccessResult>,
     rationale: Option<String>,
     scoring_mode: Option<CriteriaScoringMode>,
@@ -39,6 +42,11 @@ pub struct ConversationHistoryEvaluationCriteriaResultCommonModelBuilder {
 impl ConversationHistoryEvaluationCriteriaResultCommonModelBuilder {
     pub fn criteria_id(mut self, value: impl Into<String>) -> Self {
         self.criteria_id = Some(value.into());
+        self
+    }
+
+    pub fn name(mut self, value: impl Into<String>) -> Self {
+        self.name = Some(value.into());
         self
     }
 
@@ -79,6 +87,7 @@ impl ConversationHistoryEvaluationCriteriaResultCommonModelBuilder {
             criteria_id: self
                 .criteria_id
                 .ok_or_else(|| BuildError::missing_field("criteria_id"))?,
+            name: self.name,
             result: self
                 .result
                 .ok_or_else(|| BuildError::missing_field("result"))?,

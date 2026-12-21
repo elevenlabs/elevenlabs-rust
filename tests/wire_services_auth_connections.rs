@@ -49,6 +49,12 @@ async fn list_sends_the_real_wire_request() {
                             "id": "value",
                             "name": "value"
                         }
+                    ],
+                    "environment_variables": [
+                        {
+                            "id": "value",
+                            "label": "value"
+                        }
                     ]
                 },
                 "status": "active",
@@ -199,6 +205,12 @@ async fn create_sends_the_real_wire_request() {
                 {
                     "id": "value",
                     "name": "value"
+                }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
                 }
             ]
         },
@@ -395,6 +407,12 @@ async fn update_sends_the_real_wire_request() {
                 {
                     "id": "value",
                     "name": "value"
+                }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
                 }
             ]
         },

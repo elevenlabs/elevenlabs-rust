@@ -364,6 +364,7 @@ async fn run_sends_the_real_wire_request() {
             "evaluation_criteria_results": {
                 "key": {
                     "criteria_id": "value",
+                    "name": "value",
                     "result": "success",
                     "rationale": "value",
                     "scoring_mode": "binary",
@@ -398,6 +399,7 @@ async fn run_sends_the_real_wire_request() {
             "evaluation_criteria_results_list": [
                 {
                     "criteria_id": "value",
+                    "name": "value",
                     "result": "success",
                     "rationale": "value",
                     "scoring_mode": "binary",
@@ -441,6 +443,7 @@ async fn run_sends_the_real_wire_request() {
                     "evaluation_criteria_results": {
                         "key": {
                             "criteria_id": "value",
+                            "name": "value",
                             "result": "success",
                             "rationale": "value",
                             "scoring_mode": "binary",
@@ -1226,6 +1229,7 @@ async fn run_evaluation_sends_the_real_wire_request() {
             "evaluation_criteria_results": {
                 "key": {
                     "criteria_id": "value",
+                    "name": "value",
                     "result": "success",
                     "rationale": "value",
                     "scoring_mode": "binary",
@@ -1260,6 +1264,7 @@ async fn run_evaluation_sends_the_real_wire_request() {
             "evaluation_criteria_results_list": [
                 {
                     "criteria_id": "value",
+                    "name": "value",
                     "result": "success",
                     "rationale": "value",
                     "scoring_mode": "binary",
@@ -1303,6 +1308,7 @@ async fn run_evaluation_sends_the_real_wire_request() {
                     "evaluation_criteria_results": {
                         "key": {
                             "criteria_id": "value",
+                            "name": "value",
                             "result": "success",
                             "rationale": "value",
                             "scoring_mode": "binary",
