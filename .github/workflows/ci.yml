@@ -44,4 +44,7 @@ jobs:
         uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
 
       - name: Test
+        # Parallel rustc processes on the generated crate exhaust the runner's memory.
+        env:
+          CARGO_BUILD_JOBS: 1
         run: cargo test -- --test-threads=1
