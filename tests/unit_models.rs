@@ -3534,7 +3534,8 @@ fn get_library_voices_response_round_trips_through_serde() {
                 "tiktok_username": "value",
                 "image_url": "value",
                 "is_added_by_user": true,
-                "is_bookmarked": true
+                "is_bookmarked": true,
+                "add_blocked_reason": "custom_rates_disabled_by_workspace"
             }
         ],
         "has_more": true,
@@ -3594,7 +3595,8 @@ fn library_voice_response_round_trips_through_serde() {
         "tiktok_username": "value",
         "image_url": "value",
         "is_added_by_user": true,
-        "is_bookmarked": true
+        "is_bookmarked": true,
+        "add_blocked_reason": "custom_rates_disabled_by_workspace"
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -11339,6 +11341,12 @@ fn list_auth_connections_response_round_trips_through_serde() {
                             "id": "value",
                             "name": "value"
                         }
+                    ],
+                    "environment_variables": [
+                        {
+                            "id": "value",
+                            "label": "value"
+                        }
                     ]
                 },
                 "status": "active",
@@ -11401,6 +11409,12 @@ fn auth_connections_item_round_trips_through_serde() {
                     "id": "value",
                     "name": "value"
                 }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
+                }
             ]
         },
         "status": "active",
@@ -11460,6 +11474,12 @@ fn o_auth2_client_creds_response_round_trips_through_serde() {
                     "id": "value",
                     "name": "value"
                 }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
+                }
             ]
         },
         "status": "active",
@@ -11505,6 +11525,12 @@ fn auth_connection_dependencies_round_trips_through_serde() {
             {
                 "id": "value",
                 "name": "value"
+            }
+        ],
+        "environment_variables": [
+            {
+                "id": "value",
+                "label": "value"
             }
         ]
     }"#,
@@ -11646,6 +11672,23 @@ fn dependent_integration_connection_identifier_round_trips_through_serde() {
 }
 
 #[test]
+fn dependent_environment_variable_identifier_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "id": "value",
+        "label": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: DependentEnvironmentVariableIdentifier =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn refresh_token_auth_response_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -11683,6 +11726,12 @@ fn refresh_token_auth_response_round_trips_through_serde() {
                 {
                     "id": "value",
                     "name": "value"
+                }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
                 }
             ]
         },
@@ -11737,6 +11786,12 @@ fn o_auth2_password_grant_response_round_trips_through_serde() {
                     "id": "value",
                     "name": "value"
                 }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
+                }
             ]
         },
         "status": "active",
@@ -11785,6 +11840,12 @@ fn basic_auth_response_round_trips_through_serde() {
                     "id": "value",
                     "name": "value"
                 }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
+                }
             ]
         },
         "status": "active",
@@ -11831,6 +11892,12 @@ fn bearer_auth_response_round_trips_through_serde() {
                 {
                     "id": "value",
                     "name": "value"
+                }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
                 }
             ]
         },
@@ -11897,6 +11964,12 @@ fn o_auth2_jwt_response_round_trips_through_serde() {
                     "id": "value",
                     "name": "value"
                 }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
+                }
             ]
         },
         "status": "active",
@@ -11956,6 +12029,12 @@ fn private_key_jwt_response_round_trips_through_serde() {
                     "id": "value",
                     "name": "value"
                 }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
+                }
             ]
         },
         "status": "active",
@@ -12002,6 +12081,12 @@ fn mtls_auth_response_round_trips_through_serde() {
                 {
                     "id": "value",
                     "name": "value"
+                }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
                 }
             ]
         },
@@ -12050,6 +12135,12 @@ fn custom_header_auth_response_round_trips_through_serde() {
                 {
                     "id": "value",
                     "name": "value"
+                }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
                 }
             ]
         },
@@ -12105,6 +12196,12 @@ fn api_integration_o_auth2_auth_code_response_round_trips_through_serde() {
                 {
                     "id": "value",
                     "name": "value"
+                }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
                 }
             ]
         },
@@ -12162,6 +12259,12 @@ fn api_integration_o_auth2_custom_app_response_round_trips_through_serde() {
                     "id": "value",
                     "name": "value"
                 }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
+                }
             ]
         },
         "status": "active",
@@ -12210,6 +12313,12 @@ fn whats_app_auth_response_round_trips_through_serde() {
                     "id": "value",
                     "name": "value"
                 }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
+                }
             ]
         },
         "status": "active",
@@ -12257,6 +12366,12 @@ fn slack_bot_auth_response_round_trips_through_serde() {
                     "id": "value",
                     "name": "value"
                 }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
+                }
             ]
         },
         "status": "active",
@@ -12303,6 +12418,12 @@ fn url_secret_auth_response_round_trips_through_serde() {
                 {
                     "id": "value",
                     "name": "value"
+                }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
                 }
             ]
         },
@@ -12361,6 +12482,12 @@ fn response_create_workspace_auth_connection_v1_workspace_auth_connections_post_
                 {
                     "id": "value",
                     "name": "value"
+                }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
                 }
             ]
         },
@@ -12627,6 +12754,12 @@ fn response_update_workspace_auth_connection_v1_workspace_auth_connections_auth_
                     "id": "value",
                     "name": "value"
                 }
+            ],
+            "environment_variables": [
+                {
+                    "id": "value",
+                    "label": "value"
+                }
             ]
         },
         "status": "active",
@@ -12765,6 +12898,26 @@ fn update_o_auth2_jwt_request_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: UpdateOAuth2JwtRequest =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn update_mtls_auth_request_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "provider": "value",
+        "client_certificate": "value",
+        "client_key": "value",
+        "ca_certificate": "value",
+        "key_passphrase": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: UpdateMtlsAuthRequest =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -15001,6 +15154,7 @@ fn get_conversation_response_model_round_trips_through_serde() {
             "evaluation_criteria_results": {
                 "key": {
                     "criteria_id": "value",
+                    "name": "value",
                     "result": "success",
                     "rationale": "value",
                     "scoring_mode": "binary",
@@ -15035,6 +15189,7 @@ fn get_conversation_response_model_round_trips_through_serde() {
             "evaluation_criteria_results_list": [
                 {
                     "criteria_id": "value",
+                    "name": "value",
                     "result": "success",
                     "rationale": "value",
                     "scoring_mode": "binary",
@@ -15078,6 +15233,7 @@ fn get_conversation_response_model_round_trips_through_serde() {
                     "evaluation_criteria_results": {
                         "key": {
                             "criteria_id": "value",
+                            "name": "value",
                             "result": "success",
                             "rationale": "value",
                             "scoring_mode": "binary",
@@ -16906,6 +17062,7 @@ fn conversation_history_analysis_common_model_round_trips_through_serde() {
         "evaluation_criteria_results": {
             "key": {
                 "criteria_id": "value",
+                "name": "value",
                 "result": "success",
                 "rationale": "value",
                 "scoring_mode": "binary",
@@ -16940,6 +17097,7 @@ fn conversation_history_analysis_common_model_round_trips_through_serde() {
         "evaluation_criteria_results_list": [
             {
                 "criteria_id": "value",
+                "name": "value",
                 "result": "success",
                 "rationale": "value",
                 "scoring_mode": "binary",
@@ -16983,6 +17141,7 @@ fn conversation_history_analysis_common_model_round_trips_through_serde() {
                 "evaluation_criteria_results": {
                     "key": {
                         "criteria_id": "value",
+                        "name": "value",
                         "result": "success",
                         "rationale": "value",
                         "scoring_mode": "binary",
@@ -17034,6 +17193,7 @@ fn conversation_history_evaluation_criteria_result_common_model_round_trips_thro
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
         "criteria_id": "value",
+        "name": "value",
         "result": "success",
         "rationale": "value",
         "scoring_mode": "binary",
@@ -17086,7 +17246,7 @@ fn data_collection_result_common_model_round_trips_through_serde() {
 }
 
 #[test]
-fn literal_json_schema_property_round_trips_through_serde() {
+fn data_collection_json_schema_property_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
         "type": "boolean",
@@ -17106,7 +17266,7 @@ fn literal_json_schema_property_round_trips_through_serde() {
     }"#,
     )
     .expect("fixture is valid JSON");
-    let decoded: LiteralJsonSchemaProperty =
+    let decoded: DataCollectionJsonSchemaProperty =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -17115,10 +17275,10 @@ fn literal_json_schema_property_round_trips_through_serde() {
 }
 
 #[test]
-fn literal_json_schema_property_type_round_trips_through_serde() {
+fn data_collection_json_schema_property_type_round_trips_through_serde() {
     let wire =
         serde_json::from_str::<serde_json::Value>(r#""boolean""#).expect("fixture is valid JSON");
-    let decoded: LiteralJsonSchemaPropertyType =
+    let decoded: DataCollectionJsonSchemaPropertyType =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -17144,10 +17304,10 @@ fn allowed_values_round_trips_through_serde() {
 }
 
 #[test]
-fn literal_json_schema_property_constant_value_round_trips_through_serde() {
+fn data_collection_json_schema_property_constant_value_round_trips_through_serde() {
     let wire =
         serde_json::from_str::<serde_json::Value>(r#""value""#).expect("fixture is valid JSON");
-    let decoded: LiteralJsonSchemaPropertyConstantValue =
+    let decoded: DataCollectionJsonSchemaPropertyConstantValue =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -17165,6 +17325,7 @@ fn scoped_analysis_result_round_trips_through_serde() {
         "evaluation_criteria_results": {
             "key": {
                 "criteria_id": "value",
+                "name": "value",
                 "result": "success",
                 "rationale": "value",
                 "scoring_mode": "binary",
@@ -20533,6 +20694,327 @@ fn stop_conversation_turn_request_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: StopConversationTurnRequest =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_conversations_page_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "conversations": [
+            {
+                "conversation_id": "value",
+                "workspace_id": "value",
+                "agent_id": "value",
+                "channel": "phone",
+                "direction": "inbound",
+                "call_sid": "value",
+                "status": "initiated",
+                "start_time_unix_secs": 123,
+                "call_duration_secs": 123,
+                "usage": {
+                    "channels": [
+                        {
+                            "channel": "phone",
+                            "quantity": 9.99
+                        }
+                    ],
+                    "llm_tokens": [
+                        {
+                            "charge_type": "llm_input_tokens",
+                            "model": "gpt-4o-mini",
+                            "quantity": 9.99
+                        }
+                    ],
+                    "state": "within_allowance"
+                },
+                "analysis": {
+                    "title": "value",
+                    "summary": "value",
+                    "intent": "value",
+                    "priority": "emergency",
+                    "is_spam": true
+                }
+            }
+        ],
+        "next_cursor": "value",
+        "has_more": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionConversationsPage =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_conversation_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "conversation_id": "value",
+        "workspace_id": "value",
+        "agent_id": "value",
+        "channel": "phone",
+        "direction": "inbound",
+        "call_sid": "value",
+        "status": "initiated",
+        "start_time_unix_secs": 123,
+        "call_duration_secs": 123,
+        "usage": {
+            "channels": [
+                {
+                    "channel": "phone",
+                    "quantity": 9.99
+                }
+            ],
+            "llm_tokens": [
+                {
+                    "charge_type": "llm_input_tokens",
+                    "model": "gpt-4o-mini",
+                    "quantity": 9.99
+                }
+            ],
+            "state": "within_allowance"
+        },
+        "analysis": {
+            "title": "value",
+            "summary": "value",
+            "intent": "value",
+            "priority": "emergency",
+            "is_spam": true
+        }
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionConversation =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_conversation_usage_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "channels": [
+            {
+                "channel": "phone",
+                "quantity": 9.99
+            }
+        ],
+        "llm_tokens": [
+            {
+                "charge_type": "llm_input_tokens",
+                "model": "gpt-4o-mini",
+                "quantity": 9.99
+            }
+        ],
+        "state": "within_allowance"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionConversationUsage =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_channel_usage_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "channel": "phone",
+        "quantity": 9.99
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerChannelUsage =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reseller_llm_token_usage_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "charge_type": "llm_input_tokens",
+        "model": "gpt-4o-mini",
+        "quantity": 9.99
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ResellerLlmTokenUsage =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_conversation_analysis_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "title": "value",
+        "summary": "value",
+        "intent": "value",
+        "priority": "emergency",
+        "is_spam": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionConversationAnalysis =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_conversation_detail_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "conversation_id": "value",
+        "workspace_id": "value",
+        "agent_id": "value",
+        "channel": "phone",
+        "direction": "inbound",
+        "call_sid": "value",
+        "status": "initiated",
+        "start_time_unix_secs": 123,
+        "call_duration_secs": 123,
+        "usage": {
+            "channels": [
+                {
+                    "channel": "phone",
+                    "quantity": 9.99
+                }
+            ],
+            "llm_tokens": [
+                {
+                    "charge_type": "llm_input_tokens",
+                    "model": "gpt-4o-mini",
+                    "quantity": 9.99
+                }
+            ],
+            "state": "within_allowance"
+        },
+        "analysis": {
+            "title": "value",
+            "summary": "value",
+            "intent": "value",
+            "priority": "emergency",
+            "is_spam": true
+        },
+        "recording_available": true,
+        "transcript": [
+            {
+                "role": "receptionist",
+                "message": "value",
+                "time_in_call_secs": 123
+            }
+        ],
+        "messages": [
+            {
+                "message_id": "value",
+                "body": "value",
+                "from_name": "value",
+                "from_phone": "value",
+                "phone_verified": true,
+                "label": "value",
+                "priority": "emergency",
+                "created_at_unix": 123
+            }
+        ],
+        "knowledge_gaps": [
+            {
+                "knowledge_gap_id": "value",
+                "question": "value",
+                "answer": "value",
+                "status": "open",
+                "created_at_unix": 123
+            }
+        ]
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionConversationDetail =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_transcript_turn_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "role": "receptionist",
+        "message": "value",
+        "time_in_call_secs": 123
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionTranscriptTurn =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_conversation_caller_message_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "message_id": "value",
+        "body": "value",
+        "from_name": "value",
+        "from_phone": "value",
+        "phone_verified": true,
+        "label": "value",
+        "priority": "emergency",
+        "created_at_unix": 123
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionConversationCallerMessage =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn reception_conversation_knowledge_gap_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "knowledge_gap_id": "value",
+        "question": "value",
+        "answer": "value",
+        "status": "open",
+        "created_at_unix": 123
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: ReceptionConversationKnowledgeGap =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -25425,6 +25907,59 @@ fn object_json_schema_property_input_properties_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: ObjectJsonSchemaPropertyInputProperties =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn literal_json_schema_property_round_trips_through_serde() {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "type": "boolean",
+        "description": "value",
+        "enum": [
+            "value"
+        ],
+        "is_system_provided": true,
+        "dynamic_variable": "value",
+        "allowed_values": {
+            "dynamic_variable": "value",
+            "skip_if_missing": true
+        },
+        "allowed_values_dynamic_variable": "value",
+        "constant_value": "value",
+        "is_omitted": true
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: LiteralJsonSchemaProperty =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn literal_json_schema_property_type_round_trips_through_serde() {
+    let wire =
+        serde_json::from_str::<serde_json::Value>(r#""boolean""#).expect("fixture is valid JSON");
+    let decoded: LiteralJsonSchemaPropertyType =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
+fn literal_json_schema_property_constant_value_round_trips_through_serde() {
+    let wire =
+        serde_json::from_str::<serde_json::Value>(r#""value""#).expect("fixture is valid JSON");
+    let decoded: LiteralJsonSchemaPropertyConstantValue =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -66696,7 +67231,10 @@ fn patch_agent_issue_request_model_round_trips_through_serde() {
         "qa_comment": "value",
         "status": "open",
         "assignee_user_id": "value",
-        "priority": "low"
+        "priority": "low",
+        "labels": [
+            "value"
+        ]
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -75882,6 +76420,24 @@ fn body_rebase_a_branch_onto_main_v1_convai_agents_agent_id_branches_branch_id_r
 }
 
 #[test]
+fn body_revert_a_branch_to_a_version_v1_convai_agents_agent_id_branches_branch_id_revert_post_round_trips_through_serde(
+) {
+    let wire = serde_json::from_str::<serde_json::Value>(
+        r#"{
+        "version_id": "value",
+        "expected_tip_version_id": "value"
+    }"#,
+    )
+    .expect("fixture is valid JSON");
+    let decoded: BodyRevertABranchToAVersionV1ConvaiAgentsAgentIdBranchesBranchIdRevertPost =
+        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("model should serialize"),
+        wire
+    );
+}
+
+#[test]
 fn list_response_agent_deployment_history_item__round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
@@ -82910,7 +83466,7 @@ fn update_ticket_request_secondary_assignee_round_trips_through_serde() {
 }
 
 #[test]
-fn realtime_conversation_groups_response_model_round_trips_through_serde() {
+fn conversation_groups_response_model_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
         "conversation_groups": [
@@ -82939,7 +83495,7 @@ fn realtime_conversation_groups_response_model_round_trips_through_serde() {
     }"#,
     )
     .expect("fixture is valid JSON");
-    let decoded: RealtimeConversationGroupsResponseModel =
+    let decoded: ConversationGroupsResponseModel =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -82948,7 +83504,7 @@ fn realtime_conversation_groups_response_model_round_trips_through_serde() {
 }
 
 #[test]
-fn realtime_conversation_group_response_model_round_trips_through_serde() {
+fn conversation_group_response_model_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
         "id": "value",
@@ -82971,7 +83527,7 @@ fn realtime_conversation_group_response_model_round_trips_through_serde() {
     }"#,
     )
     .expect("fixture is valid JSON");
-    let decoded: RealtimeConversationGroupResponseModel =
+    let decoded: ConversationGroupResponseModel =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -82980,7 +83536,7 @@ fn realtime_conversation_group_response_model_round_trips_through_serde() {
 }
 
 #[test]
-fn realtime_conversation_group_sharing_summary_round_trips_through_serde() {
+fn conversation_group_sharing_summary_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
         "people_count": 123,
@@ -82989,7 +83545,7 @@ fn realtime_conversation_group_sharing_summary_round_trips_through_serde() {
     }"#,
     )
     .expect("fixture is valid JSON");
-    let decoded: RealtimeConversationGroupSharingSummary =
+    let decoded: ConversationGroupSharingSummary =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -82998,7 +83554,7 @@ fn realtime_conversation_group_sharing_summary_round_trips_through_serde() {
 }
 
 #[test]
-fn create_realtime_conversation_group_request_model_round_trips_through_serde() {
+fn create_conversation_group_request_model_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
         "title": "value",
@@ -83006,7 +83562,7 @@ fn create_realtime_conversation_group_request_model_round_trips_through_serde() 
     }"#,
     )
     .expect("fixture is valid JSON");
-    let decoded: CreateRealtimeConversationGroupRequestModel =
+    let decoded: CreateConversationGroupRequestModel =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -83015,7 +83571,7 @@ fn create_realtime_conversation_group_request_model_round_trips_through_serde() 
 }
 
 #[test]
-fn update_realtime_conversation_group_request_model_round_trips_through_serde() {
+fn update_conversation_group_request_model_round_trips_through_serde() {
     let wire = serde_json::from_str::<serde_json::Value>(
         r#"{
         "title": "value",
@@ -83023,7 +83579,7 @@ fn update_realtime_conversation_group_request_model_round_trips_through_serde() 
     }"#,
     )
     .expect("fixture is valid JSON");
-    let decoded: UpdateRealtimeConversationGroupRequestModel =
+    let decoded: UpdateConversationGroupRequestModel =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -88100,41 +88656,6 @@ fn reseller_workspace_usage_round_trips_through_serde() {
     )
     .expect("fixture is valid JSON");
     let decoded: ResellerWorkspaceUsage =
-        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
-    assert_eq!(
-        serde_json::to_value(&decoded).expect("model should serialize"),
-        wire
-    );
-}
-
-#[test]
-fn reseller_channel_usage_round_trips_through_serde() {
-    let wire = serde_json::from_str::<serde_json::Value>(
-        r#"{
-        "channel": "phone",
-        "quantity": 9.99
-    }"#,
-    )
-    .expect("fixture is valid JSON");
-    let decoded: ResellerChannelUsage =
-        serde_json::from_value(wire.clone()).expect("wire value should deserialize");
-    assert_eq!(
-        serde_json::to_value(&decoded).expect("model should serialize"),
-        wire
-    );
-}
-
-#[test]
-fn reseller_llm_token_usage_round_trips_through_serde() {
-    let wire = serde_json::from_str::<serde_json::Value>(
-        r#"{
-        "charge_type": "llm_input_tokens",
-        "model": "gpt-4o-mini",
-        "quantity": 9.99
-    }"#,
-    )
-    .expect("fixture is valid JSON");
-    let decoded: ResellerLlmTokenUsage =
         serde_json::from_value(wire.clone()).expect("wire value should deserialize");
     assert_eq!(
         serde_json::to_value(&decoded).expect("model should serialize"),
@@ -98726,6 +99247,32 @@ fn library_voice_response_category_variants_round_trip_through_serde() {
 }
 
 #[test]
+fn add_blocked_reason_variants_round_trip_through_serde() {
+    let cases: Vec<(AddBlockedReason, serde_json::Value)> = vec![(
+        AddBlockedReason::CustomRatesDisabledByWorkspace,
+        serde_json::from_str::<serde_json::Value>(r#""custom_rates_disabled_by_workspace""#)
+            .expect("fixture is valid JSON"),
+    )];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: AddBlockedReason =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: AddBlockedReason = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
 fn find_similar_voices_category_variants_round_trip_through_serde() {
     let cases: Vec<(FindSimilarVoicesCategory, serde_json::Value)> = vec![
         (
@@ -100890,6 +101437,11 @@ fn lipsync_response_status_variants_round_trip_through_serde() {
         (
             LipsyncResponseStatus::Failed,
             serde_json::from_str::<serde_json::Value>(r#""failed""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LipsyncResponseStatus::Rejected,
+            serde_json::from_str::<serde_json::Value>(r#""rejected""#)
                 .expect("fixture is valid JSON"),
         ),
     ];
@@ -106340,39 +106892,6 @@ fn whats_app_call_permission_request_state_variants_round_trip_through_serde() {
 }
 
 #[test]
-fn sms_conversation_info_direction_variants_round_trip_through_serde() {
-    let cases: Vec<(SmsConversationInfoDirection, serde_json::Value)> = vec![
-        (
-            SmsConversationInfoDirection::Inbound,
-            serde_json::from_str::<serde_json::Value>(r#""inbound""#)
-                .expect("fixture is valid JSON"),
-        ),
-        (
-            SmsConversationInfoDirection::Outbound,
-            serde_json::from_str::<serde_json::Value>(r#""outbound""#)
-                .expect("fixture is valid JSON"),
-        ),
-    ];
-    for (variant, wire) in cases {
-        assert_eq!(
-            serde_json::to_value(&variant).expect("variant should serialize"),
-            wire,
-        );
-        let decoded: SmsConversationInfoDirection =
-            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
-        assert_eq!(decoded, variant);
-    }
-
-    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
-    let decoded: SmsConversationInfoDirection = serde_json::from_value(unrecognized.clone())
-        .expect("an unrecognized value should fall through to the catch-all variant");
-    assert_eq!(
-        serde_json::to_value(&decoded).expect("catch-all should serialize"),
-        unrecognized,
-    );
-}
-
-#[test]
 fn agent_definition_source_variants_round_trip_through_serde() {
     let cases: Vec<(AgentDefinitionSource, serde_json::Value)> = vec![
         (
@@ -107241,6 +107760,11 @@ fn end_procedure_tool_error_status_variants_round_trip_through_serde() {
             serde_json::from_str::<serde_json::Value>(r#""invalid_id""#)
                 .expect("fixture is valid JSON"),
         ),
+        (
+            EndProcedureToolErrorStatus::NotActive,
+            serde_json::from_str::<serde_json::Value>(r#""not_active""#)
+                .expect("fixture is valid JSON"),
+        ),
     ];
     for (variant, wire) in cases {
         assert_eq!(
@@ -107917,6 +108441,271 @@ fn client_tool_call_event_type_variants_round_trip_through_serde() {
 
     let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
     let decoded: ClientToolCallEventType = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn usage_channel_variants_round_trip_through_serde() {
+    let cases: Vec<(UsageChannel, serde_json::Value)> = vec![
+        (
+            UsageChannel::Phone,
+            serde_json::from_str::<serde_json::Value>(r#""phone""#).expect("fixture is valid JSON"),
+        ),
+        (
+            UsageChannel::WebVoice,
+            serde_json::from_str::<serde_json::Value>(r#""web_voice""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            UsageChannel::HumanFirst,
+            serde_json::from_str::<serde_json::Value>(r#""human_first""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            UsageChannel::ChatMessage,
+            serde_json::from_str::<serde_json::Value>(r#""chat_message""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: UsageChannel =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: UsageChannel = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn llm_charge_type_variants_round_trip_through_serde() {
+    let cases: Vec<(LlmChargeType, serde_json::Value)> = vec![
+        (
+            LlmChargeType::LlmInputTokens,
+            serde_json::from_str::<serde_json::Value>(r#""llm_input_tokens""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LlmChargeType::LlmOutputTokens,
+            serde_json::from_str::<serde_json::Value>(r#""llm_output_tokens""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LlmChargeType::LlmInputCacheReadTokens,
+            serde_json::from_str::<serde_json::Value>(r#""llm_input_cache_read_tokens""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            LlmChargeType::LlmInputCacheWriteTokens,
+            serde_json::from_str::<serde_json::Value>(r#""llm_input_cache_write_tokens""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: LlmChargeType =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: LlmChargeType = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn reception_usage_state_variants_round_trip_through_serde() {
+    let cases: Vec<(ReceptionUsageState, serde_json::Value)> = vec![
+        (
+            ReceptionUsageState::WithinAllowance,
+            serde_json::from_str::<serde_json::Value>(r#""within_allowance""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionUsageState::Overage,
+            serde_json::from_str::<serde_json::Value>(r#""overage""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionUsageState::Stopped,
+            serde_json::from_str::<serde_json::Value>(r#""stopped""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: ReceptionUsageState =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: ReceptionUsageState = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn priority_intent_variants_round_trip_through_serde() {
+    let cases: Vec<(PriorityIntent, serde_json::Value)> = vec![
+        (
+            PriorityIntent::Emergency,
+            serde_json::from_str::<serde_json::Value>(r#""emergency""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PriorityIntent::Urgent,
+            serde_json::from_str::<serde_json::Value>(r#""urgent""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            PriorityIntent::Normal,
+            serde_json::from_str::<serde_json::Value>(r#""normal""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: PriorityIntent =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: PriorityIntent = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn reception_conversation_detail_direction_variants_round_trip_through_serde() {
+    let cases: Vec<(ReceptionConversationDetailDirection, serde_json::Value)> = vec![
+        (
+            ReceptionConversationDetailDirection::Inbound,
+            serde_json::from_str::<serde_json::Value>(r#""inbound""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionConversationDetailDirection::Outbound,
+            serde_json::from_str::<serde_json::Value>(r#""outbound""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: ReceptionConversationDetailDirection =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: ReceptionConversationDetailDirection =
+        serde_json::from_value(unrecognized.clone())
+            .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn reception_transcript_role_variants_round_trip_through_serde() {
+    let cases: Vec<(ReceptionTranscriptRole, serde_json::Value)> = vec![
+        (
+            ReceptionTranscriptRole::Receptionist,
+            serde_json::from_str::<serde_json::Value>(r#""receptionist""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionTranscriptRole::Caller,
+            serde_json::from_str::<serde_json::Value>(r#""caller""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: ReceptionTranscriptRole =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: ReceptionTranscriptRole = serde_json::from_value(unrecognized.clone())
+        .expect("an unrecognized value should fall through to the catch-all variant");
+    assert_eq!(
+        serde_json::to_value(&decoded).expect("catch-all should serialize"),
+        unrecognized,
+    );
+}
+
+#[test]
+fn reception_knowledge_gap_status_variants_round_trip_through_serde() {
+    let cases: Vec<(ReceptionKnowledgeGapStatus, serde_json::Value)> = vec![
+        (
+            ReceptionKnowledgeGapStatus::Open,
+            serde_json::from_str::<serde_json::Value>(r#""open""#).expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionKnowledgeGapStatus::Answered,
+            serde_json::from_str::<serde_json::Value>(r#""answered""#)
+                .expect("fixture is valid JSON"),
+        ),
+        (
+            ReceptionKnowledgeGapStatus::Dismissed,
+            serde_json::from_str::<serde_json::Value>(r#""dismissed""#)
+                .expect("fixture is valid JSON"),
+        ),
+    ];
+    for (variant, wire) in cases {
+        assert_eq!(
+            serde_json::to_value(&variant).expect("variant should serialize"),
+            wire,
+        );
+        let decoded: ReceptionKnowledgeGapStatus =
+            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
+        assert_eq!(decoded, variant);
+    }
+
+    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
+    let decoded: ReceptionKnowledgeGapStatus = serde_json::from_value(unrecognized.clone())
         .expect("an unrecognized value should fall through to the catch-all variant");
     assert_eq!(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),
@@ -117958,91 +118747,6 @@ fn metronome_usage_column_filter_operation_variants_round_trip_through_serde() {
 
     let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
     let decoded: MetronomeUsageColumnFilterOperation = serde_json::from_value(unrecognized.clone())
-        .expect("an unrecognized value should fall through to the catch-all variant");
-    assert_eq!(
-        serde_json::to_value(&decoded).expect("catch-all should serialize"),
-        unrecognized,
-    );
-}
-
-#[test]
-fn usage_channel_variants_round_trip_through_serde() {
-    let cases: Vec<(UsageChannel, serde_json::Value)> = vec![
-        (
-            UsageChannel::Phone,
-            serde_json::from_str::<serde_json::Value>(r#""phone""#).expect("fixture is valid JSON"),
-        ),
-        (
-            UsageChannel::WebVoice,
-            serde_json::from_str::<serde_json::Value>(r#""web_voice""#)
-                .expect("fixture is valid JSON"),
-        ),
-        (
-            UsageChannel::HumanFirst,
-            serde_json::from_str::<serde_json::Value>(r#""human_first""#)
-                .expect("fixture is valid JSON"),
-        ),
-        (
-            UsageChannel::ChatMessage,
-            serde_json::from_str::<serde_json::Value>(r#""chat_message""#)
-                .expect("fixture is valid JSON"),
-        ),
-    ];
-    for (variant, wire) in cases {
-        assert_eq!(
-            serde_json::to_value(&variant).expect("variant should serialize"),
-            wire,
-        );
-        let decoded: UsageChannel =
-            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
-        assert_eq!(decoded, variant);
-    }
-
-    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
-    let decoded: UsageChannel = serde_json::from_value(unrecognized.clone())
-        .expect("an unrecognized value should fall through to the catch-all variant");
-    assert_eq!(
-        serde_json::to_value(&decoded).expect("catch-all should serialize"),
-        unrecognized,
-    );
-}
-
-#[test]
-fn llm_charge_type_variants_round_trip_through_serde() {
-    let cases: Vec<(LlmChargeType, serde_json::Value)> = vec![
-        (
-            LlmChargeType::LlmInputTokens,
-            serde_json::from_str::<serde_json::Value>(r#""llm_input_tokens""#)
-                .expect("fixture is valid JSON"),
-        ),
-        (
-            LlmChargeType::LlmOutputTokens,
-            serde_json::from_str::<serde_json::Value>(r#""llm_output_tokens""#)
-                .expect("fixture is valid JSON"),
-        ),
-        (
-            LlmChargeType::LlmInputCacheReadTokens,
-            serde_json::from_str::<serde_json::Value>(r#""llm_input_cache_read_tokens""#)
-                .expect("fixture is valid JSON"),
-        ),
-        (
-            LlmChargeType::LlmInputCacheWriteTokens,
-            serde_json::from_str::<serde_json::Value>(r#""llm_input_cache_write_tokens""#)
-                .expect("fixture is valid JSON"),
-        ),
-    ];
-    for (variant, wire) in cases {
-        assert_eq!(
-            serde_json::to_value(&variant).expect("variant should serialize"),
-            wire,
-        );
-        let decoded: LlmChargeType =
-            serde_json::from_value(wire.clone()).expect("wire value should deserialize");
-        assert_eq!(decoded, variant);
-    }
-
-    let unrecognized = serde_json::Value::String("__not_a_declared_variant__".to_string());
-    let decoded: LlmChargeType = serde_json::from_value(unrecognized.clone())
         .expect("an unrecognized value should fall through to the catch-all variant");
     assert_eq!(
         serde_json::to_value(&decoded).expect("catch-all should serialize"),

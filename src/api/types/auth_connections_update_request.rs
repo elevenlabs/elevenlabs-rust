@@ -28,6 +28,12 @@ pub enum AuthConnectionsUpdateRequest {
         data: UpdateOAuth2JwtRequest,
     },
 
+    #[serde(rename = "mtls")]
+    Mtls {
+        #[serde(flatten)]
+        data: UpdateMtlsAuthRequest,
+    },
+
     /// Catch-all variant for unrecognized discriminant values.
     /// If the server sends a discriminant not recognized by the current SDK
     /// version, the raw payload is captured here so callers can still inspect it.
@@ -104,6 +110,24 @@ impl AuthConnectionsUpdateRequest {
     pub fn into_oauth2_jwt(self) -> Option<UpdateOAuth2JwtRequest> {
         match self {
             Self::Oauth2Jwt { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn is_mtls(&self) -> bool {
+        matches!(self, Self::Mtls { .. })
+    }
+
+    pub fn as_mtls(&self) -> Option<&UpdateMtlsAuthRequest> {
+        match self {
+            Self::Mtls { data } => Some(data),
+            _ => None,
+        }
+    }
+
+    pub fn into_mtls(self) -> Option<UpdateMtlsAuthRequest> {
+        match self {
+            Self::Mtls { data } => Some(data),
             _ => None,
         }
     }

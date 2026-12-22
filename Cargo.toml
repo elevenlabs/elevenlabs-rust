@@ -1,6 +1,6 @@
 [package]
 name = "elevenlabs-rust-sdk"
-version = "1.5.0"
+version = "1.6.0"
 edition = "2021"
 description = "The official Rust SDK for ElevenLabs."
 license = "MIT"

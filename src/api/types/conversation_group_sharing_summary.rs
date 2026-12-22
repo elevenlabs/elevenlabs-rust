@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 
 /// How widely a group is shared, besides its owner and workspace admins (who always have access).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
-pub struct RealtimeConversationGroupSharingSummary {
+pub struct ConversationGroupSharingSummary {
     /// Distinct people besides the owner with access, whether shared directly or through a workspace group they belong to.
     #[serde(default)]
     #[serde(with = "crate::core::number_serializers::int")]
@@ -17,15 +17,15 @@ pub struct RealtimeConversationGroupSharingSummary {
     >,
 }
 
-impl RealtimeConversationGroupSharingSummary {
-    pub fn builder() -> RealtimeConversationGroupSharingSummaryBuilder {
-        <RealtimeConversationGroupSharingSummaryBuilder as Default>::default()
+impl ConversationGroupSharingSummary {
+    pub fn builder() -> ConversationGroupSharingSummaryBuilder {
+        <ConversationGroupSharingSummaryBuilder as Default>::default()
     }
 }
 
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
-pub struct RealtimeConversationGroupSharingSummaryBuilder {
+pub struct ConversationGroupSharingSummaryBuilder {
     people_count: Option<i64>,
     shared_with_everyone: Option<bool>,
     everyone_role: Option<
@@ -33,7 +33,7 @@ pub struct RealtimeConversationGroupSharingSummaryBuilder {
     >,
 }
 
-impl RealtimeConversationGroupSharingSummaryBuilder {
+impl ConversationGroupSharingSummaryBuilder {
     pub fn people_count(mut self, value: i64) -> Self {
         self.people_count = Some(value);
         self
@@ -52,11 +52,11 @@ impl RealtimeConversationGroupSharingSummaryBuilder {
         self
     }
 
-    /// Consumes the builder and constructs a [`RealtimeConversationGroupSharingSummary`].
+    /// Consumes the builder and constructs a [`ConversationGroupSharingSummary`].
     /// This method will fail if any of the following fields are not set:
-    /// - [`people_count`](RealtimeConversationGroupSharingSummaryBuilder::people_count)
-    pub fn build(self) -> Result<RealtimeConversationGroupSharingSummary, BuildError> {
-        Ok(RealtimeConversationGroupSharingSummary {
+    /// - [`people_count`](ConversationGroupSharingSummaryBuilder::people_count)
+    pub fn build(self) -> Result<ConversationGroupSharingSummary, BuildError> {
+        Ok(ConversationGroupSharingSummary {
             people_count: self
                 .people_count
                 .ok_or_else(|| BuildError::missing_field("people_count"))?,

@@ -5,6 +5,7 @@ pub use crate::prelude::*;
 pub enum EndProcedureToolErrorStatus {
     NotFound,
     InvalidId,
+    NotActive,
     /// This variant is used for forward compatibility.
     /// If the server sends a value not recognized by the current SDK version,
     /// it will be captured here with the raw string value.
@@ -15,6 +16,7 @@ impl Serialize for EndProcedureToolErrorStatus {
         match self {
             Self::NotFound => serializer.serialize_str("not_found"),
             Self::InvalidId => serializer.serialize_str("invalid_id"),
+            Self::NotActive => serializer.serialize_str("not_active"),
             Self::__Unknown(val) => serializer.serialize_str(val),
         }
     }
@@ -26,6 +28,7 @@ impl<'de> Deserialize<'de> for EndProcedureToolErrorStatus {
         match value.as_str() {
             "not_found" => Ok(Self::NotFound),
             "invalid_id" => Ok(Self::InvalidId),
+            "not_active" => Ok(Self::NotActive),
             _ => Ok(Self::__Unknown(value)),
         }
     }
@@ -36,6 +39,7 @@ impl fmt::Display for EndProcedureToolErrorStatus {
         match self {
             Self::NotFound => write!(f, "not_found"),
             Self::InvalidId => write!(f, "invalid_id"),
+            Self::NotActive => write!(f, "not_active"),
             Self::__Unknown(val) => write!(f, "{}", val),
         }
     }

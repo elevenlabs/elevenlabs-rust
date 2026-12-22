@@ -9,7 +9,7 @@ pub struct DataCollectionResultCommonModel {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub value: Option<serde_json::Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub json_schema: Option<LiteralJsonSchemaProperty>,
+    pub json_schema: Option<DataCollectionJsonSchemaProperty>,
     #[serde(default)]
     pub rationale: String,
 }
@@ -26,7 +26,7 @@ pub struct DataCollectionResultCommonModelBuilder {
     data_collection_id: Option<String>,
     name: Option<String>,
     value: Option<serde_json::Value>,
-    json_schema: Option<LiteralJsonSchemaProperty>,
+    json_schema: Option<DataCollectionJsonSchemaProperty>,
     rationale: Option<String>,
 }
 
@@ -46,7 +46,7 @@ impl DataCollectionResultCommonModelBuilder {
         self
     }
 
-    pub fn json_schema(mut self, value: LiteralJsonSchemaProperty) -> Self {
+    pub fn json_schema(mut self, value: DataCollectionJsonSchemaProperty) -> Self {
         self.json_schema = Some(value);
         self
     }

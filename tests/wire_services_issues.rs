@@ -769,7 +769,10 @@ async fn update_sends_the_real_wire_request() {
         "qa_comment": "value",
         "status": "open",
         "assignee_user_id": "value",
-        "priority": "low"
+        "priority": "low",
+        "labels": [
+            "value"
+        ]
     }"#,
     )
     .expect("fixture is valid JSON");
@@ -847,7 +850,10 @@ async fn update_surfaces_the_declared_422() {
         "qa_comment": "value",
         "status": "open",
         "assignee_user_id": "value",
-        "priority": "low"
+        "priority": "low",
+        "labels": [
+            "value"
+        ]
     }"#,
     )
     .expect("fixture is valid JSON");

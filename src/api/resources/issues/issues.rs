@@ -635,7 +635,7 @@ impl IssuesClient {
 
     /// Update Agent Issue
     ///
-    /// Update an agent issue's title, comment, status, priority, and/or assignee. Requires viewer access to the issue's agent.
+    /// Update an agent issue's title, comment, status, priority, labels, and/or assignee. Requires viewer access to the issue's agent.
     ///
     /// # Arguments
     ///

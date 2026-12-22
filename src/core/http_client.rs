@@ -350,13 +350,13 @@ impl HttpClient {
     }
 
     #[allow(dead_code)]
-    pub(crate) const DEFAULT_USER_AGENT: &'static str = "elevenlabs-rust-sdk/1.5.0";
+    pub(crate) const DEFAULT_USER_AGENT: &'static str = "elevenlabs-rust-sdk/1.6.0";
 
     pub(crate) fn identification_headers(user_agent: &str) -> [(&'static str, &str); 4] {
         [
             ("X-Fern-Language", "Rust"),
             ("X-Fern-SDK-Name", "elevenlabs-rust-sdk"),
-            ("X-Fern-SDK-Version", "1.5.0"),
+            ("X-Fern-SDK-Version", "1.6.0"),
             ("User-Agent", user_agent),
         ]
     }

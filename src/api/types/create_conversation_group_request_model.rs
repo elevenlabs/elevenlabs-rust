@@ -1,7 +1,7 @@
 pub use crate::prelude::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
-pub struct CreateRealtimeConversationGroupRequestModel {
+pub struct CreateConversationGroupRequestModel {
     /// Name of the conversation group. Names are unique per workspace, ignoring case and extra whitespace, and at most 64 characters.
     #[serde(default)]
     pub title: String,
@@ -10,20 +10,20 @@ pub struct CreateRealtimeConversationGroupRequestModel {
     pub description: Option<String>,
 }
 
-impl CreateRealtimeConversationGroupRequestModel {
-    pub fn builder() -> CreateRealtimeConversationGroupRequestModelBuilder {
-        <CreateRealtimeConversationGroupRequestModelBuilder as Default>::default()
+impl CreateConversationGroupRequestModel {
+    pub fn builder() -> CreateConversationGroupRequestModelBuilder {
+        <CreateConversationGroupRequestModelBuilder as Default>::default()
     }
 }
 
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
-pub struct CreateRealtimeConversationGroupRequestModelBuilder {
+pub struct CreateConversationGroupRequestModelBuilder {
     title: Option<String>,
     description: Option<String>,
 }
 
-impl CreateRealtimeConversationGroupRequestModelBuilder {
+impl CreateConversationGroupRequestModelBuilder {
     pub fn title(mut self, value: impl Into<String>) -> Self {
         self.title = Some(value.into());
         self
@@ -34,11 +34,11 @@ impl CreateRealtimeConversationGroupRequestModelBuilder {
         self
     }
 
-    /// Consumes the builder and constructs a [`CreateRealtimeConversationGroupRequestModel`].
+    /// Consumes the builder and constructs a [`CreateConversationGroupRequestModel`].
     /// This method will fail if any of the following fields are not set:
-    /// - [`title`](CreateRealtimeConversationGroupRequestModelBuilder::title)
-    pub fn build(self) -> Result<CreateRealtimeConversationGroupRequestModel, BuildError> {
-        Ok(CreateRealtimeConversationGroupRequestModel {
+    /// - [`title`](CreateConversationGroupRequestModelBuilder::title)
+    pub fn build(self) -> Result<CreateConversationGroupRequestModel, BuildError> {
+        Ok(CreateConversationGroupRequestModel {
             title: self
                 .title
                 .ok_or_else(|| BuildError::missing_field("title"))?,
