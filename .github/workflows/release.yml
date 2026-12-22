@@ -61,6 +61,9 @@ jobs:
           fi
 
       - name: Run tests
+        # Parallel rustc processes on the generated crate exhaust the runner's memory.
+        env:
+          CARGO_BUILD_JOBS: 1
         run: cargo test -- --test-threads=1
 
       - name: crates.io login (OIDC to short-lived token)
