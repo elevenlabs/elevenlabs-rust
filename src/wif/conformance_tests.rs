@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 
 use super::tests::{call_user, Fixture};
 use super::*;
-use crate::{ApiClient, ApiClientBuilder, ApiError};
+use crate::{ApiClientBuilder, ApiError};
 
 const CLOCK_START: f64 = 1000.0;
 
@@ -138,6 +138,13 @@ async fn conformance() {
 }
 
 async fn run_scenario(server_url: &str, scenario: &Value) -> Result<(), String> {
+    let uses_websocket = scenario["driver"]["steps"]
+        .as_array()
+        .is_some_and(|steps| steps.iter().any(|step| step.get("websocket").is_some()));
+    if uses_websocket && !cfg!(feature = "websocket") {
+        eprintln!("skipping {}: the websocket feature is off", scenario["id"]);
+        return Ok(());
+    }
     let mut f = Fixture::new();
     let mut messages: Vec<String> = Vec::new();
     let driver = &scenario["driver"];
@@ -194,7 +201,10 @@ async fn run_scenario(server_url: &str, scenario: &Value) -> Result<(), String> 
             if socket != "/v1/speech-to-text/realtime" {
                 return Err(format!("unknown websocket {socket}"));
             }
+            #[cfg(feature = "websocket")]
             let got = open_websocket(&client, &mut messages).await;
+            #[cfg(not(feature = "websocket"))]
+            let got = "skipped: the websocket feature is off".to_string();
             if got != expected {
                 return Err(format!("websocket: expected {expected}, got {got}"));
             }
@@ -278,7 +288,8 @@ fn classify<T>(result: Result<T, ApiError>, messages: &mut Vec<String>) -> Strin
 }
 
 /// Opens a socket through the SDK's own connect path and closes it right after the handshake.
-async fn open_websocket(client: &ApiClient, messages: &mut Vec<String>) -> String {
+#[cfg(feature = "websocket")]
+async fn open_websocket(client: &crate::ApiClient, messages: &mut Vec<String>) -> String {
     let connector =
         crate::api::websocket::SpeechToTextConnector::with_shared(client.config.clone());
     let options = crate::core::WebSocketOptions {

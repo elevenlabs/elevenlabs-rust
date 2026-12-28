@@ -34,6 +34,7 @@ pub(crate) use token::TokenManager;
 const API_KEY_ENV: &str = "ELEVENLABS_API_KEY";
 const INVALID_WIF_TOKEN: &str = "invalid_wif_token";
 const MAX_UNAUTHORIZED_PEEK: usize = 64 * 1024;
+#[cfg(feature = "websocket")]
 const MAX_WATCHED_MESSAGE: usize = 4 * 1024;
 
 /// Carries a client's WIF state through `ClientConfig::custom_headers` to the transports that
@@ -354,12 +355,14 @@ async fn peek_invalid_wif_token(
     Ok((rejected, reqwest::Response::from(rebuilt)))
 }
 
+#[cfg(feature = "websocket")]
 /// The token a WebSocket handshake carried, so an auth_error answer can drop it.
 pub(crate) struct Handshake {
     manager: Arc<TokenManager>,
     token: String,
 }
 
+#[cfg(feature = "websocket")]
 impl Handshake {
     /// Drops the token when `text` is an auth_error message; true when it did.
     pub(crate) fn watch(&self, text: &str) -> bool {
@@ -377,6 +380,7 @@ impl Handshake {
     }
 }
 
+#[cfg(feature = "websocket")]
 /// Adds the token to a WebSocket handshake for a bound origin; other origins pass unchanged.
 pub(crate) async fn authorize_handshake(
     auth: &WifAuth,

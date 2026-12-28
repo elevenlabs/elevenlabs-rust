@@ -208,7 +208,12 @@ fn header(r: &Request, name: &str) -> Option<String> {
 }
 
 fn form(r: &Request) -> HashMap<String, String> {
-    url::form_urlencoded::parse(&r.body).into_owned().collect()
+    let body = String::from_utf8_lossy(&r.body);
+    Url::parse(&format!("http://form.invalid/?{body}"))
+        .unwrap()
+        .query_pairs()
+        .into_owned()
+        .collect()
 }
 
 pub(super) fn credentials(source: TokenSource) -> WorkloadIdentityCredentials {
@@ -672,22 +677,6 @@ async fn a_transports_own_base_url_change_keeps_the_token() {
 }
 
 #[tokio::test]
-async fn a_websocket_on_an_unbound_base_url_is_refused() {
-    let _f = Fixture::new();
-    let api = Api::start().await;
-    let server = WsServer::start(false).await;
-    let client = client(&api.url());
-    // Past ApiClient::set_base_url: only the connectors' config moves.
-    client.config.set_base_url(server.url.clone());
-    let e = expect_wif(
-        open_realtime(&client, false).await.map(|_| ()),
-        Category::ConfigInvalid,
-    );
-    assert!(e.to_string().contains("ApiClient::set_base_url"), "{e}");
-    assert!(server.handshakes().is_empty());
-}
-
-#[tokio::test]
 async fn a_plain_http_base_url_set_later_is_refused_and_changes_nothing() {
     let _f = Fixture::new();
     let api = Api::start().await;
@@ -696,198 +685,6 @@ async fn a_plain_http_base_url_set_later_is_refused_and_changes_nothing() {
     expect_wif(result, Category::ConfigInvalid);
     call_user(&client).await.unwrap();
     assert_eq!(api.requests("/v1/user").await.len(), 1);
-}
-
-// --- WebSockets
-
-/// Each handshake's Authorization and xi-api-key.
-type Handshakes = Arc<Mutex<Vec<(Option<String>, Option<String>)>>>;
-
-/// A loopback server that answers the exchange over HTTP and everything else as a WebSocket,
-/// recording each handshake's Authorization and xi-api-key.
-struct WsServer {
-    url: String,
-    handshakes: Handshakes,
-    exchanges: Arc<AtomicUsize>,
-}
-
-impl WsServer {
-    async fn start(answer_auth_error: bool) -> Self {
-        use futures::{SinkExt, StreamExt};
-        use tokio::io::{AsyncReadExt, AsyncWriteExt};
-        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let url = format!("http://{}", listener.local_addr().unwrap());
-        let handshakes: Handshakes = Arc::default();
-        let exchanges: Arc<AtomicUsize> = Arc::default();
-        let (h, x) = (handshakes.clone(), exchanges.clone());
-        tokio::spawn(async move {
-            loop {
-                let Ok((mut stream, _)) = listener.accept().await else {
-                    return;
-                };
-                let (h, x) = (h.clone(), x.clone());
-                tokio::spawn(async move {
-                    let mut peek = [0u8; 32];
-                    let n = stream.peek(&mut peek).await.unwrap_or(0);
-                    if peek[..n].starts_with(b"POST /v1/oidc/token") {
-                        let n = x.fetch_add(1, Ordering::SeqCst) + 1;
-                        let mut buf = vec![0u8; 8192];
-                        let _ = stream.read(&mut buf).await;
-                        let body = json!({"access_token": format!("ws-{n}"), "expires_in": 3600,
-                            "issued_token_type": "urn:ietf:params:oauth:token-type:access_token",
-                            "token_type": "Bearer"})
-                        .to_string();
-                        let answer = format!(
-                            "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
-                            body.len()
-                        );
-                        let _ = stream.write_all(answer.as_bytes()).await;
-                        return;
-                    }
-                    let record =
-                        |req: &tokio_tungstenite::tungstenite::handshake::server::Request, resp| {
-                            let get = |n: &str| {
-                                req.headers()
-                                    .get(n)
-                                    .map(|v| v.to_str().unwrap().to_string())
-                            };
-                            h.lock()
-                                .unwrap()
-                                .push((get("authorization"), get("xi-api-key")));
-                            Ok(resp)
-                        };
-                    let Ok(mut ws) = tokio_tungstenite::accept_hdr_async(stream, record).await
-                    else {
-                        return;
-                    };
-                    if answer_auth_error {
-                        let message = r#"{"message_type":"auth_error","error":"expired"}"#;
-                        let _ = ws
-                            .send(tokio_tungstenite::tungstenite::Message::Text(
-                                message.into(),
-                            ))
-                            .await;
-                        let _ = ws.close(None).await;
-                    }
-                    while let Some(Ok(_)) = ws.next().await {}
-                });
-            }
-        });
-        Self {
-            url,
-            handshakes,
-            exchanges,
-        }
-    }
-
-    fn handshakes(&self) -> Vec<(Option<String>, Option<String>)> {
-        self.handshakes.lock().unwrap().clone()
-    }
-}
-
-async fn open_realtime(
-    client: &ApiClient,
-    reconnect: bool,
-) -> Result<crate::api::websocket::speech_to_text::SpeechToTextClient, ApiError> {
-    let connector =
-        crate::api::websocket::SpeechToTextConnector::with_shared(client.config.clone());
-    let options = crate::core::WebSocketOptions {
-        reconnect,
-        max_reconnect_attempts: 1,
-        min_reconnect_delay: Duration::from_millis(10),
-        max_reconnect_delay: Duration::from_millis(10),
-        ..Default::default()
-    };
-    connector
-        .realtime_with_options(&Default::default(), options)
-        .await
-}
-
-#[tokio::test]
-async fn the_realtime_client_connects_with_the_token() {
-    let _f = Fixture::new();
-    let server = WsServer::start(false).await;
-    let client = ApiClientBuilder::new(&server.url)
-        .workload_identity(static_credentials())
-        .custom_header("xi-api-key", "custom-key")
-        .build()
-        .unwrap();
-    let socket = open_realtime(&client, false).await.unwrap();
-    socket.close().await.unwrap();
-    assert_eq!(server.handshakes(), [(Some("Bearer ws-1".into()), None)]);
-}
-
-#[tokio::test]
-async fn an_auth_error_drops_the_token_so_the_next_connect_exchanges_anew() {
-    let _f = Fixture::new();
-    let server = WsServer::start(true).await;
-    let client = client(&server.url);
-    let mut socket = open_realtime(&client, true).await.unwrap();
-    // auth_error, then the server closes; the reconnect gets a fresh token.
-    while socket.recv().await.is_some() {}
-    tokio::time::sleep(Duration::from_millis(200)).await;
-    let _ = socket.close().await;
-    let seen: Vec<_> = server
-        .handshakes()
-        .into_iter()
-        .map(|(a, _)| a.unwrap())
-        .collect();
-    assert_eq!(seen.first().map(String::as_str), Some("Bearer ws-1"));
-    let socket = open_realtime(&client, false).await.unwrap();
-    socket.close().await.unwrap();
-    let last = server.handshakes().last().unwrap().0.clone().unwrap();
-    assert_ne!(last, "Bearer ws-1");
-    assert!(server.exchanges.load(Ordering::SeqCst) >= 2);
-}
-
-#[tokio::test]
-async fn a_session_that_is_not_rejected_keeps_the_token() {
-    let _f = Fixture::new();
-    let server = WsServer::start(false).await;
-    let client = client(&server.url);
-    for _ in 0..2 {
-        let socket = open_realtime(&client, false).await.unwrap();
-        socket.close().await.unwrap();
-    }
-    assert_eq!(server.exchanges.load(Ordering::SeqCst), 1);
-    assert!(server
-        .handshakes()
-        .iter()
-        .all(|(a, _)| a.as_deref() == Some("Bearer ws-1")));
-}
-
-#[tokio::test]
-async fn an_empty_authorization_sends_no_token_and_makes_no_exchange() {
-    let _f = Fixture::new();
-    let server = WsServer::start(false).await;
-    let client = client(&server.url);
-    let connector =
-        crate::api::websocket::SpeechToTextConnector::with_shared(client.config.clone());
-    let mut options = crate::core::WebSocketOptions {
-        reconnect: false,
-        ..Default::default()
-    };
-    options.set_header("Authorization", "");
-    let socket = connector
-        .realtime_with_options(&Default::default(), options)
-        .await
-        .unwrap();
-    socket.close().await.unwrap();
-    assert_eq!(server.handshakes(), [(None, None)]);
-    assert_eq!(server.exchanges.load(Ordering::SeqCst), 0);
-}
-
-#[tokio::test]
-async fn a_dropped_client_fails_its_sockets_closed() {
-    let _f = Fixture::new();
-    let server = WsServer::start(false).await;
-    let client = client(&server.url);
-    let config = client.config.clone();
-    drop(client);
-    let connector = crate::api::websocket::SpeechToTextConnector::with_shared(config);
-    let result = connector.realtime(&Default::default()).await;
-    expect_wif(result.map(|_| ()), Category::ConfigInvalid);
-    assert!(server.handshakes().is_empty());
 }
 
 // --- the exchange and the token cache
@@ -1762,24 +1559,238 @@ async fn every_cloud_source_fetches_from_its_endpoints() {
     );
 }
 
-#[test]
-fn the_watcher_finds_auth_error_only() {
-    let _f = Fixture::new();
-    let m = manager("https://api.example.com", TokenSource::env("T"));
-    let h = Handshake {
-        manager: m,
-        token: "t".into(),
-    };
-    assert!(h.watch(r#"{"message_type":"auth_error","error":"x"}"#));
-    for other in [
-        r#"{"message_type":"session_started"}"#,
-        r#"{"error":"auth_error"}"#,
-        "auth_error",
-        &format!(
-            r#"{{"message_type":"auth_error","pad":"{}"}}"#,
-            "x".repeat(5000)
-        ),
-    ] {
-        assert!(!h.watch(other), "{other}");
+// --- WebSockets
+
+#[cfg(feature = "websocket")]
+mod websocket {
+    use super::*;
+
+    /// Each handshake's Authorization and xi-api-key.
+    type Handshakes = Arc<Mutex<Vec<(Option<String>, Option<String>)>>>;
+
+    /// A loopback server that answers the exchange over HTTP and everything else as a WebSocket,
+    /// recording each handshake's Authorization and xi-api-key.
+    struct WsServer {
+        url: String,
+        handshakes: Handshakes,
+        exchanges: Arc<AtomicUsize>,
+    }
+
+    impl WsServer {
+        async fn start(answer_auth_error: bool) -> Self {
+            use futures::{SinkExt, StreamExt};
+            use tokio::io::{AsyncReadExt, AsyncWriteExt};
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let url = format!("http://{}", listener.local_addr().unwrap());
+            let handshakes: Handshakes = Arc::default();
+            let exchanges: Arc<AtomicUsize> = Arc::default();
+            let (h, x) = (handshakes.clone(), exchanges.clone());
+            tokio::spawn(async move {
+                loop {
+                    let Ok((mut stream, _)) = listener.accept().await else {
+                        return;
+                    };
+                    let (h, x) = (h.clone(), x.clone());
+                    tokio::spawn(async move {
+                        let mut peek = [0u8; 32];
+                        let n = stream.peek(&mut peek).await.unwrap_or(0);
+                        if peek[..n].starts_with(b"POST /v1/oidc/token") {
+                            let n = x.fetch_add(1, Ordering::SeqCst) + 1;
+                            let mut buf = vec![0u8; 8192];
+                            let _ = stream.read(&mut buf).await;
+                            let body = json!({"access_token": format!("ws-{n}"), "expires_in": 3600,
+                                "issued_token_type": "urn:ietf:params:oauth:token-type:access_token",
+                                "token_type": "Bearer"})
+                            .to_string();
+                            let answer = format!(
+                                "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                                body.len()
+                            );
+                            let _ = stream.write_all(answer.as_bytes()).await;
+                            return;
+                        }
+                        let record =
+                            |req: &tokio_tungstenite::tungstenite::handshake::server::Request,
+                             resp| {
+                                let get = |n: &str| {
+                                    req.headers()
+                                        .get(n)
+                                        .map(|v| v.to_str().unwrap().to_string())
+                                };
+                                h.lock()
+                                    .unwrap()
+                                    .push((get("authorization"), get("xi-api-key")));
+                                Ok(resp)
+                            };
+                        let Ok(mut ws) = tokio_tungstenite::accept_hdr_async(stream, record).await
+                        else {
+                            return;
+                        };
+                        if answer_auth_error {
+                            let message = r#"{"message_type":"auth_error","error":"expired"}"#;
+                            let _ = ws
+                                .send(tokio_tungstenite::tungstenite::Message::Text(
+                                    message.into(),
+                                ))
+                                .await;
+                            let _ = ws.close(None).await;
+                        }
+                        while let Some(Ok(_)) = ws.next().await {}
+                    });
+                }
+            });
+            Self {
+                url,
+                handshakes,
+                exchanges,
+            }
+        }
+
+        fn handshakes(&self) -> Vec<(Option<String>, Option<String>)> {
+            self.handshakes.lock().unwrap().clone()
+        }
+    }
+
+    async fn open_realtime(
+        client: &ApiClient,
+        reconnect: bool,
+    ) -> Result<crate::api::websocket::speech_to_text::SpeechToTextClient, ApiError> {
+        let connector =
+            crate::api::websocket::SpeechToTextConnector::with_shared(client.config.clone());
+        let options = crate::core::WebSocketOptions {
+            reconnect,
+            max_reconnect_attempts: 1,
+            min_reconnect_delay: Duration::from_millis(10),
+            max_reconnect_delay: Duration::from_millis(10),
+            ..Default::default()
+        };
+        connector
+            .realtime_with_options(&Default::default(), options)
+            .await
+    }
+
+    #[tokio::test]
+    async fn the_realtime_client_connects_with_the_token() {
+        let _f = Fixture::new();
+        let server = WsServer::start(false).await;
+        let client = ApiClientBuilder::new(&server.url)
+            .workload_identity(static_credentials())
+            .custom_header("xi-api-key", "custom-key")
+            .build()
+            .unwrap();
+        let socket = open_realtime(&client, false).await.unwrap();
+        socket.close().await.unwrap();
+        assert_eq!(server.handshakes(), [(Some("Bearer ws-1".into()), None)]);
+    }
+
+    #[tokio::test]
+    async fn an_auth_error_drops_the_token_so_the_next_connect_exchanges_anew() {
+        let _f = Fixture::new();
+        let server = WsServer::start(true).await;
+        let client = client(&server.url);
+        let mut socket = open_realtime(&client, true).await.unwrap();
+        // auth_error, then the server closes; the reconnect gets a fresh token.
+        while socket.recv().await.is_some() {}
+        tokio::time::sleep(Duration::from_millis(200)).await;
+        let _ = socket.close().await;
+        let seen: Vec<_> = server
+            .handshakes()
+            .into_iter()
+            .map(|(a, _)| a.unwrap())
+            .collect();
+        assert_eq!(seen.first().map(String::as_str), Some("Bearer ws-1"));
+        let socket = open_realtime(&client, false).await.unwrap();
+        socket.close().await.unwrap();
+        let last = server.handshakes().last().unwrap().0.clone().unwrap();
+        assert_ne!(last, "Bearer ws-1");
+        assert!(server.exchanges.load(Ordering::SeqCst) >= 2);
+    }
+
+    #[tokio::test]
+    async fn a_session_that_is_not_rejected_keeps_the_token() {
+        let _f = Fixture::new();
+        let server = WsServer::start(false).await;
+        let client = client(&server.url);
+        for _ in 0..2 {
+            let socket = open_realtime(&client, false).await.unwrap();
+            socket.close().await.unwrap();
+        }
+        assert_eq!(server.exchanges.load(Ordering::SeqCst), 1);
+        assert!(server
+            .handshakes()
+            .iter()
+            .all(|(a, _)| a.as_deref() == Some("Bearer ws-1")));
+    }
+
+    #[tokio::test]
+    async fn an_empty_authorization_sends_no_token_and_makes_no_exchange() {
+        let _f = Fixture::new();
+        let server = WsServer::start(false).await;
+        let client = client(&server.url);
+        let connector =
+            crate::api::websocket::SpeechToTextConnector::with_shared(client.config.clone());
+        let mut options = crate::core::WebSocketOptions {
+            reconnect: false,
+            ..Default::default()
+        };
+        options.set_header("Authorization", "");
+        let socket = connector
+            .realtime_with_options(&Default::default(), options)
+            .await
+            .unwrap();
+        socket.close().await.unwrap();
+        assert_eq!(server.handshakes(), [(None, None)]);
+        assert_eq!(server.exchanges.load(Ordering::SeqCst), 0);
+    }
+
+    #[tokio::test]
+    async fn a_dropped_client_fails_its_sockets_closed() {
+        let _f = Fixture::new();
+        let server = WsServer::start(false).await;
+        let client = client(&server.url);
+        let config = client.config.clone();
+        drop(client);
+        let connector = crate::api::websocket::SpeechToTextConnector::with_shared(config);
+        let result = connector.realtime(&Default::default()).await;
+        expect_wif(result.map(|_| ()), Category::ConfigInvalid);
+        assert!(server.handshakes().is_empty());
+    }
+
+    #[tokio::test]
+    async fn a_websocket_on_an_unbound_base_url_is_refused() {
+        let _f = Fixture::new();
+        let api = Api::start().await;
+        let server = WsServer::start(false).await;
+        let client = client(&api.url());
+        // Past ApiClient::set_base_url: only the connectors' config moves.
+        client.config.set_base_url(server.url.clone());
+        let e = expect_wif(
+            open_realtime(&client, false).await.map(|_| ()),
+            Category::ConfigInvalid,
+        );
+        assert!(e.to_string().contains("ApiClient::set_base_url"), "{e}");
+        assert!(server.handshakes().is_empty());
+    }
+
+    #[test]
+    fn the_watcher_finds_auth_error_only() {
+        let _f = Fixture::new();
+        let m = manager("https://api.example.com", TokenSource::env("T"));
+        let h = Handshake {
+            manager: m,
+            token: "t".into(),
+        };
+        assert!(h.watch(r#"{"message_type":"auth_error","error":"x"}"#));
+        for other in [
+            r#"{"message_type":"session_started"}"#,
+            r#"{"error":"auth_error"}"#,
+            "auth_error",
+            &format!(
+                r#"{{"message_type":"auth_error","pad":"{}"}}"#,
+                "x".repeat(5000)
+            ),
+        ] {
+            assert!(!h.watch(other), "{other}");
+        }
     }
 }
