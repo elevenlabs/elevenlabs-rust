@@ -111,7 +111,17 @@ impl TokenManager {
     }
 
     async fn refresh(&self) -> Option<WorkloadIdentityError> {
-        let error = match self.exchanger.exchange().await {
+        let issued = self.exchanger.exchange().await.and_then(|r| {
+            // A token that lapsed while its answer was in flight would only start another exchange,
+            // and the next would likely fare no better.
+            if r.sent_at + r.expires_in <= self.now()? {
+                return Err(WorkloadIdentityError::exchange_unavailable(
+                    "the issued token expired before it could be used",
+                ));
+            }
+            Ok(r)
+        });
+        let error = match issued {
             Ok(result) => {
                 log::debug!(
                     "ElevenLabs WIF exchange succeeded: scope={} expires_in={}",

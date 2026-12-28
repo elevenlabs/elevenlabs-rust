@@ -1182,6 +1182,37 @@ async fn a_slow_source_does_not_eat_into_the_new_tokens_lifetime() {
 }
 
 #[tokio::test]
+async fn a_token_that_expires_in_flight_is_exchange_unavailable() {
+    let mut f = Fixture::new();
+    f.clock(1000.0);
+    let clock_file = f.dir.join("clock");
+    let server = MockServer::start().await;
+    // The answer arrives 120 s after the request was sent, for a 60 s token.
+    Mock::given(path("/v1/oidc/token"))
+        .respond_with(move |_: &Request| {
+            std::fs::write(&clock_file, "1120").unwrap();
+            token("at-1", 60)
+        })
+        .mount(&server)
+        .await;
+    let m = manager(
+        &server.uri(),
+        TokenSource::callback(|| async { Ok(SOURCE_TOKEN.to_string()) }),
+    );
+    let e = tokio::time::timeout(Duration::from_secs(10), m.get())
+        .await
+        .expect("get() must not keep exchanging")
+        .unwrap_err();
+    assert_eq!(e.category(), Category::ExchangeUnavailable);
+    assert!(
+        e.to_string()
+            .ends_with("the issued token expired before it could be used"),
+        "{e}"
+    );
+    assert_eq!(server.received_requests().await.unwrap().len(), 1);
+}
+
+#[tokio::test]
 async fn parallel_callers_share_one_refresh() {
     let _f = Fixture::new();
     let api = Api::start().await;
