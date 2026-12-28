@@ -68,11 +68,13 @@ pub(crate) fn now() -> Result<f64, WorkloadIdentityError> {
 }
 
 pub(crate) fn suspend_aware_now() -> f64 {
+    // Sampled under the state lock: an older sample applied after a newer one would move the
+    // baseline back and count a suspend twice.
+    let mut guard = STATE.lock().unwrap_or_else(|p| p.into_inner());
     let (monotonic, wall) = {
         let sources = SOURCES.lock().unwrap_or_else(|p| p.into_inner());
         ((sources.monotonic)(), (sources.wall)())
     };
-    let mut guard = STATE.lock().unwrap_or_else(|p| p.into_inner());
     let Some(st) = guard.as_mut() else {
         *guard = Some(State {
             base_monotonic: monotonic,
@@ -99,6 +101,12 @@ pub(crate) fn suspend_aware_now() -> f64 {
 pub(crate) fn set_sources(monotonic: fn() -> f64, wall: fn() -> f64) {
     *SOURCES.lock().unwrap_or_else(|p| p.into_inner()) = Sources { monotonic, wall };
     *STATE.lock().unwrap_or_else(|p| p.into_inner()) = None;
+}
+
+/// Whether a reading is in progress; tests only.
+#[cfg(test)]
+pub(crate) fn state_locked() -> bool {
+    STATE.try_lock().is_err()
 }
 
 #[cfg(test)]

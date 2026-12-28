@@ -1337,6 +1337,22 @@ fn sub_millisecond_polling_does_not_speed_the_clock_up() {
     assert!((elapsed - 1.0).abs() < 0.002, "{elapsed}");
 }
 
+fn sampled_under_the_lock() -> f64 {
+    assert!(
+        clock::state_locked(),
+        "the clocks must be read under the state lock"
+    );
+    0.0
+}
+
+#[test]
+fn the_clocks_are_read_under_the_state_lock() {
+    let _f = Fixture::new();
+    clock::set_sources(sampled_under_the_lock, sampled_under_the_lock);
+    clock::suspend_aware_now();
+    clock::suspend_aware_now();
+}
+
 #[test]
 fn a_suspend_after_a_set_back_is_still_seen() {
     let _f = Fixture::new();
