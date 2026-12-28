@@ -254,7 +254,7 @@ pub(super) fn expect_wif(
 }
 
 fn manager(base: &str, source: TokenSource) -> Arc<TokenManager> {
-    let mut exchanger = Exchanger::new(&Url::parse(base).unwrap(), &credentials(source));
+    let mut exchanger = Exchanger::new(&Url::parse(base).unwrap(), &credentials(source), None);
     exchanger.wait_scale = 0.0;
     Arc::new(TokenManager::new(exchanger))
 }
@@ -574,6 +574,51 @@ async fn an_exchange_redirect_is_not_followed() {
     assert!(api.requests("/elsewhere").await.is_empty());
 }
 
+/// A caller's client that marks every request it sends.
+fn marked_client() -> reqwest::Client {
+    let mut headers = reqwest::header::HeaderMap::new();
+    headers.insert("x-transport", "caller".parse().unwrap());
+    reqwest::Client::builder()
+        .default_headers(headers)
+        .build()
+        .unwrap()
+}
+
+#[tokio::test]
+async fn the_exchange_uses_the_callers_client() {
+    let _f = Fixture::new();
+    let api = Api::start().await;
+    let client = ApiClientBuilder::new(api.url())
+        .workload_identity(static_credentials())
+        .reqwest_client(marked_client())
+        .build()
+        .unwrap();
+    call_user(&client).await.unwrap();
+    let exchange = &api.requests("/v1/oidc/token").await[0];
+    assert_eq!(header(exchange, "x-transport").as_deref(), Some("caller"));
+}
+
+#[tokio::test]
+async fn a_redirect_the_callers_client_follows_is_refused() {
+    let _f = Fixture::new();
+    let api = Api::start().await;
+    api.exchange.push(
+        ResponseTemplate::new(302).insert_header("location", format!("{}/elsewhere", api.url())),
+    );
+    let client = ApiClientBuilder::new(api.url())
+        .workload_identity(static_credentials())
+        .reqwest_client(marked_client())
+        .build()
+        .unwrap();
+    let e = expect_wif(call_user(&client).await, Category::ExchangeUnavailable);
+    assert!(
+        e.to_string().ends_with("the exchange was redirected"),
+        "{e}"
+    );
+    assert_eq!(api.exchange.calls(), 1);
+    assert!(api.requests("/v1/user").await.is_empty());
+}
+
 #[tokio::test]
 async fn a_new_base_url_moves_the_exchange_and_the_token_with_it() {
     let _f = Fixture::new();
@@ -796,7 +841,8 @@ async fn a_hung_callback_fails_the_attempt_at_its_deadline() {
             Ok(SOURCE_TOKEN.to_string())
         }
     });
-    let mut exchanger = Exchanger::new(&Url::parse(&api.url()).unwrap(), &credentials(source));
+    let mut exchanger =
+        Exchanger::new(&Url::parse(&api.url()).unwrap(), &credentials(source), None);
     exchanger.wait_scale = 0.0;
     exchanger.callback_timeout = Duration::from_millis(100);
     // The exchange retries past it.
@@ -813,7 +859,8 @@ async fn a_source_that_always_hangs_is_source_token_unavailable() {
         tokio::time::sleep(Duration::from_secs(3600)).await;
         Ok(String::new())
     });
-    let mut exchanger = Exchanger::new(&Url::parse(&api.url()).unwrap(), &credentials(source));
+    let mut exchanger =
+        Exchanger::new(&Url::parse(&api.url()).unwrap(), &credentials(source), None);
     exchanger.wait_scale = 0.0;
     exchanger.callback_timeout = Duration::from_millis(50);
     let e = exchanger.exchange().await.err().unwrap();

@@ -52,12 +52,15 @@ struct Binding {
 pub(crate) struct WifAuth {
     id: String,
     credentials: WorkloadIdentityCredentials,
+    /// The caller's own HTTP client, if any; the exchange goes through it.
+    transport: Option<reqwest::Client>,
     bindings: RwLock<Vec<Arc<Binding>>>,
 }
 
 impl WifAuth {
     fn bind(
         credentials: WorkloadIdentityCredentials,
+        transport: Option<reqwest::Client>,
         base_url: &str,
     ) -> Result<Arc<Self>, WorkloadIdentityError> {
         let base = urls::require_https_or_loopback(base_url, "the client base URL")?;
@@ -71,6 +74,7 @@ impl WifAuth {
             id: id.clone(),
             bindings: RwLock::new(Vec::new()),
             credentials,
+            transport,
         });
         auth.push(base);
         REGISTRY
@@ -90,6 +94,7 @@ impl WifAuth {
                 manager: Arc::new(TokenManager::new(exchange::Exchanger::new(
                     &base_url,
                     &self.credentials,
+                    self.transport.clone(),
                 ))),
                 base_url,
             }),
@@ -195,7 +200,7 @@ pub(crate) fn resolve(
     let Some(credentials) = credentials else {
         return Ok((config, None));
     };
-    let auth = WifAuth::bind(credentials, &config.base_url)?;
+    let auth = WifAuth::bind(credentials, config.reqwest_client.clone(), &config.base_url)?;
     config.api_key = None;
     config
         .custom_headers

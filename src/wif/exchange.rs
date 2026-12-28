@@ -32,6 +32,8 @@ pub(crate) struct Exchanger {
     resource: String,
     scope: Option<String>,
     source: TokenSource,
+    /// The caller's own client, if it passed one: it carries their proxy and TLS settings.
+    transport: Option<reqwest::Client>,
     /// How long a callback source may take; tests shorten it.
     pub(crate) callback_timeout: Duration,
     /// Scales every backoff wait; tests set it to zero.
@@ -46,7 +48,11 @@ enum Failure {
 }
 
 impl Exchanger {
-    pub(crate) fn new(base_url: &Url, credentials: &WorkloadIdentityCredentials) -> Self {
+    pub(crate) fn new(
+        base_url: &Url,
+        credentials: &WorkloadIdentityCredentials,
+        transport: Option<reqwest::Client>,
+    ) -> Self {
         let mut url = base_url.clone();
         url.set_query(None);
         url.set_fragment(None);
@@ -58,24 +64,28 @@ impl Exchanger {
             resource: credentials.resource().to_string(),
             scope: credentials.scope().map(str::to_owned),
             source: credentials.token_source().clone(),
+            transport,
             callback_timeout: TokenSource::CALLBACK_TIMEOUT,
             wait_scale: 1.0,
         }
     }
 
     pub(crate) async fn exchange(&self) -> Result<ExchangeResult, WorkloadIdentityError> {
-        // Its own client: the caller's may follow redirects, which would carry the subject token along.
-        let client = reqwest::Client::builder()
-            .redirect(reqwest::redirect::Policy::none())
-            .timeout(EXCHANGE_TIMEOUT)
-            .user_agent(crate::core::HttpClient::DEFAULT_USER_AGENT)
-            .build()
-            .map_err(|e| {
-                WorkloadIdentityError::exchange_unavailable(format!(
-                    "cannot build HTTP client: {}",
-                    describe_http_error(&e)
-                ))
-            })?;
+        // The caller's client, for its proxy and TLS settings; reqwest can't turn off its redirects,
+        // so a followed redirect is refused after the fact. Without one, a client that never follows them.
+        let client = match &self.transport {
+            Some(client) => client.clone(),
+            None => reqwest::Client::builder()
+                .redirect(reqwest::redirect::Policy::none())
+                .user_agent(crate::core::HttpClient::DEFAULT_USER_AGENT)
+                .build()
+                .map_err(|e| {
+                    WorkloadIdentityError::exchange_unavailable(format!(
+                        "cannot build HTTP client: {}",
+                        describe_http_error(&e)
+                    ))
+                })?,
+        };
         let source_http = SourceHttp::new()?;
         let (mut transient, mut rate_limited) = (0, 0);
         loop {
@@ -137,10 +147,16 @@ impl Exchanger {
         };
         let mut response = client
             .post(self.url.clone())
+            .timeout(EXCHANGE_TIMEOUT)
             .form(&form)
             .send()
             .await
             .map_err(unavailable)?;
+        if response.url() != &self.url {
+            return Err(Failure::Final(WorkloadIdentityError::exchange_unavailable(
+                "the exchange was redirected",
+            )));
+        }
         let status = response.status().as_u16();
         let retry_after = response
             .headers()
