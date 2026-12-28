@@ -643,6 +643,51 @@ async fn a_new_base_url_moves_the_exchange_and_the_token_with_it() {
 }
 
 #[tokio::test]
+async fn a_transports_own_base_url_change_keeps_the_token() {
+    let _f = Fixture::new();
+    let first = Api::start().await;
+    let second = Api::start().await;
+    second.exchange.push(token("at-second", 3600));
+    let client = client(&first.url());
+    let http = HttpClientFor::new(&client);
+    http.0.set_base_url(second.url());
+    http.send(http.0.get("/v1/user")).await.unwrap();
+    assert_eq!(second.exchange.calls(), 1);
+    let r = &second.requests("/v1/user").await[0];
+    assert_eq!(
+        header(r, "authorization").as_deref(),
+        Some("Bearer at-second")
+    );
+
+    // A plain-http base URL off loopback fails the request instead of sending it.
+    http.0.set_base_url("http://api.example.com");
+    let e = expect_wif(
+        http.send(http.0.get("/v1/user")).await,
+        Category::ConfigInvalid,
+    );
+    assert!(
+        e.to_string().contains("the client base URL must be https"),
+        "{e}"
+    );
+}
+
+#[tokio::test]
+async fn a_websocket_on_an_unbound_base_url_is_refused() {
+    let _f = Fixture::new();
+    let api = Api::start().await;
+    let server = WsServer::start(false).await;
+    let client = client(&api.url());
+    // Past ApiClient::set_base_url: only the connectors' config moves.
+    client.config.set_base_url(server.url.clone());
+    let e = expect_wif(
+        open_realtime(&client, false).await.map(|_| ()),
+        Category::ConfigInvalid,
+    );
+    assert!(e.to_string().contains("ApiClient::set_base_url"), "{e}");
+    assert!(server.handshakes().is_empty());
+}
+
+#[tokio::test]
 async fn a_plain_http_base_url_set_later_is_refused_and_changes_nothing() {
     let _f = Fixture::new();
     let api = Api::start().await;

@@ -210,10 +210,13 @@ impl HttpClient {
 
         let mut request = builder.build()?;
         request.headers_mut().remove(crate::wif::MARKER_HEADER);
-        let manager = self
-            .wif
-            .as_ref()
-            .and_then(|auth| auth.manager_for(request.url()));
+        let manager = match &self.wif {
+            Some(auth) => {
+                let base = self.base_url.read().map(|u| u.clone()).unwrap_or_default();
+                auth.manager_for_base(&base, request.url())?
+            }
+            None => None,
+        };
         let manager = manager.as_ref();
         // Retries are gated on the configured set of HTTP methods (httpMethodsToRetry).
         // Non-idempotent methods (e.g. POST/PATCH) are excluded by default so a request

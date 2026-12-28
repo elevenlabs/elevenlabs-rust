@@ -121,6 +121,27 @@ impl WifAuth {
             .find(|b| urls::origin(&b.base_url).as_ref() == Some(&origin))
             .map(|b| Arc::clone(&b.manager))
     }
+
+    /// Like [`Self::manager_for`], for a transport whose base URL is `base_url`: a request to that
+    /// base URL's origin binds it first if nothing did yet, since a transport's or config's own
+    /// `set_base_url` can't. Fails if that base URL isn't https (plain http only on loopback).
+    pub(crate) fn manager_for_base(
+        &self,
+        base_url: &str,
+        url: &Url,
+    ) -> Result<Option<Arc<TokenManager>>, WorkloadIdentityError> {
+        if let Some(manager) = self.manager_for(url) {
+            return Ok(Some(manager));
+        }
+        let same_origin = Url::parse(base_url).ok().is_some_and(|base| {
+            urls::origin(&base).is_some() && urls::origin(&base) == urls::origin(url)
+        });
+        if !same_origin {
+            return Ok(None);
+        }
+        self.rebind(base_url)?;
+        Ok(self.manager_for(url))
+    }
 }
 
 impl Drop for WifAuth {
@@ -367,8 +388,12 @@ pub(crate) async fn authorize_handshake(
             "the request URL must be https (plain http only on loopback)",
         )
     })?;
+    // The URL comes from the client's config, so an origin nobody bound means the config's base URL
+    // was moved past ApiClient::set_base_url; connecting without a credential would only fail later.
     let Some(manager) = auth.manager_for(&parsed) else {
-        return Ok(None);
+        return Err(WorkloadIdentityError::config_invalid(
+            "the WebSocket URL is not on a base URL the client was bound to; change it with ApiClient::set_base_url",
+        ));
     };
     if !urls::is_https_or_loopback(&parsed) {
         return Err(WorkloadIdentityError::config_invalid(
