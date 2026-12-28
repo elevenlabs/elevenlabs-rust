@@ -279,11 +279,17 @@ impl WebSocketClient {
                 headers.insert(name, value);
             }
         }
+        // An empty Authorization opts out of every credential, the WIF token included.
+        let no_credential = headers
+            .iter()
+            .any(|(name, value)| name.eq_ignore_ascii_case("authorization") && value.is_empty());
         headers.retain(|_, value| !value.is_empty());
         // Under workload identity a bound origin gets the token, never xi-api-key.
         let handshake = match wif {
-            Some(auth) => crate::wif::authorize_handshake(auth, full_url, &mut headers).await?,
-            None => None,
+            Some(auth) if !no_credential => {
+                crate::wif::authorize_handshake(auth, full_url, &mut headers).await?
+            }
+            _ => None,
         };
 
         for (name, value) in &headers {

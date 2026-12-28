@@ -812,6 +812,27 @@ async fn a_session_that_is_not_rejected_keeps_the_token() {
 }
 
 #[tokio::test]
+async fn an_empty_authorization_sends_no_token_and_makes_no_exchange() {
+    let _f = Fixture::new();
+    let server = WsServer::start(false).await;
+    let client = client(&server.url);
+    let connector =
+        crate::api::websocket::SpeechToTextConnector::with_shared(client.config.clone());
+    let mut options = crate::core::WebSocketOptions {
+        reconnect: false,
+        ..Default::default()
+    };
+    options.set_header("Authorization", "");
+    let socket = connector
+        .realtime_with_options(&Default::default(), options)
+        .await
+        .unwrap();
+    socket.close().await.unwrap();
+    assert_eq!(server.handshakes(), [(None, None)]);
+    assert_eq!(server.exchanges.load(Ordering::SeqCst), 0);
+}
+
+#[tokio::test]
 async fn a_dropped_client_fails_its_sockets_closed() {
     let _f = Fixture::new();
     let server = WsServer::start(false).await;
