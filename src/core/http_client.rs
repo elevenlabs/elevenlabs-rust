@@ -67,10 +67,13 @@ pub struct HttpClient {
     timeout: std::time::Duration,
     apply_timeout: bool,
     max_retries: u32,
+    /// The client's workload identity state; requests to its bound origins carry its token.
+    wif: Option<std::sync::Arc<crate::wif::WifAuth>>,
 }
 
 impl HttpClient {
     pub fn new(config: ClientConfig) -> Result<Self, crate::error::ApiError> {
+        let wif = crate::wif::lookup(config.custom_headers.iter())?;
         let ClientConfig {
             base_url,
             timeout,
@@ -97,7 +100,24 @@ impl HttpClient {
             apply_timeout,
             base_url: RwLock::new(base_url),
             max_retries,
+            wif,
         })
+    }
+
+    pub(crate) fn workload_identity(&self) -> Option<&std::sync::Arc<crate::wif::WifAuth>> {
+        self.wif.as_ref()
+    }
+
+    /// One attempt; under workload identity it carries the token instead of an API key.
+    async fn execute(
+        &self,
+        request: reqwest::Request,
+        manager: Option<&std::sync::Arc<crate::wif::TokenManager>>,
+    ) -> Result<Response, crate::wif::SendError> {
+        match manager {
+            Some(manager) => crate::wif::send(&self.client, request, manager).await,
+            None => Ok(self.client.execute(request).await?),
+        }
     }
 
     pub fn set_base_url(&self, base_url: impl Into<String>) {
@@ -177,7 +197,7 @@ impl HttpClient {
         &self,
         builder: RequestBuilder,
         options: Option<&RequestOptions>,
-    ) -> Result<Response, reqwest::Error> {
+    ) -> Result<Response, crate::error::ApiError> {
         let max_retries = options
             .and_then(|o| o.max_retries)
             .unwrap_or(self.max_retries);
@@ -188,7 +208,13 @@ impl HttpClient {
         let jitter_ms: u64 = 50;
         let max_retry_after_delay_ms: u64 = 60000;
 
-        let request = builder.build()?;
+        let mut request = builder.build()?;
+        request.headers_mut().remove(crate::wif::MARKER_HEADER);
+        let manager = self
+            .wif
+            .as_ref()
+            .and_then(|auth| auth.manager_for(request.url()));
+        let manager = manager.as_ref();
         // Retries are gated on the configured set of HTTP methods (httpMethodsToRetry).
         // Non-idempotent methods (e.g. POST/PATCH) are excluded by default so a request
         // the server already processed is not replayed and its side effect duplicated.
@@ -200,10 +226,10 @@ impl HttpClient {
         for attempt in 0..max_attempts {
             let attempt_request = match request.try_clone() {
                 Some(r) => r,
-                None => return self.client.execute(request).await,
+                None => return Ok(self.execute(request, manager).await?),
             };
 
-            match self.client.execute(attempt_request).await {
+            match self.execute(attempt_request, manager).await {
                 Ok(response) => {
                     if is_retryable_method
                         && attempt + 1 < max_attempts
@@ -228,7 +254,8 @@ impl HttpClient {
                     }
                     return Ok(response);
                 }
-                Err(err) => {
+                Err(crate::wif::SendError::Wif(err)) => return Err(err.into()),
+                Err(crate::wif::SendError::Network(err)) => {
                     // Transient transport failure (timeout, connection reset, DNS lookup):
                     // retry retryable methods with backoff while attempts remain, else propagate.
                     if is_retryable_method && attempt + 1 < max_attempts {
@@ -242,14 +269,14 @@ impl HttpClient {
                         tokio::time::sleep(std::time::Duration::from_millis(delay)).await;
                         continue;
                     }
-                    return Err(err);
+                    return Err(err.into());
                 }
             }
         }
 
         // Unreachable: max_attempts is always >= 1, so the loop always returns.
         // Kept as the tail expression that gives the function its return type.
-        self.client.execute(request).await
+        Ok(self.execute(request, manager).await?)
     }
 
     /// Returns the server-directed retry delay (in ms) from rate-limit response headers,

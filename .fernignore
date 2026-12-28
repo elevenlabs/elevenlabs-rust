@@ -65,6 +65,21 @@ tests/flows_create_and_wait.rs
 src/music_detailed/
 tests/music_detailed.rs
 
+# Hand-written workload identity federation: the client exchanges the workload's own ID token for a
+# short-lived access token and sends it instead of an API key. Matches the Go/Java/JS/Python SDKs and
+# passes the shared conformance suite. Declared in src/lib.rs (`pub mod wif;`), which is frozen above;
+# its `log` and `http` dependencies are in the frozen Cargo.toml.
+src/wif/
+# Generated files with hand-written WIF hooks:
+#  - src/client.rs: `ApiClientBuilder::workload_identity`, the credential precedence in
+#    `ApiClient::new` and the builder, and `set_base_url` moving WIF to the new host.
+#  - src/core/http_client.rs: `send_with_retry` sends the token instead of xi-api-key and retries
+#    once on a 401 invalid_wif_token; its error type is `ApiError`.
+#  - src/core/websocket.rs: the handshake carries the token, and an auth_error answer drops it.
+src/client.rs
+src/core/http_client.rs
+src/core/websocket.rs
+
 # The org allowlist only permits actions-rust-lang/setup-rust-toolchain pinned to a commit hash.
 .github/workflows/ci.yml
 

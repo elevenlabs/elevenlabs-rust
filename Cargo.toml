@@ -36,6 +36,10 @@ mime_guess = "2"
 hmac = "0.12"
 sha2 = "0.10"
 base64 = "0.22"
+# Hand-written workload identity federation (src/wif, see `.fernignore`): `log` for its debug and
+# warning output, `http` to hand back a 401 response after reading part of its body.
+log = "0.4"
+http = "1"
 # Optional axum router integration for the Speech Engine server (behind the `axum` feature).
 axum = { version = "0.7", features = ["ws"], optional = true }
 

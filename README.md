@@ -592,6 +592,52 @@ let client = ApiClientBuilder::default()
     .build()?;
 ```
 
+### Workload identity federation
+
+Instead of storing an API key, a workload can sign in with the identity its platform already gives it
+(GitHub Actions, GCP, Azure, AWS, a Kubernetes service account token, or your own code). The client
+exchanges that identity token for a short-lived ElevenLabs access token, refreshes it before it expires,
+and sends it instead of an API key, on HTTP requests and WebSocket handshakes alike.
+
+```rust
+use elevenlabs_rust_sdk::wif::{TokenSource, WorkloadIdentityCredentials};
+
+let credentials = WorkloadIdentityCredentials::builder()
+    .pool("urn:elevenlabs-xi:workload_identity_federation:<pool id>")
+    .resource("urn:elevenlabs-xi:api_key:<api key id>")
+    .token_source(TokenSource::github_actions())
+    .build()?;
+let client = ApiClientBuilder::default()
+    .workload_identity(credentials)
+    .build()?;
+```
+
+Token sources: `TokenSource::file(path)`, `json_file(path, field)`, `env(name)`, `github_actions()`,
+`gcp()`, `azure()` (`.client_id(..)` for a user-assigned identity), `aws()`, and
+`callback(|| async { .. })` for anything else. The built-in identity sources use the pool as the audience
+unless you set `.audience(..)`. `scope(..)` narrows the token to some of the key's permissions, separated
+by spaces.
+
+The same settings can live in a config file:
+
+```json
+{
+  "type": "elevenlabs_workload_identity_federation",
+  "version": 1,
+  "pool": "urn:elevenlabs-xi:workload_identity_federation:<pool id>",
+  "resource": "urn:elevenlabs-xi:api_key:<api key id>",
+  "token_source": { "type": "file", "path": "/var/run/secrets/tokens/elevenlabs" }
+}
+```
+
+Load it with `WorkloadIdentityCredentials::from_file(path)`, or set `ELEVENLABS_WIF_CONFIG` to its path:
+a client built with no API key and no credentials then uses it. Precedence: an API key or credentials
+passed in code (not both), then `ELEVENLABS_API_KEY`, then `ELEVENLABS_WIF_CONFIG`.
+
+A WIF failure comes back as `ApiError::Executor`; `WorkloadIdentityError::find(&error)` gets it, and
+`category()` says what went wrong (`config_invalid`, `source_token_unavailable`, `exchange_rejected`,
+`exchange_unavailable` or `token_rejected`). The client logs through the `log` crate.
+
 ## Languages Supported
 
 Explore [all models & languages](https://elevenlabs.io/docs/models).

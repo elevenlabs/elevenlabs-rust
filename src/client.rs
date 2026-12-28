@@ -332,7 +332,11 @@ pub struct ApiClient {
 }
 
 impl ApiClient {
+    /// Builds a client from `config`. With no API key in it, ELEVENLABS_API_KEY is used, else
+    /// the workload identity config file ELEVENLABS_WIF_CONFIG names.
     pub fn new(config: ClientConfig) -> Result<Self, crate::error::ApiError> {
+        let api_key_passed = config.api_key.as_deref().is_some_and(|k| !k.is_empty());
+        let (config, _wif) = crate::wif::resolve(config, api_key_passed, None)?;
         let http_client = Arc::new(HttpClient::new(config.clone())?);
         let config_manager = Arc::new(ConfigManager::new(config));
         let history = HistoryClient::with_shared(http_client.clone(), config_manager.clone());
@@ -718,8 +722,13 @@ impl ApiClient {
         })
     }
 
+    /// Under workload identity the token exchange moves to the new host, with its own token cache;
+    /// a URL that is not https (plain http only on loopback) is refused and nothing changes.
     pub fn set_base_url(&self, base_url: impl Into<String>) -> Result<(), ApiError> {
         let url: String = base_url.into();
+        if let Some(wif) = self.http_client.workload_identity() {
+            wif.rebind(&url)?;
+        }
         self.http_client.set_base_url(url.clone());
         self.config.set_base_url(url);
         Ok(())
@@ -734,12 +743,16 @@ impl ApiClient {
 /// Builder for creating API clients with custom configuration
 pub struct ApiClientBuilder {
     config: ClientConfigBuilder,
+    api_key_passed: bool,
+    workload_identity: Option<crate::wif::WorkloadIdentityCredentials>,
 }
 
 impl Default for ApiClientBuilder {
     fn default() -> Self {
         Self {
             config: ClientConfig::builder(),
+            api_key_passed: false,
+            workload_identity: None,
         }
     }
 }
@@ -749,6 +762,8 @@ impl ApiClientBuilder {
     pub fn new(base_url: impl Into<String>) -> Self {
         Self {
             config: ClientConfig::builder().base_url(base_url),
+            api_key_passed: false,
+            workload_identity: None,
         }
     }
 
@@ -760,7 +775,19 @@ impl ApiClientBuilder {
 
     /// Set the API key for authentication
     pub fn api_key(mut self, key: impl Into<String>) -> Self {
+        let key = key.into();
+        self.api_key_passed = !key.is_empty();
         self.config = self.config.api_key(key);
+        self
+    }
+
+    /// Authenticate with workload identity federation instead of an API key: the client exchanges
+    /// the workload's own ID token for a short-lived access token. Not together with `api_key`.
+    pub fn workload_identity(
+        mut self,
+        credentials: crate::wif::WorkloadIdentityCredentials,
+    ) -> Self {
+        self.workload_identity = Some(credentials);
         self
     }
 
@@ -850,6 +877,9 @@ impl ApiClientBuilder {
             .config
             .build()
             .map_err(crate::error::ApiError::Configuration)?;
+        // `_wif` keeps the client's WIF state alive until the client holds it.
+        let (config, _wif) =
+            crate::wif::resolve(config, self.api_key_passed, self.workload_identity)?;
         ApiClient::new(config)
     }
 }

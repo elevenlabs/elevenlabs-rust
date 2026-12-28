@@ -184,6 +184,8 @@ struct ReconnectContext {
     options: WebSocketOptions,
     text_queue: Arc<Mutex<VecDeque<String>>>,
     binary_queue: Arc<Mutex<VecDeque<Vec<u8>>>>,
+    /// The client's workload identity state, held so every reconnect can get a token.
+    wif: Option<Arc<crate::wif::WifAuth>>,
 }
 
 /// The transport a generated channel client is built on.
@@ -221,7 +223,13 @@ impl WebSocketClient {
         let (incoming_tx, incoming_rx) = mpsc::unbounded_channel();
         let full_url = Self::apply_query_params(url, &options.query_params)?;
         let sink = Arc::new(Mutex::new(None));
-        let read = Self::open_connection(&full_url, &options, &sink).await?;
+        let wif = crate::wif::lookup(options.headers.iter())?;
+        let mut options = options;
+        options
+            .headers
+            .retain(|name, _| !name.eq_ignore_ascii_case(crate::wif::MARKER_HEADER));
+        let (read, handshake) =
+            Self::open_connection(&full_url, &options, &sink, wif.as_deref()).await?;
 
         let client = Self {
             url: url.to_string(),
@@ -242,10 +250,11 @@ impl WebSocketClient {
             options: client.options.clone(),
             text_queue: Arc::clone(&client.text_queue),
             binary_queue: Arc::clone(&client.binary_queue),
+            wif,
         };
 
         tokio::spawn(async move {
-            Self::read_loop(read, ctx).await;
+            Self::read_loop(read, ctx, handshake).await;
         });
 
         Ok((client, incoming_rx))
@@ -257,7 +266,8 @@ impl WebSocketClient {
         full_url: &str,
         options: &WebSocketOptions,
         sink: &Arc<Mutex<Option<WsSink>>>,
-    ) -> Result<WsSource, crate::error::ApiError> {
+        wif: Option<&crate::wif::WifAuth>,
+    ) -> Result<(WsSource, Option<crate::wif::Handshake>), crate::error::ApiError> {
         let mut request = full_url.into_client_request().map_err(|err| {
             crate::error::ApiError::WebSocketError(format!("invalid websocket url: {err}"))
         })?;
@@ -270,6 +280,11 @@ impl WebSocketClient {
             }
         }
         headers.retain(|_, value| !value.is_empty());
+        // Under workload identity a bound origin gets the token, never xi-api-key.
+        let handshake = match wif {
+            Some(auth) => crate::wif::authorize_handshake(auth, full_url, &mut headers).await?,
+            None => None,
+        };
 
         for (name, value) in &headers {
             let header_name = HeaderName::from_bytes(name.as_bytes())
@@ -296,7 +311,7 @@ impl WebSocketClient {
 
         let (write, read) = stream.split();
         *sink.lock().await = Some(write);
-        Ok(read)
+        Ok((read, handshake))
     }
 
     /// Sends a value as a JSON text frame.
@@ -481,6 +496,7 @@ impl WebSocketClient {
 
     async fn try_reconnect(
         read: &mut WsSource,
+        handshake: &mut Option<crate::wif::Handshake>,
         attempts: &mut u32,
         last_connected_at: &mut Option<tokio::time::Instant>,
         ctx: &ReconnectContext,
@@ -524,8 +540,10 @@ impl WebSocketClient {
                 return Ok(ReconnectOutcome::Closed);
             }
 
-            match Self::open_connection(&full_url, &ctx.options, &ctx.sink).await {
-                Ok(new_read) => {
+            match Self::open_connection(&full_url, &ctx.options, &ctx.sink, ctx.wif.as_deref())
+                .await
+            {
+                Ok((new_read, new_handshake)) => {
                     if Self::is_terminal(&ctx.state).await {
                         if let Some(mut sink) = ctx.sink.lock().await.take() {
                             let _ = sink.send(Message::Close(None)).await;
@@ -534,6 +552,7 @@ impl WebSocketClient {
                         return Ok(ReconnectOutcome::Closed);
                     }
                     *read = new_read;
+                    *handshake = new_handshake;
                     *last_connected_at = Some(tokio::time::Instant::now());
                     *ctx.state.lock().await = WebSocketState::Open;
                     Self::flush_queues(ctx).await;
@@ -544,7 +563,13 @@ impl WebSocketClient {
         }
     }
 
-    async fn read_loop(mut read: WsSource, ctx: ReconnectContext) {
+    /// `handshake` is the token the current connection used: an auth_error answer drops it, so
+    /// the next connect, including a reconnect, exchanges a fresh one.
+    async fn read_loop(
+        mut read: WsSource,
+        ctx: ReconnectContext,
+        mut handshake: Option<crate::wif::Handshake>,
+    ) {
         let mut attempts: u32 = 0;
         let mut last_connected_at: Option<tokio::time::Instant> = None;
 
@@ -558,6 +583,9 @@ impl WebSocketClient {
 
             match frame {
                 Some(Ok(Message::Text(text))) => {
+                    if handshake.as_ref().is_some_and(|h| h.watch(&text)) {
+                        handshake = None;
+                    }
                     if ctx
                         .incoming_tx
                         .send(Ok(WebSocketMessage::Text(text.to_string())))
@@ -596,6 +624,7 @@ impl WebSocketClient {
                     Self::maybe_reset_attempts(&last_connected_at, &mut attempts);
                     match Self::try_reconnect(
                         &mut read,
+                        &mut handshake,
                         &mut attempts,
                         &mut last_connected_at,
                         &ctx,
