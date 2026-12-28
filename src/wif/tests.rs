@@ -737,6 +737,31 @@ async fn a_source_that_always_hangs_is_source_token_unavailable() {
 }
 
 #[tokio::test]
+async fn a_panicking_callback_does_not_stick_to_the_next_refresh() {
+    let _f = Fixture::new();
+    let api = Api::start().await;
+    let calls = Arc::new(AtomicUsize::new(0));
+    let c = calls.clone();
+    let m = manager(
+        &api.url(),
+        TokenSource::callback(move || {
+            let n = c.fetch_add(1, Ordering::SeqCst);
+            async move {
+                if n == 0 {
+                    panic!("callback bug");
+                }
+                Ok(SOURCE_TOKEN.to_string())
+            }
+        }),
+    );
+    let e = m.get().await.err().unwrap();
+    assert_eq!(e.category(), Category::ExchangeUnavailable);
+    assert!(e.to_string().ends_with("the refresh task failed"), "{e}");
+    assert_eq!(m.get().await.unwrap(), "at-1");
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+}
+
+#[tokio::test]
 async fn a_caller_that_gives_up_does_not_cancel_the_shared_refresh() {
     let _f = Fixture::new();
     let api = Api::start().await;

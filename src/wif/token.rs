@@ -111,6 +111,14 @@ impl TokenManager {
     }
 
     async fn refresh(&self) -> Option<WorkloadIdentityError> {
+        /// Ends the shared refresh however this one ends, a panicking callback included.
+        struct EndFlight<'a>(&'a TokenManager);
+        impl Drop for EndFlight<'_> {
+            fn drop(&mut self) {
+                self.0.lock().flight = None;
+            }
+        }
+        let _end = EndFlight(self);
         let issued = self.exchanger.exchange().await.and_then(|r| {
             // A token that lapsed while its answer was in flight would only start another exchange,
             // and the next would likely fare no better.
@@ -150,7 +158,6 @@ impl TokenManager {
                 Some(e)
             }
         };
-        self.lock().flight = None;
         error
     }
 }
